@@ -492,7 +492,7 @@ export default function WelcomePage() {
           onClick={handleFinish}
           className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
         >
-          Save &amp; Go to Organizations
+          Finish &amp; View Organizations
           <ArrowForwardIcon sx={{ fontSize: 16 }} />
         </button>
       </div>
@@ -790,7 +790,7 @@ export default function WelcomePage() {
             onClick={handleFinish}
             className="flex items-center gap-2 px-6 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
           >
-            Go to Organizations
+            Finish & View Organizations
             <ArrowForwardIcon sx={{ fontSize: 18 }} />
           </button>
         </div>
