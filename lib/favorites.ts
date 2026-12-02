@@ -3,13 +3,12 @@
 // Favorite orgs are stored on the user's profile server-side, not in
 // localStorage — they need to follow the user across devices/sessions.
 //
-// BACKEND STATUS: the GraphQL mutation/query below are written against the
-// shape we want, but do not exist on the server yet. ResolveFavoriteOrgs /
-// the mutation will 404 or error until the backend lands. Swap the
-// implementation of fetchFavoriteOrgs / setFavoriteOrgOnServer once the
-// resolvers exist — call sites elsewhere in the app do not need to change.
+// BACKEND STATUS: implemented server-side (myFavoriteOrgs query and
+// toggleFavoriteOrg mutation in ortelius graphql/modules/users). Note that
+// toggleFavoriteOrg is a toggle, not an idempotent add: check the current list
+// before calling it when the intent is "make sure this org is a favorite".
 //
-// Expected schema (to be added server-side):
+// Schema:
 //
 //   type User {
 //     ...

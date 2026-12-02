@@ -133,10 +133,6 @@ export default function TopNavigation() {
               <MenuIcon sx={{ fontSize: 20 }} />
             </button>
 
-            <Link href="/dashboard" className="flex items-center gap-2 flex-shrink-0">
-              <img src="/logo.svg" alt="Ortelius" className="h-10 w-10 object-contain" />
-            </Link>
-              
               <Link
                 href="/"
                 className={`flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
@@ -189,6 +185,9 @@ export default function TopNavigation() {
             </div>
 
           <div className="flex items-center gap-2 flex-shrink-0">
+            <Link href="/dashboard" className="flex items-center flex-shrink-0" aria-label="Ortelius dashboard">
+              <img src="/logo.svg" alt="Ortelius" className="h-10 w-10 object-contain" />
+            </Link>
             <button
               onClick={toggleTheme}
               className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#21262d] hover:text-gray-700 dark:hover:text-[#e6edf3] focus:outline-none transition-colors"

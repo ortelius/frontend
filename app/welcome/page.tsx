@@ -18,6 +18,7 @@ import AddIcon from '@mui/icons-material/Add'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined'
 import { setAllOrgVisibilityChecked } from '@/lib/Orgvisibilityfilter'
 import { addPendingOrgImports } from '@/lib/pendingImports'
+import { fetchFavoriteOrgs, toggleFavoriteOrgOnServer } from '@/lib/favorites'
 
 interface GitHubAppRepo {
   id: number
@@ -416,6 +417,19 @@ export default function WelcomePage() {
       })
       const data = await res.json()
       if (res.ok) {
+        // The Organizations page's Favorites filter reads the user's
+        // favorite_orgs list, which /tracked-repos does not touch. Record the
+        // owner there too. toggleFavoriteOrg is a toggle, so only call it when
+        // the org isn't already a favorite (mirrors ensureFavoriteOrg in
+        // app/profile/page.tsx).
+        try {
+          const currentFavorites = await fetchFavoriteOrgs()
+          if (!currentFavorites.includes(result.owner)) {
+            await toggleFavoriteOrgOnServer(result.owner)
+          }
+        } catch (favErr) {
+          console.error('Repo tracked, but saving org to favorites failed', favErr)
+        }
         setSearchMsg({ msg: `Added ${key} to Favorites`, ok: true })
         setSearchResults(prev => prev.filter(r => `${r.owner}/${r.name}` !== key))
         setAddedOrgNames(prev => new Set(prev).add(result.owner))
