@@ -127,16 +127,17 @@ export default function TopNavigation() {
   const pillButtonClass = `rounded-md transition-colors focus:outline-none text-slate-200! bg-white/10 hover:bg-white/20 hover:text-white!`
 
   return (
+    <>
     <div className="flex flex-col flex-shrink-0 z-50 shadow-sm relative">
       <nav
         className="flex-shrink-0"
         style={{
-          backgroundColor: isDark ? '#010409' : '#1e40af',
+          backgroundColor: isDark ? '#1e293b' : '#1e40af',
           borderBottom: '3px solid #22c55e',
         }}
       >
         {/* Single header row: brand | tabs | actions */}
-        <div className="flex items-center h-16 px-4 gap-4">
+        <div className="flex items-center h-16 px-4 pb-1.5 gap-4">
           {!sidebarToggleHidden && (
             <button
               onClick={toggleSidebar}
@@ -266,44 +267,6 @@ export default function TopNavigation() {
             <UserMenu />
           </div>
         </div>
-
-        {/* Breadcrumb sub-bar: only rendered on pages that have a trail */}
-        {showBreadcrumbs && (
-          <div className="flex items-center gap-2 h-9 px-4 overflow-x-auto border-t border-white/10">
-            {breadcrumbs.slice(1).map((crumb, index) => {
-              const isLast = index === breadcrumbs.length - 2
-              const isClickable = CLICKABLE_LABELS.has(crumb.label)
-
-              return (
-                <React.Fragment key={crumb.path + index}>
-                  {index > 0 && (
-                    <ChevronRightIcon
-                      sx={{ fontSize: 16 }}
-                      className="text-slate-500 flex-shrink-0"
-                    />
-                  )}
-
-                  {isClickable ? (
-                    <Link
-                      href={crumb.path}
-                      className={`text-sm font-semibold whitespace-nowrap ${
-                        isLast
-                          ? 'text-white!'
-                          : 'text-sky-300! hover:underline'
-                      }`}
-                    >
-                      {crumb.label}
-                    </Link>
-                  ) : (
-                    <span className="text-sm font-semibold whitespace-nowrap text-white! cursor-default">
-                      {crumb.label}
-                    </span>
-                  )}
-                </React.Fragment>
-              )
-            })}
-          </div>
-        )}
       </nav>
 
       {/* Integrated Public Data Notice Banner */}
@@ -338,5 +301,47 @@ export default function TopNavigation() {
         </div>
       )}
     </div>
+
+    {/* Breadcrumb bar: pinned to the bottom of the screen (order-last in the layout's flex column) */}
+    {showBreadcrumbs && (
+      <div
+        className="order-last flex-shrink-0 z-50 flex items-center gap-2 h-9 px-4 overflow-x-auto border-t border-white/10"
+        style={{ backgroundColor: isDark ? '#1e293b' : '#1e40af' }}
+      >
+        {breadcrumbs.slice(1).map((crumb, index) => {
+          const isLast = index === breadcrumbs.length - 2
+          const isClickable = CLICKABLE_LABELS.has(crumb.label)
+
+          return (
+            <React.Fragment key={crumb.path + index}>
+              {index > 0 && (
+                <ChevronRightIcon
+                  sx={{ fontSize: 16 }}
+                  className="text-slate-500 flex-shrink-0"
+                />
+              )}
+
+              {isClickable ? (
+                <Link
+                  href={crumb.path}
+                  className={`text-sm font-semibold whitespace-nowrap ${
+                    isLast
+                      ? 'text-white!'
+                      : 'text-sky-300! hover:underline'
+                  }`}
+                >
+                  {crumb.label}
+                </Link>
+              ) : (
+                <span className="text-sm font-semibold whitespace-nowrap text-white! cursor-default">
+                  {crumb.label}
+                </span>
+              )}
+            </React.Fragment>
+          )
+        })}
+      </div>
+    )}
+    </>
   )
 }

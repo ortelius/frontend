@@ -10,7 +10,7 @@ interface MainLayoutWrapperProps {
 
 export default function MainLayoutWrapper({
   children,
-  backgroundClassName = 'bg-white',
+  backgroundClassName = 'bg-white dark:bg-[#0f172a]',
 }: MainLayoutWrapperProps) {
   return (
     <main 

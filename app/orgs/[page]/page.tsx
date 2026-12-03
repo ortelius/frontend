@@ -97,7 +97,7 @@ export default function OrgSettingsPage() {
   if (!user) return null
 
   if (loading) return (
-    <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0d1117' : '#f9fafb' }}>
+    <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0f172a' : '#f9fafb' }}>
       <Sidebar />
       <div className="flex-1 flex items-center justify-center">
         <div className="text-center">
@@ -119,7 +119,7 @@ export default function OrgSettingsPage() {
   )
 
   return (
-    <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0d1117' : '#f9fafb' }}>
+    <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0f172a' : '#f9fafb' }}>
       <Sidebar />
       <div className="flex-1 overflow-y-auto px-8 py-8">
         {/* Header */}

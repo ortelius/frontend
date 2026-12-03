@@ -197,7 +197,7 @@ export default function ReleaseVersionDetailPage() {
   }
 
   const renderLayout = (content: React.ReactNode) => (
-    <div className="flex overflow-hidden bg-white w-full">
+    <div className="flex overflow-hidden bg-white dark:bg-[#0f172a] w-full">
       <Sidebar 
         filters={{
           vulnerabilityScore: selectedSeverities,
@@ -401,7 +401,7 @@ export default function ReleaseVersionDetailPage() {
   const dependencyCount = release.dependency_count ?? 0
 
   return (
-    <div className="flex overflow-hidden bg-white w-full">
+    <div className="flex overflow-hidden bg-white dark:bg-[#0f172a] w-full">
       <Sidebar 
         filters={{
           vulnerabilityScore: selectedSeverities,

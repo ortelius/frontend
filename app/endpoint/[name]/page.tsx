@@ -248,7 +248,7 @@ export default function EndpointDetailPage() {
     endpoint.total_vulnerabilities.low
 
   return (
-    <div className="flex overflow-hidden bg-white w-full">
+    <div className="flex overflow-hidden bg-[#dbeafe] dark:bg-[#0f172a] w-full">
       <Sidebar 
         filters={{
           vulnerabilityScore: filters.selectedSeverities,
@@ -282,7 +282,7 @@ export default function EndpointDetailPage() {
         }}
         selectedCategory="endpoint-detail"
       />
-      <div className="flex-1 px-6 py-6 overflow-y-auto">
+      <div className="flex-1 px-6 py-6 overflow-y-auto bg-[#dbeafe] dark:bg-[#0f172a]">
         {/* ── Header row: back + name + badges + compliance link + PDF export button ── */}
         <div className="flex items-center gap-3 mb-6 flex-wrap">
           <button

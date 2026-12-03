@@ -446,7 +446,7 @@ export default function WelcomePage() {
 
   if (!user) return null
 
-  const pageBg = isDark ? 'bg-[#0d1117]' : 'bg-gray-50'
+  const pageBg = isDark ? 'bg-[#0f172a]' : 'bg-gray-50'
   const cardStyle = {
     backgroundColor: isDark ? '#161b22' : '#ffffff',
     borderColor: isDark ? '#30363d' : '#e5e7eb',
