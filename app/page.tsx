@@ -22,7 +22,6 @@ import StarIcon from '@mui/icons-material/Star'
 import StarBorderIcon from '@mui/icons-material/StarBorder'
 import SettingsIcon from '@mui/icons-material/Settings'
 import TaskAltIcon from '@mui/icons-material/TaskAlt'
-import AddIcon from '@mui/icons-material/Add'
 
 // endpoint_type_counts is supplied by the backend once the scanner fix lands.
 // Each entry is { label: string, count: number } e.g. { label: "kubernetes", count: 12 }.
@@ -403,7 +402,7 @@ export default function ProjectsPage() {
   const handleOrgClick = (orgName: string, isPending: boolean) => {
     if (isPending) return
     setSelectedOrg(orgName)
-    router.push('/releases')
+    router.push('/dashboard')
   }
 
   const showMyOrgs = filters.orgVisibility.includes('myOrgs')
@@ -481,26 +480,13 @@ export default function ProjectsPage() {
         selectedCategory="orgs"
         isLoggedIn={isLoggedIn}
       />
-      <MainLayoutWrapper backgroundClassName="bg-[#f3f4f6] dark:bg-[#0d1117]">
+      <MainLayoutWrapper backgroundClassName="bg-[#dbeafe] dark:bg-[#0f172a]">
         <div className="px-6 py-6 min-h-full">
-          <div className="mb-6 flex items-start justify-between gap-4">
+          <div className="mb-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Organizations</h1>
               <p className="text-gray-600 mt-1">Select an organization to view vulnerability details</p>
             </div>
-            <span
-              className="flex-shrink-0"
-              title={!isLoggedIn ? 'You need to log in first to add a project' : undefined}
-            >
-              <button
-                onClick={() => router.push('/welcome')}
-                disabled={!isLoggedIn}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 disabled:bg-gray-200 dark:disabled:bg-gray-700 disabled:hover:bg-gray-200 dark:disabled:hover:bg-gray-700 disabled:text-gray-400 dark:disabled:text-gray-500 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors"
-              >
-                <AddIcon sx={{ fontSize: 18 }} />
-                Add Org/Project
-              </button>
-            </span>
           </div>
 
           {loading ? (

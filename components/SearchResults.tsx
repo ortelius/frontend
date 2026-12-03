@@ -408,7 +408,7 @@ export default function SearchResults({ query, category, filters }: SearchResult
 
   if (loading) {
     return (
-      <div className="px-6 py-6">
+      <div className="px-6 py-6 flex-1 bg-[#dbeafe] dark:bg-[#0f172a]">
         <div className="flex-1 flex items-center justify-center py-12">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -421,7 +421,7 @@ export default function SearchResults({ query, category, filters }: SearchResult
 
   if (error) {
     return (
-      <div className="px-6 py-6">
+      <div className="px-6 py-6 flex-1 bg-[#dbeafe] dark:bg-[#0f172a]">
         <div className="flex-1 flex items-center justify-center py-12">
           <div className="text-center">
             <svg className="mx-auto h-12 w-12 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -442,7 +442,7 @@ export default function SearchResults({ query, category, filters }: SearchResult
   }
 
   return (
-    <div className="px-6 py-6 flex-1 overflow-y-auto">
+    <div className="px-6 py-6 flex-1 overflow-y-auto bg-[#dbeafe] dark:bg-[#0d1117]">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-semibold text-gray-900">

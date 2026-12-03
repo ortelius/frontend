@@ -69,7 +69,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeContext.Provider value={{ isDark, toggleTheme }}>
-      {mounted ? children : <div className="min-h-screen bg-white dark:bg-[#0d1117]" />}
+      {mounted ? children : <div className="min-h-screen bg-white dark:bg-[#0f172a]" />}
     </ThemeContext.Provider>
   )
 }

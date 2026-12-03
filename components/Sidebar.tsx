@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react'
 import { useSidebar } from '@/context/SidebarContext'
 import { useTheme } from '@/context/ThemeContext'
 import { useAuth } from '@/context/AuthContext'
-import { useExport } from '@/context/ExportContext' 
 import AuthProfile from '@/components/AuthProfile'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -14,7 +13,6 @@ import SettingsIcon from '@mui/icons-material/Settings'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts'
-import DownloadIcon from '@mui/icons-material/Download'
 
 import { getSidebarFilterStorageKey } from '@/lib/Orgvisibilityfilter'
 
@@ -35,16 +33,13 @@ interface SidebarProps {
   setFilters?: (filters: any) => void
   selectedCategory?: string
   isLoggedIn?: boolean
-  /** Show the "Save as SVG" button. Pages that have their own Export button turn this off. */
-  showExport?: boolean
 }
 
-export default function Sidebar({ filters, setFilters, selectedCategory, isLoggedIn, showExport = true }: SidebarProps) {
+export default function Sidebar({ filters, setFilters, selectedCategory, isLoggedIn }: SidebarProps) {
   const pathname = usePathname()
   const { isExpanded, toggleSidebar } = useSidebar()
   const { isDark } = useTheme()
   const { hasRole, user } = useAuth()
-  const { toggleExportMode } = useExport()
   const [isFiltersOpen, setIsFiltersOpen] = useState(true)
   const storageKey = getFilterStorageKey(selectedCategory)
 
@@ -87,12 +82,6 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
     isDark 
       ? 'bg-[#0d1117] border-[#30363d] text-[#e6edf3] focus:ring-[#58a6ff] placeholder-gray-600' 
       : 'bg-white border-gray-300 text-gray-900 focus:ring-blue-500 placeholder-gray-400'
-  }`
-
-  const buttonClasses = `w-full flex items-center justify-center gap-2 ${!isExpanded ? 'p-2' : 'px-3 py-2'} text-sm font-medium rounded-md transition-colors border border-transparent ${
-    isDark 
-      ? 'text-gray-300 bg-[#21262d] hover:bg-[#30363d] hover:text-white border-[#30363d]' 
-      : 'text-gray-700 bg-gray-100 hover:bg-gray-200 hover:text-gray-900'
   }`
 
   const checkboxClasses = `w-3.5 h-3.5 border rounded focus:ring-blue-500 ${
@@ -235,14 +224,14 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
     <aside 
       className={`${!isExpanded ? 'w-20' : 'w-64'} border-r flex flex-col flex-shrink-0 overflow-y-auto transition-all duration-300 ease-in-out`}
       style={{ 
-        backgroundColor: isDark ? '#0d1117' : '#ffffff',
-        borderColor: isDark ? '#21262d' : '#f3f4f6'
+        backgroundColor: isDark ? '#161b22' : '#f8fafc',
+        borderColor: isDark ? '#30363d' : '#cbd5e1'
       }}
     >
 
       {/* Admin Section */}
       {hasRole(['admin']) && (
-        <nav className="py-4 space-y-1" style={{ backgroundColor: isDark ? '#0d1117' : '#ffffff' }}>
+        <nav className="py-4 space-y-1" style={{ backgroundColor: isDark ? '#161b22' : '#f8fafc' }}>
           <div className={!isExpanded ? "hidden" : "px-4 mb-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"}>
             Administration
           </div>
@@ -266,12 +255,12 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
       {showFilters && isExpanded && (
         <div 
           className="p-4 animate-fadeIn" 
-          style={{ backgroundColor: isDark ? '#0d1117' : '#ffffff' }}
+          style={{ backgroundColor: isDark ? '#161b22' : '#f8fafc' }}
         >
           <div className="flex items-center justify-between mb-4">
             <button
               onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-              className="flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-[#21262d] p-1 -ml-1 rounded transition-colors"
+              className="flex items-center gap-2 hover:bg-white/60 dark:hover:bg-[#21262d] p-1 -ml-1 rounded transition-colors"
             >
               <SettingsIcon sx={{ width: 18, height: 18, color: 'rgb(88, 166, 255)' }} />
               <h3 className="font-semibold text-gray-900 dark:text-[#e6edf3] text-sm">Filters</h3>
@@ -443,28 +432,11 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
         </div>
       )}
 
-      {/* Auth Slot — the sign-in form for signed-out visitors, plus Save as SVG.
-          Signed-in account actions (profile, sign out) live in the header menu. */}
-      {(!user || showExport) && (
-        <div className="border-t" style={{ borderColor: isDark ? '#21262d' : '#f3f4f6' }}>
+      {/* Auth Slot — the sign-in form for signed-out visitors.
+          Signed-in account actions (profile, sign out) and Save as SVG live in the header. */}
+      {!user && (
+        <div className="border-t" style={{ borderColor: isDark ? '#30363d' : '#cbd5e1' }}>
           <AuthProfile isExpanded={isExpanded} />
-
-          {/* Save as SVG Button */}
-          {showExport && (
-            <div 
-              className="p-4"
-              style={{ backgroundColor: isDark ? '#0d1117' : '#ffffff' }}
-            >
-              <button
-                onClick={toggleExportMode}
-                className={buttonClasses}
-                title={!isExpanded ? "Save as SVG" : ''}
-              >
-                <DownloadIcon sx={{ fontSize: 20 }} className={isDark ? "text-gray-400" : "text-gray-500"} />
-                {isExpanded && <span>Save as SVG</span>}
-              </button>
-            </div>
-          )}
         </div>
       )}
 

@@ -424,7 +424,7 @@ export default function Dashboard() {
 
   if (loadingMttr || loadingGlobalStatus) {
     return (
-      <div className="flex-1 p-6 bg-gray-50 h-full flex items-center justify-center font-sans">
+      <div className="flex-1 p-6 bg-[#dbeafe] dark:bg-[#0f172a] h-full flex items-center justify-center font-sans">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           <p className="mt-4 text-gray-600">Loading dashboard...</p>
@@ -454,7 +454,7 @@ export default function Dashboard() {
 
   return (
     <div className="flex h-full relative">
-      <div className="flex-1 p-6 bg-gray-50 h-full space-y-8 font-sans overflow-y-auto">
+      <div className="flex-1 p-6 bg-[#dbeafe] dark:bg-[#0f172a] h-full space-y-8 font-sans overflow-y-auto">
         
         <div>
           <div className="flex items-start justify-between">

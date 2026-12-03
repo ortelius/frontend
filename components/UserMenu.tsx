@@ -36,7 +36,6 @@ export default function UserMenu() {
   if (!user) return null
 
   const displayName = user.username || user.email || 'Account'
-  const initial = displayName.charAt(0).toUpperCase()
 
   return (
     <div ref={rootRef} className="relative">
@@ -47,8 +46,8 @@ export default function UserMenu() {
         aria-label="Account menu"
         className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
       >
-        <div className="w-8 h-8 rounded-full bg-blue-600 dark:bg-[#58a6ff] flex items-center justify-center text-white dark:text-[#0d1117] font-bold text-xs">
-          {initial}
+        <div className="w-9 h-9 rounded-full bg-blue-600 hover:bg-blue-700 ring-2 ring-white dark:ring-[#e6edf3] shadow-md flex items-center justify-center text-white transition-colors">
+          <PersonIcon sx={{ fontSize: 22 }} />
         </div>
       </button>
 

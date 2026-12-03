@@ -60,7 +60,7 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
     return (
       <div 
         className="p-4 flex justify-center"
-        style={{ backgroundColor: isDark ? '#161b22' : '#ffffff' }}
+        style={{ backgroundColor: isDark ? '#161b22' : '#f8fafc' }}
       >
         <div className="w-5 h-5 border-2 border-blue-600 dark:border-[#58a6ff] border-t-transparent rounded-full animate-spin"></div>
       </div>
@@ -85,7 +85,7 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
     return (
       <div 
         className="p-4 flex flex-col items-center gap-4 border-t border-gray-100 dark:border-gray-800"
-        style={{ backgroundColor: isDark ? '#0d1117' : '#ffffff' }}
+        style={{ backgroundColor: isDark ? '#161b22' : '#f8fafc' }}
       >
         <button 
           onClick={() => router.push('/')}
@@ -101,7 +101,7 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
   return (
     <div 
       className="p-4 border-t border-gray-100 dark:border-gray-800"
-      style={{ backgroundColor: isDark ? '#0d1117' : '#ffffff' }}
+      style={{ backgroundColor: isDark ? '#161b22' : '#f8fafc' }}
     >
       {ssoError && (
         <p

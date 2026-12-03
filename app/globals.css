@@ -9,8 +9,8 @@
 
 .dark {
   --foreground-rgb: 232, 234, 237;
-  --background-start-rgb: 13, 17, 23;
-  --background-end-rgb: 13, 17, 23;
+  --background-start-rgb: 15, 23, 42;
+  --background-end-rgb: 15, 23, 42;
 }
 
 body {
@@ -132,7 +132,7 @@ button.bg-purple-700 {
 
 /* Page backgrounds */
 .dark .bg-gray-50 {
-  background-color: #0d1117;
+  background-color: #0f172a;
 }
 
 /* Card/Container backgrounds - highly visible with borders */
