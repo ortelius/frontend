@@ -35,13 +35,15 @@ interface SidebarProps {
   setFilters?: (filters: any) => void
   selectedCategory?: string
   isLoggedIn?: boolean
+  /** Show the "Save as SVG" button. Pages that have their own Export button turn this off. */
+  showExport?: boolean
 }
 
-export default function Sidebar({ filters, setFilters, selectedCategory, isLoggedIn }: SidebarProps) {
+export default function Sidebar({ filters, setFilters, selectedCategory, isLoggedIn, showExport = true }: SidebarProps) {
   const pathname = usePathname()
   const { isExpanded, toggleSidebar } = useSidebar()
   const { isDark } = useTheme()
-  const { hasRole } = useAuth()
+  const { hasRole, user } = useAuth()
   const { toggleExportMode } = useExport()
   const [isFiltersOpen, setIsFiltersOpen] = useState(true)
   const storageKey = getFilterStorageKey(selectedCategory)
@@ -441,25 +443,30 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
         </div>
       )}
 
-      {/* Auth Slot */}
-      <div className="border-t" style={{ borderColor: isDark ? '#21262d' : '#f3f4f6' }}>
-        <AuthProfile isExpanded={isExpanded} />
+      {/* Auth Slot — the sign-in form for signed-out visitors, plus Save as SVG.
+          Signed-in account actions (profile, sign out) live in the header menu. */}
+      {(!user || showExport) && (
+        <div className="border-t" style={{ borderColor: isDark ? '#21262d' : '#f3f4f6' }}>
+          <AuthProfile isExpanded={isExpanded} />
 
-        {/* Save as SVG Button */}
-        <div 
-          className="p-4"
-          style={{ backgroundColor: isDark ? '#0d1117' : '#ffffff' }}
-        >
-          <button
-            onClick={toggleExportMode}
-            className={buttonClasses}
-            title={!isExpanded ? "Save as SVG" : ''}
-          >
-            <DownloadIcon sx={{ fontSize: 20 }} className={isDark ? "text-gray-400" : "text-gray-500"} />
-            {isExpanded && <span>Save as SVG</span>}
-          </button>
+          {/* Save as SVG Button */}
+          {showExport && (
+            <div 
+              className="p-4"
+              style={{ backgroundColor: isDark ? '#0d1117' : '#ffffff' }}
+            >
+              <button
+                onClick={toggleExportMode}
+                className={buttonClasses}
+                title={!isExpanded ? "Save as SVG" : ''}
+              >
+                <DownloadIcon sx={{ fontSize: 20 }} className={isDark ? "text-gray-400" : "text-gray-500"} />
+                {isExpanded && <span>Save as SVG</span>}
+              </button>
+            </div>
+          )}
         </div>
-      </div>
+      )}
 
     </aside>
   )

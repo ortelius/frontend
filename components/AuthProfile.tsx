@@ -5,8 +5,6 @@ import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
 import { useRouter } from 'next/navigation'
 import LoginIcon from '@mui/icons-material/Login'
-import LogoutIcon from '@mui/icons-material/Logout'
-import PersonIcon from '@mui/icons-material/Person' // Added icon for profile
 
 interface SsoStatus {
   google: boolean
@@ -14,7 +12,7 @@ interface SsoStatus {
 }
 
 export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
-  const { user, login, logout, isLoading, ssoError } = useAuth()
+  const { user, login, isLoading, ssoError } = useAuth()
   const { isDark } = useTheme()
   const router = useRouter()
   const [username, setUsername] = useState('')
@@ -69,66 +67,10 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
     )
   }
 
-  // LOGGED IN VIEW
+  // LOGGED IN VIEW — account actions (profile, sign out) now live in the
+  // header's user menu, so the sidebar shows nothing for signed-in users.
   if (user) {
-    return (
-      <div 
-        className="p-4 border-t border-gray-100 dark:border-gray-800"
-        style={{ backgroundColor: isDark ? '#161b22' : '#f9fafb' }}
-      >
-        {/* User Info Block */}
-        <div className={`flex items-center gap-3 ${!isExpanded ? 'justify-center' : 'mb-4'}`}>
-          <div 
-            className="w-8 h-8 rounded-full bg-blue-600 dark:bg-[#58a6ff] flex-shrink-0 flex items-center justify-center text-white dark:text-[#0d1117] font-bold text-xs uppercase"
-          >
-            {user.username.charAt(0)}
-          </div>
-          
-          {isExpanded && (
-            <div className="overflow-hidden">
-              <p className="text-sm font-medium text-gray-900 dark:text-[#e6edf3] truncate">
-                {user.username}
-              </p>
-              <p className="text-[10px] text-gray-500 dark:text-[#7d8590] uppercase font-semibold tracking-wider">
-                {user.role}
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Action Buttons */}
-        <div className={`flex flex-col gap-2 ${!isExpanded ? 'items-center' : ''}`}>
-          <button 
-            onClick={() => router.push('/profile')}
-            className={`
-              flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors w-full
-              ${isDark 
-                ? 'text-gray-300 hover:bg-[#30363d] hover:text-white' 
-                : 'text-gray-700 hover:bg-gray-200 hover:text-gray-900'
-              }
-              ${!isExpanded ? 'justify-center px-0' : ''}
-            `}
-            title="My Profile"
-          >
-            <PersonIcon sx={{ fontSize: 20 }} />
-            {isExpanded && <span>My Profile</span>}
-          </button>
-
-          <button 
-            onClick={logout}
-            className={`
-              flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors w-full
-              text-red-600 dark:text-[#f85149] hover:bg-red-50 dark:hover:bg-[#f851511a]
-              ${!isExpanded ? 'justify-center px-0' : ''}
-            `}
-            title="Sign Out"
-          >
-            <LogoutIcon sx={{ fontSize: 20 }} />
-            {isExpanded && <span>Sign Out</span>}
-          </button>
-        </div>
-      </div>
-    )
+    return null
   }
 
   // LOGGED OUT VIEW

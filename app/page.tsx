@@ -21,10 +21,32 @@ import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
 import StarIcon from '@mui/icons-material/Star'
 import StarBorderIcon from '@mui/icons-material/StarBorder'
 import SettingsIcon from '@mui/icons-material/Settings'
+import TaskAltIcon from '@mui/icons-material/TaskAlt'
 import AddIcon from '@mui/icons-material/Add'
 
 // endpoint_type_counts is supplied by the backend once the scanner fix lands.
 // Each entry is { label: string, count: number } e.g. { label: "kubernetes", count: 12 }.
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+const formatCount = (n: number | null | undefined) => (n ?? 0).toLocaleString('en-US')
+
+const pluralize = (n: number, singular: string, plural: string) => (n === 1 ? singular : plural)
+
+// Up to two initials for the card avatar: "Bastien-Lup" -> "BL", "curl" -> "CU"
+const orgInitials = (name: string) => {
+  const parts = (name || 'Library').split(/[\s\-_.]+/).filter(Boolean)
+  const letters = parts.length > 1 ? parts[0][0] + parts[1][0] : (parts[0] ?? '?').slice(0, 2)
+  return letters.toUpperCase()
+}
+
+// Mid-tone severity colors so the bar reads on both the light and dark themes.
+const SEVERITY_SEGMENTS = [
+  { key: 'critical_count', label: 'critical', color: '#E24B4A' },
+  { key: 'high_count', label: 'high', color: '#D85A30' },
+  { key: 'medium_count', label: 'medium', color: '#EF9F27' },
+  { key: 'low_count', label: 'low', color: '#378ADD' },
+] as const
 
 // ── Org card ─────────────────────────────────────────────────────────────────
 
@@ -45,40 +67,63 @@ function OrgCard({
   const isPending = org.pending_scan === true || isImportPending
   const endpointPills = org.endpoint_type_counts ?? []
 
+  const severitySegments = SEVERITY_SEGMENTS
+    .map(seg => ({ ...seg, count: org[seg.key] }))
+    .filter(seg => seg.count > 0)
+  const criticalOrHigh = org.critical_count + org.high_count
+  const delta = org.vulnerability_count_delta
+
+  // The whole card is the click target; nested buttons (favorite, settings)
+  // handle their own events, so only react to keys pressed on the card itself.
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onClick()
+    }
+  }
+
   return (
     <div
       onClick={onClick}
-      className={`bg-white rounded-xl border shadow-sm p-6 transition-shadow flex flex-col ${
+      onKeyDown={isPending ? undefined : handleKeyDown}
+      role={isPending ? undefined : 'link'}
+      tabIndex={isPending ? undefined : 0}
+      className={`bg-white rounded-xl border shadow-sm p-5 transition flex flex-col ${
         isPending
           ? 'border-blue-200 opacity-75 cursor-default'
-          : 'border-gray-200 hover:shadow-md cursor-pointer'
+          : 'border-gray-200 hover:border-gray-300 hover:shadow-md cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
       }`}
     >
       {/* ── Card header ── */}
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex items-start justify-between mb-5">
         <div className="flex items-center gap-3 min-w-0">
-          <div className={`p-2 rounded-lg flex-shrink-0 ${isPending ? 'bg-blue-50 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
-            <BusinessIcon />
+          <div
+            className={`h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0 text-[14px] font-semibold ${
+              isPending ? 'bg-blue-50 text-blue-400' : 'bg-blue-50 text-blue-600'
+            }`}
+            aria-hidden="true"
+          >
+            {orgInitials(org.org_name)}
           </div>
           <div className="min-w-0">
-            <h3 className="font-bold text-gray-900 text-lg truncate">{org.org_name || 'Library'}</h3>
+            <h3 className="font-semibold text-gray-900 text-base truncate">{org.org_name || 'Library'}</h3>
             <p className="text-sm text-gray-500">
-              {isImportPending ? 'Waiting on import…' : isPending ? 'Queued for scan' : `${org.total_releases} Releases`}
+              {isImportPending
+                ? 'Waiting on import…'
+                : isPending
+                  ? 'Queued for scan'
+                  : `${formatCount(org.total_releases)} ${pluralize(org.total_releases, 'release', 'releases')}`}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-1 flex-shrink-0 ml-2">
-          {!isPending && org.avg_scorecard_score != null && (
-            <div className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded border border-gray-100 mr-1">
-              <SecurityIcon sx={{ fontSize: 16 }} className="text-green-600" />
-              <span className="text-sm font-semibold text-gray-700">{org.avg_scorecard_score.toFixed(1)}</span>
-            </div>
-          )}
           {/* Org settings — only for non-pending orgs with a settings handler */}
           {!isPending && onSettingsClick && (
             <button
               onClick={(e) => { e.stopPropagation(); onSettingsClick(org.org_name) }}
               title="Org settings"
+              aria-label="Org settings"
               className="p-1 rounded hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-600"
             >
               <SettingsIcon sx={{ fontSize: 18 }} />
@@ -91,6 +136,7 @@ function OrgCard({
             <button
               onClick={(e) => { e.stopPropagation(); onToggleFavorite(org.org_name) }}
               title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+              aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
               className="p-1 rounded hover:bg-yellow-50 transition-colors"
             >
               {isFavorite ? (
@@ -126,32 +172,53 @@ function OrgCard({
           </p>
         </div>
       ) : (
-        <div className="space-y-4 flex-1">
-          {/* Vulnerability severity pills */}
+        <div className="flex flex-col flex-1">
+          {/* Vulnerability severity: proportional bar + legend with counts */}
           <div>
-            <p className="text-xs font-medium text-gray-500 uppercase mb-2">Vulnerabilities</p>
-            <div className="flex flex-wrap gap-2">
-              {org.critical_count > 0 && (
-                <span className="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-bold">{org.critical_count} Critical</span>
-              )}
-              {org.high_count > 0 && (
-                <span className="px-2 py-1 bg-orange-100 text-orange-800 rounded text-xs font-bold">{org.high_count} High</span>
-              )}
-              {org.medium_count > 0 && (
-                <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs font-bold">{org.medium_count} Med</span>
-              )}
-              {org.low_count > 0 && (
-                <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-bold">{org.low_count} Low</span>
-              )}
-              {org.total_vulnerabilities === 0 && (
-                <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-bold">Clean</span>
-              )}
+            <div className="text-[12px] text-gray-500 mb-2 tabular-nums">
+              {formatCount(org.total_vulnerabilities)}{' '}
+              {pluralize(org.total_vulnerabilities, 'vulnerability', 'vulnerabilities')}
             </div>
+            {org.total_vulnerabilities === 0 ? (
+              <div className="flex items-start gap-1.5 min-h-[34px] text-[13px] font-medium text-green-600">
+                <TaskAltIcon sx={{ fontSize: 18 }} />
+                No known vulnerabilities
+              </div>
+            ) : severitySegments.length > 0 ? (
+              <>
+                <div
+                  className="flex h-2 gap-0.5 rounded-full overflow-hidden"
+                  role="img"
+                  aria-label={severitySegments.map(s => `${s.count} ${s.label}`).join(', ')}
+                >
+                  {severitySegments.map(seg => (
+                    <div
+                      key={seg.key}
+                      style={{ flexGrow: seg.count, flexBasis: 0, minWidth: 6, backgroundColor: seg.color }}
+                    />
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[12px] text-gray-600 tabular-nums">
+                  {severitySegments.map(seg => (
+                    <span key={seg.key} className="inline-flex items-center gap-1">
+                      <span
+                        className="inline-block h-2 w-2 rounded-full"
+                        style={{ backgroundColor: seg.color }}
+                        aria-hidden="true"
+                      />
+                      {formatCount(seg.count)} {seg.label}
+                    </span>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="min-h-[34px] text-[12px] text-gray-500">Severity breakdown unavailable</div>
+            )}
           </div>
 
           {/* Endpoint type badges */}
           {endpointPills.length > 0 && (
-            <div>
+            <div className="mt-4">
               <p className="text-xs font-medium text-gray-500 uppercase mb-2">Endpoint Types</p>
               <div className="flex flex-wrap gap-1.5">
                 {endpointPills.map((pill) => (
@@ -167,38 +234,54 @@ function OrgCard({
             </div>
           )}
 
-          {/* Stats row */}
-          <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100 mt-auto">
-            <div>
-              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
+          {/* Stats row — always three columns so cards line up across the grid */}
+          <div className="mt-auto pt-5">
+          <div className="grid grid-cols-3 gap-3 pt-4 border-t border-gray-100">
+            <div title="Synced endpoints">
+              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1 whitespace-nowrap">
                 <HubIcon sx={{ fontSize: 14 }} />
-                Synced Endpoints
+                Endpoints
               </div>
-              <p className="font-semibold text-gray-900">{org.synced_endpoint_count}</p>
+              <p className="text-xl font-semibold text-gray-900 tabular-nums">{formatCount(org.synced_endpoint_count)}</p>
             </div>
             <div>
-              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
+              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1 whitespace-nowrap">
                 <Inventory2Icon sx={{ fontSize: 14 }} />
                 Dependencies
               </div>
-              <p className="font-semibold text-gray-900">{org.total_dependencies}</p>
+              <p className="text-xl font-semibold text-gray-900 tabular-nums">{formatCount(org.total_dependencies)}</p>
+            </div>
+            <div title="Average OpenSSF Scorecard score (0–10)">
+              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1 whitespace-nowrap">
+                <SecurityIcon sx={{ fontSize: 14 }} />
+                Scorecard
+              </div>
+              <p className="text-xl font-semibold text-gray-900 tabular-nums">
+                {org.avg_scorecard_score != null ? org.avg_scorecard_score.toFixed(1) : '–'}
+              </p>
             </div>
           </div>
+          </div>
 
-          {/* Contextual delta */}
-          {org.vulnerability_count_delta != null && org.vulnerability_count_delta !== 0 && (
-            <div className="pt-1">
-              <span className={`text-xs font-medium ${org.vulnerability_count_delta > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                {org.vulnerability_count_delta > 0 ? '↑' : '↓'}{' '}
-                {Math.abs(org.vulnerability_count_delta)} new CVEs this week
-                {(org.critical_count + org.high_count) > 0 && (
-                  <span className="text-gray-500 font-normal">
-                    {' '}— {org.critical_count + org.high_count} affecting production endpoints
-                  </span>
-                )}
+          {/* Weekly change and urgency. Always rendered so card heights match. */}
+          <div className="flex items-center justify-between gap-2 mt-4 min-h-[24px]">
+            {delta != null && delta !== 0 ? (
+              <span
+                className={`text-[12px] font-medium tabular-nums ${delta > 0 ? 'text-red-600' : 'text-green-600'}`}
+              >
+                {delta > 0 ? '↑' : '↓'} {formatCount(Math.abs(delta))} {delta > 0 ? 'more' : 'fewer'} than last week
               </span>
-            </div>
-          )}
+            ) : delta === 0 ? (
+              <span className="text-[12px] text-gray-500">No change since last week</span>
+            ) : (
+              <span />
+            )}
+            {criticalOrHigh > 0 && (
+              <span className="px-2 py-0.5 rounded-md bg-red-100 text-red-800 text-[12px] font-medium tabular-nums whitespace-nowrap">
+                {formatCount(criticalOrHigh)} critical or high
+              </span>
+            )}
+          </div>
         </div>
       )}
     </div>
@@ -398,8 +481,8 @@ export default function ProjectsPage() {
         selectedCategory="orgs"
         isLoggedIn={isLoggedIn}
       />
-      <MainLayoutWrapper>
-        <div className="px-6 py-6 bg-gray-50 min-h-full">
+      <MainLayoutWrapper backgroundClassName="bg-[#f3f4f6] dark:bg-[#0d1117]">
+        <div className="px-6 py-6 min-h-full">
           <div className="mb-6 flex items-start justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Organizations</h1>
@@ -448,7 +531,7 @@ export default function ProjectsPage() {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-6">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(360px,1fr))] gap-5 pb-6">
               {filteredData.map((org, idx) => (
                 <OrgCard
                   key={idx}

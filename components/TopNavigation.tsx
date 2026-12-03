@@ -7,6 +7,7 @@ import { useTheme } from '@/context/ThemeContext'
 import { useSidebar } from '@/context/SidebarContext'
 import { useOrg } from '@/context/OrgContext'
 import { useAuth } from '@/context/AuthContext'
+import UserMenu from '@/components/UserMenu'
 
 // Material UI Icons
 import DashboardIcon from '@mui/icons-material/Dashboard'
@@ -23,7 +24,7 @@ import { ThreatIntelligence } from '@/components/icons'
 export default function TopNavigation() {
   const pathname = usePathname()
   const { isDark, toggleTheme } = useTheme()
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, sidebarToggleHidden } = useSidebar()
   const { selectedOrg } = useOrg()
   const { user, isLoading } = useAuth() // Added auth hook
 
@@ -66,16 +67,16 @@ export default function TopNavigation() {
     }
 
     let currentPath = ''
-    
+
     paths.forEach((segment) => {
       currentPath += `/${segment}`
-      
+
       const decodedSegment = decodeURIComponent(segment)
       let label = decodedSegment
       let linkPath = currentPath
 
       if (segment === 'dashboard') {
-        return 
+        return
       } else if (segment === 'endpoints') {
         label = 'Synced Endpoints'
       } else if (segment === 'releases') {
@@ -88,17 +89,17 @@ export default function TopNavigation() {
         label = 'Vulnerabilities'
       } else if (segment === 'endpoint') {
         label = 'Synced Endpoints'
-        linkPath = '/endpoints' 
+        linkPath = '/endpoints'
       } else if (segment === 'release') {
         label = 'Project Releases'
-        linkPath = '/releases' 
+        linkPath = '/releases'
       } else if (segment === 'vulnerability') {
         label = 'Vulnerabilities'
-        linkPath = '/vulnerabilities' 
+        linkPath = '/vulnerabilities'
       } else if (segment === 'admin') {
         label = 'Admin'
       }
-      
+
       if (segment !== 'projects' || !selectedOrg) {
         breadcrumbs.push({ label, path: linkPath })
       }
@@ -108,98 +109,67 @@ export default function TopNavigation() {
   }
 
   const breadcrumbs = generateBreadcrumbs()
+  const showBreadcrumbs = breadcrumbs.length > 1 && !isInvitationPage
 
   // Only show banner if not loading, no user logged in, and not on the
   // invitation/account-activation flow
   const showBanner = !isLoading && !user && !isInvitationPage;
 
+  // Shared style for the neutral pill buttons (sidebar toggle, Switch Org)
+  const pillButtonClass = `rounded-md transition-colors focus:outline-none ${
+    isDark
+      ? 'text-gray-300 bg-[#21262d] hover:bg-[#30363d] hover:text-white'
+      : 'text-gray-700 bg-gray-100 hover:bg-gray-200 hover:text-gray-900'
+  }`
+
   return (
     <div className="flex flex-col flex-shrink-0 z-50 shadow-sm relative">
-      <nav 
+      <nav
         className="flex-shrink-0"
         style={{ backgroundColor: isDark ? '#161b22' : '#f9fafb' }}
       >
-        <div className="flex items-center justify-between h-12 px-4">
-          <div className="flex items-center gap-3 flex-1 min-w-0 overflow-x-auto">
+        {/* Single header row: brand | tabs | actions */}
+        <div className="flex items-center h-16 px-4 gap-4">
+          {!sidebarToggleHidden && (
             <button
               onClick={toggleSidebar}
-              className={`p-1.5 rounded-md transition-colors focus:outline-none ${
-                isDark 
-                  ? 'text-gray-300 bg-[#21262d] hover:bg-[#30363d] hover:text-white' 
-                  : 'text-gray-700 bg-gray-100 hover:bg-gray-200 hover:text-gray-900'
-              }`}
+              className={`p-1.5 flex-shrink-0 ${pillButtonClass}`}
               title="Toggle Sidebar"
+              aria-label="Toggle Sidebar"
             >
               <MenuIcon sx={{ fontSize: 20 }} />
             </button>
+          )}
 
-              <Link
-                href="/"
-                className={`flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                  isDark 
-                    ? 'text-gray-300 bg-[#21262d] hover:bg-[#30363d] hover:text-white' 
-                    : 'text-gray-700 bg-gray-100 hover:bg-gray-200 hover:text-gray-900'
-                }`}
-                title="Switch Organization"
-              >
-                <AccountTreeIcon sx={{ fontSize: 18 }} />
-                <span>Switch Org</span>
-              </Link>
-              
-              {breadcrumbs.length > 1 && !isInvitationPage && (
-                <div className="flex items-center gap-2">
-                  {breadcrumbs.slice(1).map((crumb, index) => {
-                    const isLast = index === breadcrumbs.length - 2 
-                    const isClickable = CLICKABLE_LABELS.has(crumb.label)
+          {/* Brand: logo + product name + hosting attribution */}
+          <Link
+            href="/dashboard"
+            className="flex items-center gap-3 flex-shrink-0"
+            aria-label="Ortelius dashboard"
+          >
+            <img
+              src="/ortelius-logo.svg"
+              alt=""
+              className="h-11 w-auto object-contain"
+            />
+            <span className="hidden sm:flex flex-col leading-tight">
+              <span className="text-base font-bold tracking-tight text-gray-900 dark:text-[#e6edf3]">
+                Ortelius
+              </span>
+              <span className="text-xs text-gray-500 dark:text-[#7d8590]">
+                Hosted by{' '}
+                <span className="font-semibold text-gray-700 dark:text-[#c9d1d9]">Deployhub</span>
+              </span>
+            </span>
+          </Link>
 
-                    return (
-                      <React.Fragment key={crumb.path + index}>
-                        {index > 0 && (
-                          <ChevronRightIcon 
-                            sx={{ fontSize: 16 }} 
-                            className="text-gray-400 dark:text-gray-600 flex-shrink-0" 
-                          />
-                        )}
-                        
-                        {isClickable ? (
-                          <Link
-                            href={crumb.path}
-                            className={`text-sm font-semibold whitespace-nowrap ${
-                              isLast
-                                ? 'text-gray-900 dark:text-[#e6edf3]'
-                                : 'text-blue-600 dark:text-[#58a6ff] hover:underline'
-                            }`}
-                          >
-                            {crumb.label}
-                          </Link>
-                        ) : (
-                          <span className="text-sm font-semibold whitespace-nowrap text-gray-900 dark:text-[#e6edf3] cursor-default">
-                            {crumb.label}
-                          </span>
-                        )}
-                      </React.Fragment>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
+          <div
+            className="hidden md:block h-8 w-px flex-shrink-0 bg-gray-200 dark:bg-gray-700"
+            aria-hidden="true"
+          />
 
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <Link href="/dashboard" className="flex items-center flex-shrink-0" aria-label="Ortelius dashboard">
-              <img src="/logo.svg" alt="Ortelius" className="h-10 w-10 object-contain" />
-            </Link>
-            <button
-              onClick={toggleTheme}
-              className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#21262d] hover:text-gray-700 dark:hover:text-[#e6edf3] focus:outline-none transition-colors"
-              title={isDark ? "Light Mode" : "Dark Mode"}
-            >
-              {isDark ? <LightModeIcon sx={{ fontSize: 20 }} /> : <DarkModeIcon sx={{ fontSize: 20 }} />}
-            </button>
-          </div>
-        </div>
-
-        <div className="flex items-center h-16 pl-[100px] pr-4 overflow-x-auto border-t border-gray-200 dark:border-gray-800">
-          <div className="flex items-center gap-1 h-full">
+          {/* Primary navigation tabs */}
+          <div className="flex items-center gap-1 h-full flex-1 min-w-0 overflow-x-auto">
             {contextNavItems.map((item) => {
               const Icon = item.icon
               const active = isActive(item.path)
@@ -226,10 +196,11 @@ export default function TopNavigation() {
                 <Link
                   key={item.path}
                   href={item.path}
+                  aria-current={active ? 'page' : undefined}
                   className={`
                     group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap
-                    ${active 
-                      ? 'border-blue-600 dark:border-[#58a6ff] text-gray-900 dark:text-[#e6edf3]' 
+                    ${active
+                      ? 'border-blue-600 dark:border-[#58a6ff] text-gray-900 dark:text-[#e6edf3]'
                       : 'border-transparent text-gray-600 dark:text-[#7d8590] hover:text-gray-900 dark:hover:text-[#e6edf3] hover:border-gray-300 dark:hover:border-[#30363d]'
                     }
                   `}
@@ -240,16 +211,75 @@ export default function TopNavigation() {
               )
             })}
           </div>
+
+          {/* Actions */}
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <Link
+              href="/"
+              className={`flex items-center gap-2 px-3 py-1.5 text-sm font-medium ${pillButtonClass}`}
+              title="Switch Organization"
+            >
+              <AccountTreeIcon sx={{ fontSize: 18 }} />
+              <span className="hidden sm:inline">Switch Org</span>
+            </Link>
+            <button
+              onClick={toggleTheme}
+              className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#21262d] hover:text-gray-700 dark:hover:text-[#e6edf3] focus:outline-none transition-colors"
+              title={isDark ? "Light Mode" : "Dark Mode"}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            >
+              {isDark ? <LightModeIcon sx={{ fontSize: 20 }} /> : <DarkModeIcon sx={{ fontSize: 20 }} />}
+            </button>
+            <UserMenu />
+          </div>
         </div>
+
+        {/* Breadcrumb sub-bar: only rendered on pages that have a trail */}
+        {showBreadcrumbs && (
+          <div className="flex items-center gap-2 h-9 px-4 overflow-x-auto border-t border-gray-200 dark:border-gray-800">
+            {breadcrumbs.slice(1).map((crumb, index) => {
+              const isLast = index === breadcrumbs.length - 2
+              const isClickable = CLICKABLE_LABELS.has(crumb.label)
+
+              return (
+                <React.Fragment key={crumb.path + index}>
+                  {index > 0 && (
+                    <ChevronRightIcon
+                      sx={{ fontSize: 16 }}
+                      className="text-gray-400 dark:text-gray-600 flex-shrink-0"
+                    />
+                  )}
+
+                  {isClickable ? (
+                    <Link
+                      href={crumb.path}
+                      className={`text-sm font-semibold whitespace-nowrap ${
+                        isLast
+                          ? 'text-gray-900 dark:text-[#e6edf3]'
+                          : 'text-blue-600 dark:text-[#58a6ff] hover:underline'
+                      }`}
+                    >
+                      {crumb.label}
+                    </Link>
+                  ) : (
+                    <span className="text-sm font-semibold whitespace-nowrap text-gray-900 dark:text-[#e6edf3] cursor-default">
+                      {crumb.label}
+                    </span>
+                  )}
+                </React.Fragment>
+              )
+            })}
+          </div>
+        )}
       </nav>
 
       {/* Integrated Public Data Notice Banner */}
       {showBanner && (
-        <div 
+        <div
           className={`
             w-full py-2 px-4 text-center text-sm font-medium transition-colors border-t
-            ${isDark 
-              ? 'bg-blue-900/30 text-blue-200 border-blue-800' 
+            ${isDark
+              ? 'bg-blue-900/30 text-blue-200 border-blue-800'
               : 'bg-blue-50 text-blue-800 border-blue-100'
             }
           `}

@@ -2,13 +2,22 @@
 
 import React from 'react';
 
-export default function MainLayoutWrapper({ children }: { children: React.ReactNode }) {
+interface MainLayoutWrapperProps {
+  children: React.ReactNode;
+  /** Background classes for the content area. Defaults to white. */
+  backgroundClassName?: string;
+}
+
+export default function MainLayoutWrapper({
+  children,
+  backgroundClassName = 'bg-white',
+}: MainLayoutWrapperProps) {
   return (
     <main 
       className="flex-1 overflow-y-auto relative"
       style={{ width: '100%' }}
     >
-      <div className="bg-white min-h-full">
+      <div className={`${backgroundClassName} min-h-full`}>
         {children}
       </div>
     </main>
