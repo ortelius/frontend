@@ -219,7 +219,7 @@ export default function TopNavigation() {
                   className={`
                     group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap
                     ${active
-                      ? 'border-[#22c55e] text-white!'
+                      ? 'border-[#22c55e] text-sky-300!'
                       : 'border-transparent text-slate-100! hover:text-white! hover:border-slate-500'
                     }
                   `}

@@ -148,24 +148,6 @@ export default function EndpointDetailPage() {
     }
   }
 
-  const getStatusColor = (status: string) => {
-    const statusLower = status.toLowerCase()
-    if (statusLower === 'active' || statusLower === 'running') return 'bg-green-100 text-green-800'
-    if (statusLower === 'inactive' || statusLower === 'stopped') return 'bg-gray-100 text-gray-800'
-    if (statusLower === 'error' || statusLower === 'failed') return 'bg-red-100 text-red-800'
-    if (statusLower === 'warning') return 'bg-yellow-100 text-yellow-800'
-    return 'bg-blue-100 text-blue-800'
-  }
-
-  const getEnvironmentColor = (environment: string) => {
-    const envLower = environment.toLowerCase()
-    if (envLower === 'production' || envLower === 'prod') return 'bg-red-100 text-red-800'
-    if (envLower === 'staging' || envLower === 'stage') return 'bg-orange-100 text-orange-800'
-    if (envLower === 'development' || envLower === 'dev') return 'bg-blue-100 text-blue-800'
-    if (envLower === 'test' || envLower === 'testing') return 'bg-purple-100 text-purple-800'
-    return 'bg-gray-100 text-gray-800'
-  }
-
   if (loading) {
     return (
       <>
@@ -283,7 +265,8 @@ export default function EndpointDetailPage() {
         selectedCategory="endpoint-detail"
       />
       <div className="flex-1 px-6 py-6 overflow-y-auto bg-[#dbeafe] dark:bg-[#0f172a]">
-        {/* ── Header row: back + name + badges + compliance link + PDF export button ── */}
+        {/* ── Header row: back + compliance link + PDF export button ── */}
+        <h1 className="text-2xl font-bold text-gray-900 mb-4">Synched Endpoint Detail</h1>
         <div className="flex items-center gap-3 mb-6 flex-wrap">
           <button
             onClick={() => router.back()}
@@ -293,15 +276,6 @@ export default function EndpointDetailPage() {
             <ArrowBackIcon sx={{ width: 16, height: 16 }} />
             <span className="ml-1">Back</span>
           </button>
-
-          <h1 className="text-2xl font-bold text-gray-900">{endpoint.endpoint_name}</h1>
-
-          <span className={`px-3 py-1 rounded text-sm font-medium ${getStatusColor(endpoint.status)}`}>
-            {endpoint.status.toUpperCase()}
-          </span>
-          <span className={`px-3 py-1 rounded text-sm font-medium ${getEnvironmentColor(endpoint.environment)}`}>
-            {endpoint.environment.toUpperCase()}
-          </span>
 
           {/* EO 14028 Compliance Reference Link Tag */}
           <a
@@ -329,10 +303,11 @@ export default function EndpointDetailPage() {
         <div className="bg-white border border-gray-200 rounded-lg p-6 mb-6">
           <div className="mb-6">
             <p className="text-gray-600 mb-2">
+              <span className="text-gray-500">Endpoint:</span>{' '}
               <span className="font-semibold">{endpoint.endpoint_url}</span>
             </p>
-            <p className="text-sm text-gray-500">Type: {endpoint.endpoint_type}</p>
-            <p className="text-sm text-gray-500">Last synced {getRelativeTime(endpoint.last_sync)}</p>
+            <p className="text-gray-500">Type: {endpoint.endpoint_type}</p>
+            <p className="text-gray-500">Last Synced: {getRelativeTime(endpoint.last_sync)}</p>
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-center bg-gray-50 p-4 rounded-lg">
