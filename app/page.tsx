@@ -14,7 +14,6 @@ import { getPendingOrgImports, clearPendingOrgImport } from '@/lib/pendingImport
 
 // Icons
 import BusinessIcon from '@mui/icons-material/Business'
-import SecurityIcon from '@mui/icons-material/Security'
 import Inventory2Icon from '@mui/icons-material/Inventory2'
 import HubIcon from '@mui/icons-material/Hub'
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
@@ -280,8 +279,8 @@ function OrgCard({
             </div>
             <div title="Average OpenSSF Scorecard score (0–10)">
               <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1 whitespace-nowrap">
-                <SecurityIcon sx={{ fontSize: 14 }} />
-                Scorecard
+                <img src="/openssf-scorecard.svg" alt="" width={12} height={22} className="h-5 w-auto flex-shrink-0" />
+                OpenSSF Scorecard
               </div>
               <p className="text-xl font-semibold text-gray-900 tabular-nums">
                 {org.avg_scorecard_score != null ? org.avg_scorecard_score.toFixed(1) : '–'}

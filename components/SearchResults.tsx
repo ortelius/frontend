@@ -708,7 +708,9 @@ export default function SearchResults({ query, category, filters }: SearchResult
 
                 <div className="grid grid-cols-3 gap-2 text-xs text-gray-600 mb-2">
                   <div className="flex flex-col">
-                    <span className="text-gray-500">OpenSSF Score</span>
+                    <span className="text-gray-500 flex items-center gap-1">
+                    <img src="/openssf-scorecard.svg" alt="" width={12} height={22} className="h-5 w-auto flex-shrink-0" />
+                    OpenSSF Scorecard</span>
                     <span className="font-semibold text-gray-900">
                       {result.openssfScore > 0 ? result.openssfScore.toFixed(1) : 'N/A'}
                     </span>
