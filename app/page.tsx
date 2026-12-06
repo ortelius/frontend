@@ -131,7 +131,7 @@ function OrgCard({
                   onClick={(e) => e.stopPropagation()}
                   className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline flex-shrink-0"
                 >
-                  READ,Me
+                  README
                 </a>
               )}
             </div>
