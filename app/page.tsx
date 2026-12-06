@@ -264,25 +264,25 @@ function OrgCard({
           <div className="mt-auto pt-5">
           <div className="grid grid-cols-3 gap-3 pt-4 border-t border-gray-100">
             <div title="Synced endpoints">
-              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1 whitespace-nowrap">
-                <HubIcon sx={{ fontSize: 14 }} />
+              <div className="flex items-center gap-2 h-7 text-sm font-medium text-gray-500 mb-1 whitespace-nowrap">
+                <HubIcon sx={{ fontSize: 20 }} />
                 Endpoints
               </div>
-              <p className="text-xl font-semibold text-gray-900 tabular-nums">{formatCount(org.synced_endpoint_count)}</p>
+              <p className="text-2xl font-bold text-gray-900 tabular-nums">{formatCount(org.synced_endpoint_count)}</p>
             </div>
             <div>
-              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1 whitespace-nowrap">
-                <Inventory2Icon sx={{ fontSize: 14 }} />
+              <div className="flex items-center gap-2 h-7 text-sm font-medium text-gray-500 mb-1 whitespace-nowrap">
+                <Inventory2Icon sx={{ fontSize: 20 }} />
                 Dependencies
               </div>
-              <p className="text-xl font-semibold text-gray-900 tabular-nums">{formatCount(org.total_dependencies)}</p>
+              <p className="text-2xl font-bold text-gray-900 tabular-nums">{formatCount(org.total_dependencies)}</p>
             </div>
             <div title="Average OpenSSF Scorecard score (0–10)">
-              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1 whitespace-nowrap">
-                <img src="/openssf-scorecard.svg" alt="" width={12} height={22} className="h-5 w-auto flex-shrink-0" />
+              <div className="flex items-center gap-2 h-7 text-sm font-medium text-gray-500 mb-1 whitespace-nowrap">
+                <img src="/openssf-scorecard.svg" alt="" width={14} height={26} className="h-7 w-auto flex-shrink-0" />
                 OpenSSF Scorecard
               </div>
-              <p className="text-xl font-semibold text-gray-900 tabular-nums">
+              <p className="text-2xl font-bold text-gray-900 tabular-nums">
                 {org.avg_scorecard_score != null ? org.avg_scorecard_score.toFixed(1) : '–'}
               </p>
             </div>
