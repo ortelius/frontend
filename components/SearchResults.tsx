@@ -76,6 +76,25 @@ const mockMitigations: Mitigation[] = [
   },
 ]
 
+// Logo for a release card: the GitHub avatar of the owner in "owner/repo".
+// Renders nothing when the name has no owner or the image fails to load.
+function ReleaseLogo({ name }: { name: string }) {
+  const [failed, setFailed] = useState(false)
+  const owner = name && name.includes('/') ? name.split('/')[0] : ''
+  if (!owner || failed) return null
+  return (
+    <img
+      src={`https://github.com/${encodeURIComponent(owner)}.png?size=64`}
+      alt=""
+      width={32}
+      height={32}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className="h-8 w-8 rounded-md object-cover flex-shrink-0"
+    />
+  )
+}
+
 export default function SearchResults({ query, category, filters }: SearchResultsProps) {
   const router = useRouter()
   const { selectedOrg } = useOrg()
@@ -637,8 +656,20 @@ export default function SearchResults({ query, category, filters }: SearchResult
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex flex-col flex-1">
                     <div className="flex items-center gap-2 mb-1">
+                      <ReleaseLogo name={result.name} />
                       <h3 className="text-base font-semibold text-blue-600 hover:underline break-words">{result.name}</h3>
                       <span className="text-sm text-gray-500 font-normal">{result.version}</span>
+                      {result.name && result.name.includes('/') && (
+                        <a
+                          href={`https://github.com/${result.name.split('/').map(encodeURIComponent).join('/')}/blob/HEAD/README.md`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline flex-shrink-0"
+                        >
+                          READ.ME
+                        </a>
+                      )}
                     </div>
                     <p className="text-xs text-gray-500 line-clamp-2">{result.description}</p>
                   </div>
