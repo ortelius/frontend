@@ -65,6 +65,9 @@ function OrgCard({
   const isImportPending = org.import_pending === true
   const isPending = org.pending_scan === true || isImportPending
   const endpointPills = org.endpoint_type_counts ?? []
+  // Org logo = the GitHub avatar for the org; fall back to initials if it fails to load.
+  const [logoFailed, setLogoFailed] = useState(false)
+  const logoUrl = org.org_name ? `https://github.com/${encodeURIComponent(org.org_name)}.png?size=80` : null
 
   const severitySegments = SEVERITY_SEGMENTS
     .map(seg => ({ ...seg, count: org[seg.key] }))
@@ -103,10 +106,35 @@ function OrgCard({
             }`}
             aria-hidden="true"
           >
-            {orgInitials(org.org_name)}
+            {logoUrl && !logoFailed ? (
+              <img
+                src={logoUrl}
+                alt=""
+                width={40}
+                height={40}
+                loading="lazy"
+                onError={() => setLogoFailed(true)}
+                className="h-10 w-10 rounded-lg object-cover"
+              />
+            ) : (
+              orgInitials(org.org_name)
+            )}
           </div>
           <div className="min-w-0">
-            <h3 className="font-semibold text-gray-900 text-base truncate">{org.org_name || 'Library'}</h3>
+            <div className="flex items-baseline gap-2 min-w-0">
+              <h3 className="font-semibold text-gray-900 text-base truncate">{org.org_name || 'Library'}</h3>
+              {org.org_name && (
+                <a
+                  href={`https://github.com/${encodeURIComponent(org.org_name)}/.github/blob/HEAD/profile/README.md`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline flex-shrink-0"
+                >
+                  READ,Me
+                </a>
+              )}
+            </div>
             <p className="text-sm text-gray-500">
               {isImportPending
                 ? 'Waiting on import…'
