@@ -78,7 +78,7 @@ const mockMitigations: Mitigation[] = [
 
 // Logo for a release card: the GitHub avatar of the owner in "owner/repo".
 // Renders nothing when the name has no owner or the image fails to load.
-function ReleaseLogo({ name }: { name: string }) {
+function ReleaseLogo({ name, size = 32 }: { name: string; size?: number }) {
   const [failed, setFailed] = useState(false)
   const owner = name && name.includes('/') ? name.split('/')[0] : ''
   if (!owner || failed) return null
@@ -86,11 +86,12 @@ function ReleaseLogo({ name }: { name: string }) {
     <img
       src={`https://github.com/${encodeURIComponent(owner)}.png?size=64`}
       alt=""
-      width={32}
-      height={32}
+      width={size}
+      height={size}
       loading="lazy"
       onError={() => setFailed(true)}
-      className="h-8 w-8 rounded-md object-cover flex-shrink-0"
+      className="rounded-md object-cover flex-shrink-0"
+      style={{ width: size, height: size }}
     />
   )
 }
@@ -306,6 +307,13 @@ export default function SearchResults({ query, category, filters }: SearchResult
   }
 
   const filteredData = getFilteredData()
+
+  // When every release belongs to the same owner, show that owner's logo once in
+  // the page title instead of repeating it on every card.
+  const releaseOwners = category === 'all'
+    ? new Set((filteredData as ImageData[]).map(r => (r.name?.includes('/') ? r.name.split('/')[0] : '')))
+    : new Set<string>()
+  const sharedOwner = releaseOwners.size === 1 ? Array.from(releaseOwners)[0] : ''
   const totalPages = Math.ceil(filteredData.length / itemsPerPage)
   const startIndex = (currentPage - 1) * itemsPerPage
   const endIndex = startIndex + itemsPerPage
@@ -464,7 +472,8 @@ export default function SearchResults({ query, category, filters }: SearchResult
     <div className="px-6 py-6 flex-1 overflow-y-auto bg-[#dbeafe] dark:bg-[#0f172a]">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-semibold text-gray-900">
+          <h2 className="text-2xl font-semibold text-gray-900 flex items-center gap-3">
+            {sharedOwner && <ReleaseLogo name={`${sharedOwner}/`} size={36} />}
             {query ? `Search results for "${query}"` : getCategoryTitle()}
           </h2>
           <p className="text-sm text-gray-600 mt-1">
@@ -656,7 +665,7 @@ export default function SearchResults({ query, category, filters }: SearchResult
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex flex-col flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <ReleaseLogo name={result.name} />
+                      {!sharedOwner && <ReleaseLogo name={result.name} />}
                       <h3 className="text-base font-semibold text-blue-600 hover:underline break-words">{result.name}</h3>
                       <span className="text-sm text-gray-500 font-normal">{result.version}</span>
                       {result.name && result.name.includes('/') && (
@@ -709,8 +718,9 @@ export default function SearchResults({ query, category, filters }: SearchResult
                 <div className="grid grid-cols-3 gap-2 text-xs text-gray-600 mb-2">
                   <div className="flex flex-col">
                     <span className="text-gray-500 flex items-center gap-1">
-                    <img src="/openssf-scorecard.svg" alt="" width={12} height={22} className="h-5 w-auto flex-shrink-0" />
-                    OpenSSF Scorecard</span>
+                      <img src="/openssf-scorecard.svg" alt="" width={12} height={22} className="h-5 w-auto flex-shrink-0" />
+                      OpenSSF Scorecard
+                    </span>
                     <span className="font-semibold text-gray-900">
                       {result.openssfScore > 0 ? result.openssfScore.toFixed(1) : 'N/A'}
                     </span>
