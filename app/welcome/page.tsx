@@ -62,6 +62,12 @@ export default function WelcomePage() {
   // Step-1 completion — derived fresh from the backend on every load, never
   // cached in a cookie or localStorage, so it always reflects real data.
   const [hasFavorites, setHasFavorites] = useState(false)
+  // Repos already tracked when the page first loaded (not updated as you add more here)
+  const [previousRepoCount, setPreviousRepoCount] = useState(0)
+  // All public repos tracked across the Ortelius community, at page load
+  const [totalPublicRepoCount, setTotalPublicRepoCount] = useState(0)
+  // Private repos already onboarded via the GitHub App when the page first loaded
+  const [previousPrivateCount, setPreviousPrivateCount] = useState(0)
   const [checkingFavorites, setCheckingFavorites] = useState(true)
 
   // GitHub App connect + onboard state
@@ -117,6 +123,7 @@ export default function WelcomePage() {
         // Only repos that are explicitly imported get scanned, so nothing is
         // pre-selected: the user picks which repos to import.
         setImportedRepos(new Set(repos.filter((r: GitHubAppRepo) => r.scanned).map((r: GitHubAppRepo) => r.full_name)))
+        setPreviousPrivateCount(repos.filter((r: GitHubAppRepo) => r.private && r.scanned).length)
         setSelectedRepos(new Set())
         // Prefill the mapping editor with each repo's saved mapping.
         const saved: Record<string, RepoMapping> = {}
@@ -145,14 +152,22 @@ export default function WelcomePage() {
   // Checks the backend directly for at least one favorited repo — this is the
   // source of truth for whether step 1 is complete, not a flag we set once
   // and remember client-side.
-  const fetchFavoritesStatus = async () => {
+  const fetchFavoritesStatus = async (isInitialLoad = false) => {
     setCheckingFavorites(true)
     try {
       const endpoint = await getEndpoint()
       const res = await fetch(`${endpoint}/tracked-repos`, { credentials: 'include' })
       if (res.ok) {
         const data = await res.json()
-        setHasFavorites((data.repos ?? []).length > 0)
+        const allRepos: { added_by?: string }[] = data.repos ?? []
+        // /tracked-repos lists every user's public repos system-wide, so only
+        // count the ones this user added.
+        const mine = allRepos.filter(r => r.added_by === user?.username).length
+        setHasFavorites(mine > 0)
+        if (isInitialLoad) {
+          setPreviousRepoCount(mine)
+          setTotalPublicRepoCount(allRepos.length)
+        }
       } else {
         setHasFavorites(false)
       }
@@ -167,7 +182,7 @@ export default function WelcomePage() {
   useEffect(() => {
     if (user) {
       fetchGithubStatus()
-      fetchFavoritesStatus()
+      fetchFavoritesStatus(true)
     }
   }, [user])
 
@@ -446,7 +461,7 @@ export default function WelcomePage() {
 
   if (!user) return null
 
-  const pageBg = isDark ? 'bg-[#0f172a]' : 'bg-gray-50'
+  const pageBg = isDark ? 'bg-[#0f172a]' : 'bg-[#dbeafe]'
   const cardStyle = {
     backgroundColor: isDark ? '#161b22' : '#ffffff',
     borderColor: isDark ? '#30363d' : '#e5e7eb',
@@ -477,34 +492,35 @@ export default function WelcomePage() {
     router.push('/')
   }
 
+  const finishButton = (
+    <button
+      onClick={handleFinish}
+      className="flex w-full items-center justify-center gap-1.5 px-4 py-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
+    >
+      Finish &amp; View Organizations
+      <ArrowForwardIcon sx={{ fontSize: 16 }} />
+    </button>
+  )
+
   return (
     <div className={`flex-1 overflow-y-auto ${pageBg}`}>
-      {/* Sticky action bar — the page can run long (GitHub repo lists,
-          search results), so the way out shouldn't require scrolling past
-          all of it. Mirrors the "Add Project" button placement on the org
-          list page: top-right, always visible. */}
-      <div
-        className={`sticky top-0 z-10 flex justify-end px-6 py-3 border-b backdrop-blur ${
-          isDark ? 'bg-[#0d1117]/95 border-[#21262d]' : 'bg-white/95 border-gray-100'
-        }`}
-      >
-        <button
-          onClick={handleFinish}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
-        >
-          Finish &amp; View Organizations
-          <ArrowForwardIcon sx={{ fontSize: 16 }} />
-        </button>
-      </div>
-
-      <div className="max-w-3xl mx-auto px-6 py-12 space-y-8">
+      <div className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-start">
 
         {/* Step 1 — connect GitHub App to pick from repos you actually work with (including private ones) */}
         <div className="p-6 rounded-xl border shadow-sm" style={cardStyle}>
-          <div className="flex items-center justify-between flex-wrap gap-3 mb-1">
+          <div className="mb-2">
             <h2 className={`text-lg font-semibold ${headingClass}`}>
-              Monitor Private Releases for CVEs <span className={`text-sm font-normal ${mutedClass}`}>(recommended)</span>
+              Add a Private Repo
             </h2>
+          </div>
+          <div className="flex items-center justify-between flex-wrap gap-3 mb-1">
+            {!loadingGithubStatus && (
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+                isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
+              }`}>
+                <CheckCircleIcon sx={{ fontSize: 14 }} /> {previousPrivateCount} private {previousPrivateCount === 1 ? 'repo' : 'repos'} previously added
+              </span>
+            )}
             {githubConnected && (
               <div className="flex items-center gap-2">
                 <a
@@ -528,7 +544,7 @@ export default function WelcomePage() {
             )}
           </div>
           <p className={`text-sm mb-4 ${mutedClass}`}>
-            Install the GitHub App to pick repos you already have access to — including private ones — instead of searching one at a time.
+            Install the GitHub App to connect your private repos.
           </p>
 
           {loadingGithubStatus ? (
@@ -541,7 +557,7 @@ export default function WelcomePage() {
               }`}
             >
               <GitHubIcon sx={{ fontSize: 18 }} />
-              Connect GitHub Account
+              Connect to Your Private Repo
             </button>
           ) : githubRepos.length === 0 ? (
             <p className={`text-sm ${mutedClass}`}>
@@ -702,42 +718,49 @@ export default function WelcomePage() {
               )}
             </>
           )}
+
+          <div className="mt-6">
+            {finishButton}
+          </div>
         </div>
 
         {/* Step 2 — repo search: the primary way to add public repos */}
         <div className="p-6 rounded-xl border shadow-sm" style={cardStyle}>
-          <div className="flex items-center justify-between flex-wrap gap-3 mb-1">
+          <div className="mb-2">
             <h2 className={`text-lg font-semibold ${headingClass}`}>
-              Monitor Public Releases for CVEs
+              Add a Public Repo
             </h2>
-            {!checkingFavorites && hasFavorites && (
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
-                isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
-              }`}>
-                <CheckCircleIcon sx={{ fontSize: 14 }} /> Done
-              </span>
+          </div>
+          <div className="flex items-center justify-between flex-wrap gap-3 mb-1">
+            {!checkingFavorites && (
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+                  isDark ? 'bg-blue-900/20 text-blue-300 border-blue-900/50' : 'bg-blue-100 text-blue-800 border-blue-200'
+                }`}>
+                  <CheckCircleIcon sx={{ fontSize: 14 }} /> {totalPublicRepoCount} public {totalPublicRepoCount === 1 ? 'repo' : 'repos'} in the Ortelius community
+                </span>
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+                  isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
+                }`}>
+                  <CheckCircleIcon sx={{ fontSize: 14 }} /> {previousRepoCount} previously added by you
+                </span>
+              </div>
             )}
           </div>
           <p className={`text-sm mb-4 ${mutedClass}`}>
-            Search for public software you run in production, such as <strong>nginx</strong>, <strong>curl</strong>, or <strong>redis</strong>, and add it to your dashboard. We&rsquo;ll begin monitoring it for newly discovered CVEs right away. No GitHub connection or repository access is required.
+            Add a public repository to the Ortelius Digital Twin to monitor newly reported CVEs. Repositories are shared across the Ortelius community, so the software you use may already be available. No GitHub connection or repository access is required.
           </p>
 
           <div className="flex gap-2 flex-wrap mb-3">
-            <div className={`flex rounded-md border overflow-hidden text-xs font-medium ${isDark ? 'border-[#30363d]' : 'border-gray-200'}`}>
-              {(['github'] as const).map(p => (
-                <button
-                  key={p}
-                  onClick={() => { setRepoProvider(p); setSearchResults([]) }}
-                  className={`px-3 py-1.5 capitalize transition-colors ${
-                    repoProvider === p
-                      ? isDark ? 'bg-blue-700 text-white' : 'bg-blue-600 text-white'
-                      : isDark ? 'bg-[#161b22] text-[#8b949e] hover:text-white' : 'bg-gray-50 text-gray-500 hover:text-gray-800'
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
+            {/* Static label — GitHub is the only provider, so this is not interactive */}
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium select-none cursor-default ${
+                isDark ? 'text-[#8b949e]' : 'text-gray-500'
+              }`}
+            >
+              <GitHubIcon sx={{ fontSize: 16 }} />
+              GitHub
+            </span>
             <input
               type="text"
               value={repoQuery}
@@ -782,17 +805,10 @@ export default function WelcomePage() {
               {searchMsg.msg}
             </p>
           )}
-        </div>
 
-        {/* Continue to org selection */}
-        <div className="flex justify-center pt-2">
-          <button
-            onClick={handleFinish}
-            className="flex items-center gap-2 px-6 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
-          >
-            Finish & View Organizations
-            <ArrowForwardIcon sx={{ fontSize: 18 }} />
-          </button>
+          <div className="mt-6">
+            {finishButton}
+          </div>
         </div>
       </div>
     </div>
