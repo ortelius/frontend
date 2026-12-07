@@ -265,8 +265,9 @@ export default function EndpointDetailPage() {
         selectedCategory="endpoint-detail"
       />
       <div className="flex-1 px-6 py-6 overflow-y-auto bg-[#dbeafe] dark:bg-[#0f172a]">
+        <h1 className="text-2xl font-bold text-gray-900 mb-4">Synched Endpoint Details</h1>
+
         {/* ── Header row: back + compliance link + PDF export button ── */}
-        <h1 className="text-2xl font-bold text-gray-900 mb-4">Synched Endpoint Detail</h1>
         <div className="flex items-center gap-3 mb-6 flex-wrap">
           <button
             onClick={() => router.back()}
@@ -302,12 +303,12 @@ export default function EndpointDetailPage() {
         
         <div className="bg-white border border-gray-200 rounded-lg p-6 mb-6">
           <div className="mb-6">
-            <p className="text-gray-600 mb-2">
-              <span className="text-gray-500">Endpoint:</span>{' '}
+            <p className="text-sm text-gray-500">
+              <span>Endpoint:</span>{' '}
               <span className="font-semibold">{endpoint.endpoint_url}</span>
             </p>
-            <p className="text-gray-500">Type: {endpoint.endpoint_type}</p>
-            <p className="text-gray-500">Last Synced: {getRelativeTime(endpoint.last_sync)}</p>
+            <p className="text-sm text-gray-500">Type: {endpoint.endpoint_type}</p>
+            <p className="text-sm text-gray-500">Last synced {getRelativeTime(endpoint.last_sync)}</p>
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-center bg-gray-50 p-4 rounded-lg">
@@ -334,36 +335,9 @@ export default function EndpointDetailPage() {
           </div>
         </div>
         
-        <h3 className="text-lg font-semibold mt-6 mb-3 flex items-center gap-2">Release Versions ({endpoint.releases?.length || 0})</h3>
-        
-        <div className="overflow-auto border rounded-lg max-h-96 bg-white">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-100 sticky top-0 z-10">
-              <tr>
-                <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Release Name</th>
-                <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Version</th>
-                <th className="px-4 py-2 text-right text-xs font-bold text-gray-700 uppercase tracking-wider">OpenSSF Score</th>
-                <th className="px-4 py-2 text-right text-xs font-bold text-gray-700 uppercase tracking-wider">Vulnerabilities</th>
-                <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Dependencies</th>
-                <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Last Sync</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white">
-              {endpoint.releases?.map((release, idx) => (
-                <tr key={idx} onClick={() => router.push(`/release/${encodeURIComponent(release.release_name)}?version=${encodeURIComponent(release.release_version)}`)} className="hover:bg-gray-50 cursor-pointer">
-                  <td className="px-4 py-2 text-sm text-blue-600">{release.release_name}</td>
-                  <td className="px-4 py-2 text-sm text-gray-700">{release.release_version}</td>
-                  <td className="px-4 py-2 text-sm text-right">{release.openssf_scorecard_score ?? 'N/A'}</td>
-                  <td className="px-4 py-2 text-sm text-right">{release.vulnerability_count}</td>
-                  <td className="px-4 py-2 text-sm text-gray-700">{release.dependency_count}</td>
-                  <td className="px-4 py-2 text-sm text-gray-700">{getRelativeTime(release.last_sync)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <h3 className="text-lg font-semibold mt-6 mb-3 flex items-center gap-2">CVEs on Endpoint</h3>
 
-        <div className="overflow-auto border rounded-lg max-h-96 mt-6 bg-white">
+        <div className="overflow-auto border rounded-lg max-h-96 bg-white">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-100 sticky top-0 z-10">
               <tr>
@@ -374,7 +348,7 @@ export default function EndpointDetailPage() {
                 <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Release Version</th>
                 <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Package</th>
                 <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Package Version</th>
-                <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Fixed In</th>
+                <th className="px-4 py-2 text-left text-xs font-bold text-white bg-green-600 uppercase tracking-wider">Fixed In</th>
               </tr>
             </thead>
             <tbody className="bg-white">
@@ -410,7 +384,36 @@ export default function EndpointDetailPage() {
                   <td className="px-4 py-2 text-sm text-gray-700">{row.release_version}</td>
                   <td className="px-4 py-2 text-sm text-gray-700">{row.package}</td>
                   <td className="px-4 py-2 text-sm text-gray-700">{row.version}</td>
-                  <td className="px-4 py-2 text-sm text-gray-700">{row.fixed_in}</td>
+                  <td className={`px-4 py-2 text-sm ${row.fixed_in === '—' ? 'bg-gray-50 text-gray-400' : 'bg-green-100 text-green-900 font-bold border-l-2 border-green-500'}`}>{row.fixed_in}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h3 className="text-lg font-semibold mt-6 mb-3 flex items-center gap-2">Release Versions ({endpoint.releases?.length || 0})</h3>
+
+        <div className="overflow-auto border rounded-lg max-h-96 bg-white">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-100 sticky top-0 z-10">
+              <tr>
+                <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Release Name</th>
+                <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Version</th>
+                <th className="px-4 py-2 text-right text-xs font-bold text-gray-700 uppercase tracking-wider">OpenSSF Score</th>
+                <th className="px-4 py-2 text-right text-xs font-bold text-gray-700 uppercase tracking-wider">Vulnerabilities</th>
+                <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Dependencies</th>
+                <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Last Sync</th>
+              </tr>
+            </thead>
+            <tbody className="bg-white">
+              {endpoint.releases?.map((release, idx) => (
+                <tr key={idx} onClick={() => router.push(`/release/${encodeURIComponent(release.release_name)}?version=${encodeURIComponent(release.release_version)}`)} className="hover:bg-gray-50 cursor-pointer">
+                  <td className="px-4 py-2 text-sm text-blue-600">{release.release_name}</td>
+                  <td className="px-4 py-2 text-sm text-gray-700">{release.release_version}</td>
+                  <td className="px-4 py-2 text-sm text-right">{release.openssf_scorecard_score ?? 'N/A'}</td>
+                  <td className="px-4 py-2 text-sm text-right">{release.vulnerability_count}</td>
+                  <td className="px-4 py-2 text-sm text-gray-700">{release.dependency_count}</td>
+                  <td className="px-4 py-2 text-sm text-gray-700">{getRelativeTime(release.last_sync)}</td>
                 </tr>
               ))}
             </tbody>

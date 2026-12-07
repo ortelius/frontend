@@ -506,6 +506,10 @@ export default function WelcomePage() {
     <div className={`flex-1 overflow-y-auto ${pageBg}`}>
       <div className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-start">
 
+        <h1 className={`md:col-span-2 text-2xl font-bold ${headingClass}`}>
+          Add a Private or Public Repository for Post-Deployment CVE Reporting
+        </h1>
+
         {/* Step 1 — connect GitHub App to pick from repos you actually work with (including private ones) */}
         <div className="p-6 rounded-xl border shadow-sm" style={cardStyle}>
           <div className="mb-2">

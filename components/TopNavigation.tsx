@@ -42,8 +42,17 @@ export default function TopNavigation() {
   const showSaveSvg =
     !isInvitationPage && !pathname.startsWith('/welcome') && !pathname.startsWith('/auth')
 
+  // Detail pages highlight the tab of the list page they belong to
+  const DETAIL_ROUTE_PREFIX: Record<string, string> = {
+    '/releases': '/release/',
+    '/endpoints': '/endpoint/',
+    '/vulnerabilities': '/vulnerability/',
+  }
+
   const isActive = (path: string) => {
-    return pathname === path
+    if (pathname === path) return true
+    const detailPrefix = DETAIL_ROUTE_PREFIX[path]
+    return detailPrefix !== undefined && pathname.startsWith(detailPrefix)
   }
 
   // Always show all nav items, but disable them when no org is selected
@@ -238,7 +247,7 @@ export default function TopNavigation() {
                 className="group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap border-transparent text-slate-100! hover:text-white! hover:border-slate-500"
               >
                 <AccountTreeIcon sx={{ fontSize: 20 }} />
-                <span className="font-semibold">Organizations</span>
+                <span className="font-semibold">All Organizations</span>
               </Link>
             )}
           </div>

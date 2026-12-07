@@ -14,6 +14,7 @@ import { getPendingOrgImports, clearPendingOrgImport } from '@/lib/pendingImport
 
 // Icons
 import BusinessIcon from '@mui/icons-material/Business'
+import SecurityIcon from '@mui/icons-material/Security'
 import Inventory2Icon from '@mui/icons-material/Inventory2'
 import HubIcon from '@mui/icons-material/Hub'
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
@@ -21,6 +22,7 @@ import StarIcon from '@mui/icons-material/Star'
 import StarBorderIcon from '@mui/icons-material/StarBorder'
 import SettingsIcon from '@mui/icons-material/Settings'
 import TaskAltIcon from '@mui/icons-material/TaskAlt'
+import AccountTreeIcon from '@mui/icons-material/AccountTree'
 
 // endpoint_type_counts is supplied by the backend once the scanner fix lands.
 // Each entry is { label: string, count: number } e.g. { label: "kubernetes", count: 12 }.
@@ -64,9 +66,6 @@ function OrgCard({
   const isImportPending = org.import_pending === true
   const isPending = org.pending_scan === true || isImportPending
   const endpointPills = org.endpoint_type_counts ?? []
-  // Org logo = the GitHub avatar for the org; fall back to initials if it fails to load.
-  const [logoFailed, setLogoFailed] = useState(false)
-  const logoUrl = org.org_name ? `https://github.com/${encodeURIComponent(org.org_name)}.png?size=80` : null
 
   const severitySegments = SEVERITY_SEGMENTS
     .map(seg => ({ ...seg, count: org[seg.key] }))
@@ -105,35 +104,10 @@ function OrgCard({
             }`}
             aria-hidden="true"
           >
-            {logoUrl && !logoFailed ? (
-              <img
-                src={logoUrl}
-                alt=""
-                width={40}
-                height={40}
-                loading="lazy"
-                onError={() => setLogoFailed(true)}
-                className="h-10 w-10 rounded-lg object-cover"
-              />
-            ) : (
-              orgInitials(org.org_name)
-            )}
+            {orgInitials(org.org_name)}
           </div>
           <div className="min-w-0">
-            <div className="flex items-baseline gap-2 min-w-0">
-              <h3 className="font-semibold text-gray-900 text-base truncate">{org.org_name || 'Library'}</h3>
-              {org.org_name && (
-                <a
-                  href={`https://github.com/${encodeURIComponent(org.org_name)}/.github/blob/HEAD/profile/README.md`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline flex-shrink-0"
-                >
-                  README
-                </a>
-              )}
-            </div>
+            <h3 className="font-semibold text-gray-900 text-base truncate">{org.org_name || 'Library'}</h3>
             <p className="text-sm text-gray-500">
               {isImportPending
                 ? 'Waiting on import…'
@@ -264,25 +238,25 @@ function OrgCard({
           <div className="mt-auto pt-5">
           <div className="grid grid-cols-3 gap-3 pt-4 border-t border-gray-100">
             <div title="Synced endpoints">
-              <div className="flex items-center gap-2 h-7 text-sm font-medium text-gray-500 mb-1 whitespace-nowrap">
-                <HubIcon sx={{ fontSize: 20 }} />
+              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1 whitespace-nowrap">
+                <HubIcon sx={{ fontSize: 14 }} />
                 Endpoints
               </div>
-              <p className="text-2xl font-bold text-gray-900 tabular-nums">{formatCount(org.synced_endpoint_count)}</p>
+              <p className="text-xl font-semibold text-gray-900 tabular-nums">{formatCount(org.synced_endpoint_count)}</p>
             </div>
             <div>
-              <div className="flex items-center gap-2 h-7 text-sm font-medium text-gray-500 mb-1 whitespace-nowrap">
-                <Inventory2Icon sx={{ fontSize: 20 }} />
+              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1 whitespace-nowrap">
+                <Inventory2Icon sx={{ fontSize: 14 }} />
                 Dependencies
               </div>
-              <p className="text-2xl font-bold text-gray-900 tabular-nums">{formatCount(org.total_dependencies)}</p>
+              <p className="text-xl font-semibold text-gray-900 tabular-nums">{formatCount(org.total_dependencies)}</p>
             </div>
             <div title="Average OpenSSF Scorecard score (0–10)">
-              <div className="flex items-center gap-2 h-7 text-sm font-medium text-gray-500 mb-1 whitespace-nowrap">
-                <img src="/openssf-scorecard.svg" alt="" width={14} height={26} className="h-7 w-auto flex-shrink-0" />
-                OpenSSF Scorecard
+              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1 whitespace-nowrap">
+                <SecurityIcon sx={{ fontSize: 14 }} />
+                Scorecard
               </div>
-              <p className="text-2xl font-bold text-gray-900 tabular-nums">
+              <p className="text-xl font-semibold text-gray-900 tabular-nums">
                 {org.avg_scorecard_score != null ? org.avg_scorecard_score.toFixed(1) : '–'}
               </p>
             </div>
@@ -511,7 +485,10 @@ export default function ProjectsPage() {
         <div className="px-6 py-6 min-h-full">
           <div className="mb-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Organizations</h1>
+              <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
+                <AccountTreeIcon sx={{ fontSize: 36 }} className="text-blue-800" />
+                <span>All Organizations</span>
+              </h1>
               <p className="text-gray-600 mt-1">Select an organization to view vulnerability details</p>
             </div>
           </div>
