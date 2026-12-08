@@ -12,9 +12,6 @@ import GitHubIcon from '@mui/icons-material/GitHub'
 import LockIcon from '@mui/icons-material/Lock'
 import PublicIcon from '@mui/icons-material/Public'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
-import AddIcon from '@mui/icons-material/Add'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined'
 import { setAllOrgVisibilityChecked } from '@/lib/Orgvisibilityfilter'
 import { addPendingOrgImports } from '@/lib/pendingImports'
@@ -76,10 +73,8 @@ export default function WelcomePage() {
   const [githubRepos, setGithubRepos] = useState<GitHubAppRepo[]>([])
   const [selectedRepos, setSelectedRepos] = useState<Set<string>>(new Set())
   const [importedRepos, setImportedRepos] = useState<Set<string>>(new Set())
-  // Which repo rows have their mapping section expanded, and the mapping
-  // values entered for each repo (keyed by full_name), collected client-side
-  // and sent along with the import request.
-  const [expandedRepos, setExpandedRepos] = useState<Set<string>>(new Set())
+  // Mapping values entered for each repo (keyed by full_name), collected
+  // client-side and sent along with the import request.
   const [repoMappings, setRepoMappings] = useState<Record<string, RepoMapping>>({})
   // Repo owners (= org names) added this session via either path below —
   // handed off to the org list on finish so it can show a "Waiting on
@@ -200,15 +195,6 @@ export default function WelcomePage() {
     })
   }
 
-  const toggleRepoExpanded = (fullName: string) => {
-    setExpandedRepos(prev => {
-      const next = new Set(prev)
-      if (next.has(fullName)) next.delete(fullName)
-      else next.add(fullName)
-      return next
-    })
-  }
-
   const getMapping = (fullName: string): RepoMapping => repoMappings[fullName] || emptyMapping
 
   const updateMapping = (fullName: string, patch: Partial<RepoMapping>) => {
@@ -286,11 +272,6 @@ export default function WelcomePage() {
             })
             return next
           })
-          setExpandedRepos(prev => {
-            const next = new Set(prev)
-            toImport.forEach(fullName => next.delete(fullName))
-            return next
-          })
           setSelectedRepos(new Set())
           parts.push(data.message || `Imported ${toImport.length} repo(s)`)
         } else {
@@ -311,11 +292,6 @@ export default function WelcomePage() {
         const data = await res.json().catch(() => ({}))
         if (res.ok) {
           setSavedMappings(prev => ({ ...prev, [fullName]: getMapping(fullName) }))
-          setExpandedRepos(prev => {
-            const next = new Set(prev)
-            next.delete(fullName)
-            return next
-          })
           parts.push(`Saved mapping for ${fullName}`)
         } else {
           failed = true
@@ -338,7 +314,6 @@ export default function WelcomePage() {
   // restores mappings to what was last saved.
   const handleCancel = () => {
     setSelectedRepos(new Set())
-    setExpandedRepos(new Set())
     setRepoMappings(savedMappings)
     setImportMsg(null)
   }
@@ -510,223 +485,254 @@ export default function WelcomePage() {
           Add a Private or Public Repository for Post-Deployment CVE Reporting
         </h1>
 
-        {/* Step 1 — connect GitHub App to pick from repos you actually work with (including private ones) */}
-        <div className="p-6 rounded-xl border shadow-sm" style={cardStyle}>
-          <div className="mb-2">
-            <h2 className={`text-lg font-semibold ${headingClass}`}>
-              Add a Private Repo
-            </h2>
-          </div>
-          <div className="flex items-center justify-between flex-wrap gap-3 mb-1">
-            {!loadingGithubStatus && (
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
-                isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
-              }`}>
-                <CheckCircleIcon sx={{ fontSize: 14 }} /> {previousPrivateCount} private {previousPrivateCount === 1 ? 'repo' : 'repos'} previously added
-              </span>
-            )}
-            {githubConnected && (
-              <div className="flex items-center gap-2">
-                <a
-                  href="https://github.com/settings/installations"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-1 text-xs font-semibold hover:underline ${
-                    isDark ? 'text-blue-400' : 'text-blue-600'
-                  }`}
-                >
-                  <AddIcon sx={{ fontSize: 14 }} />
-                  Add more repos
-                  <OpenInNewIcon sx={{ fontSize: 12 }} />
-                </a>
-                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+        {/* Private repos — connect the GitHub App, pick repos, map GitOps repos to runtime endpoints */}
+        {(() => {
+          const stepCircle = 'flex items-center justify-center shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white text-sm font-bold'
+          const dividerClass = isDark ? 'border-[#30363d]' : 'border-gray-200'
+          const panelClass = `rounded-lg border ${isDark ? 'border-[#30363d] bg-[#0d1117]' : 'border-gray-200 bg-white'}`
+          const pillGreen = isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
+          // Repos that get a mapping row: ones about to be imported, plus ones already imported.
+          const mappableRepos = githubRepos.filter(
+            r => selectedRepos.has(r.full_name) || importedRepos.has(r.full_name)
+          )
+          return (
+            <div className="p-6 rounded-xl border shadow-sm" style={cardStyle}>
+              <h2 className={`text-2xl font-bold ${headingClass}`}>Add Private Repositories</h2>
+              <p className={`text-sm mt-1 mb-3 ${mutedClass}`}>
+                Connect your private repositories to the Ortelius Digital Twin to monitor newly reported CVEs and identify affected runtime endpoints.
+              </p>
+              {!loadingGithubStatus && (
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 mb-4 rounded-full text-xs font-bold border ${
                   isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
                 }`}>
-                  <CheckCircleIcon sx={{ fontSize: 14 }} /> Connected
+                  <CheckCircleIcon sx={{ fontSize: 14 }} /> {previousPrivateCount} private {previousPrivateCount === 1 ? 'repo' : 'repos'} previously added
                 </span>
-              </div>
-            )}
-          </div>
-          <p className={`text-sm mb-4 ${mutedClass}`}>
-            Install the GitHub App to connect your private repos.
-          </p>
+              )}
 
-          {loadingGithubStatus ? (
-            <p className={`text-sm ${mutedClass}`}>Checking GitHub connection…</p>
-          ) : !githubConnected ? (
-            <button
-              onClick={handleConnectGithub}
-              className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                isDark ? 'bg-[#238636] text-white hover:bg-[#2ea043]' : 'bg-gray-900 text-white hover:bg-gray-800'
-              }`}
-            >
-              <GitHubIcon sx={{ fontSize: 18 }} />
-              Connect to Your Private Repo
-            </button>
-          ) : githubRepos.length === 0 ? (
-            <p className={`text-sm ${mutedClass}`}>
-              No repositories found for this installation.{' '}
-              <button 
-                onClick={handleConnectGithub} 
-                className="text-blue-600 hover:underline inline-flex items-center gap-0.5 bg-transparent border-none cursor-pointer p-0"
-              >
-                Grant access to repos on GitHub <OpenInNewIcon sx={{ fontSize: 12 }} />
-              </button>
-            </p>
-          ) : (
-            <>
-              <div className={`rounded-md border divide-y max-h-64 overflow-y-auto mb-3 ${isDark ? 'border-[#30363d] divide-[#30363d]' : 'border-gray-200 divide-gray-100'}`}>
-                {githubRepos.map(repo => {
-                  const alreadyImported = importedRepos.has(repo.full_name)
-                  const isExpanded = expandedRepos.has(repo.full_name)
-                  const mapping = getMapping(repo.full_name)
-                  return (
-                    <div
-                      key={repo.id}
-                      className={`${isDark ? 'bg-[#161b22]' : 'bg-white'} `}
+              {/* GitHub connection */}
+              <div className={`${panelClass} px-4 py-3 flex items-center gap-3 flex-wrap`}>
+                <GitHubIcon sx={{ fontSize: 36 }} className={headingClass} />
+                <div className="min-w-0 flex-1">
+                  <p className={`text-sm font-semibold ${headingClass}`}>GitHub Connection</p>
+                  <p className={`text-xs ${mutedClass}`}>
+                    {loadingGithubStatus
+                      ? 'Checking GitHub connection…'
+                      : githubConnected
+                        ? 'Ortelius has access to your private repositories.'
+                        : 'Install the GitHub App to connect your private repos.'}
+                  </p>
+                </div>
+                {!loadingGithubStatus && githubConnected && (
+                  <>
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${pillGreen}`}>
+                      <CheckCircleIcon sx={{ fontSize: 14 }} /> Connected
+                    </span>
+                    <a
+                      href="https://github.com/settings/installations"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex items-center gap-1 text-xs font-semibold hover:underline ${isDark ? 'text-blue-400' : 'text-blue-600'}`}
                     >
-                      <label className="flex items-center gap-3 px-3 py-2 text-sm cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={selectedRepos.has(repo.full_name)}
-                          disabled={alreadyImported}
-                          onChange={() => toggleRepoSelection(repo.full_name)}
-                          className="shrink-0"
-                        />
-                        {repo.private ? (
-                          <LockIcon sx={{ fontSize: 14 }} className={mutedClass} />
-                        ) : (
-                          <PublicIcon sx={{ fontSize: 14 }} className={mutedClass} />
-                        )}
-                        <span className={`font-medium truncate ${textClass}`}>{repo.full_name}</span>
-                        {alreadyImported ? (
-                          <>
-                            <span className="ml-auto text-xs font-semibold text-green-600 dark:text-green-400 shrink-0">Imported</span>
-                            <button
-                              type="button"
-                              onClick={e => {
-                                e.preventDefault()
-                                e.stopPropagation()
-                                toggleRepoExpanded(repo.full_name)
-                              }}
-                              className={`shrink-0 flex items-center gap-0.5 text-xs font-medium px-1.5 py-0.5 rounded transition-colors ${
-                                isDark ? 'text-[#8b949e] hover:text-white hover:bg-[#21262d]' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
-                              }`}
-                            >
-                              Mapping
-                              {isExpanded ? <KeyboardArrowUpIcon sx={{ fontSize: 16 }} /> : <KeyboardArrowDownIcon sx={{ fontSize: 16 }} />}
-                            </button>
-                            <button
-                              type="button"
-                              title="Stop scanning this repo"
-                              aria-label={`Remove ${repo.full_name} from scanning`}
-                              disabled={removingRepo === repo.full_name}
-                              onClick={e => {
-                                e.preventDefault()
-                                e.stopPropagation()
-                                handleRemoveRepo(repo.full_name)
-                              }}
-                              className={`shrink-0 flex items-center gap-0.5 text-xs font-medium px-1.5 py-0.5 rounded transition-colors disabled:opacity-50 ${
-                                isDark ? 'text-[#f85149] hover:bg-[#21262d]' : 'text-red-600 hover:bg-red-50'
-                              }`}
-                            >
-                              <DeleteOutlineIcon sx={{ fontSize: 16 }} />
-                              {removingRepo === repo.full_name ? 'Removing…' : 'Remove'}
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            {repo.description && (
-                              <span className={`text-xs truncate ${mutedClass}`}>{repo.description}</span>
-                            )}
-                            <button
-                              type="button"
-                              onClick={e => {
-                                e.preventDefault()
-                                toggleRepoExpanded(repo.full_name)
-                              }}
-                              className={`ml-auto shrink-0 flex items-center gap-0.5 text-xs font-medium px-1.5 py-0.5 rounded transition-colors ${
-                                isDark ? 'text-[#8b949e] hover:text-white hover:bg-[#21262d]' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
-                              }`}
-                            >
-                              Mapping
-                              {isExpanded ? <KeyboardArrowUpIcon sx={{ fontSize: 16 }} /> : <KeyboardArrowDownIcon sx={{ fontSize: 16 }} />}
-                            </button>
-                          </>
-                        )}
-                      </label>
-
-                      {isExpanded && (
-                        <div className={`px-3 pb-3 pt-2 ml-6 space-y-3 border-t ${isDark ? 'border-[#21262d]' : 'border-gray-100'}`}>
-                          <div>
-                            <label className={`block text-xs font-semibold mb-1 ${textClass}`}>
-                              Add runtime endpoint that this GitOps repo is deployed to
-                            </label>
-                            <input
-                              type="text"
-                              value={mapping.runtimeEndpoint}
-                              onChange={e => updateMapping(repo.full_name, { runtimeEndpoint: e.target.value })}
-                              placeholder="e.g. dh-prod"
-                              style={inputStyle}
-                              className="w-full text-sm px-2.5 py-1.5 rounded-md border outline-none"
-                            />
-                          </div>
-
-                          {alreadyImported && (
-                            <p className={`text-xs ${mutedClass}`}>
-                              Changes apply to releases scanned from now on, once you click Save.
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleSave}
-                  disabled={saving || !hasPending}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-medium transition-colors"
-                >
-                  {saving ? 'Saving…' : 'Save'}
-                </button>
-                <button
-                  onClick={handleCancel}
-                  disabled={saving || !hasPending}
-                  className={`px-4 py-2 rounded-md border text-sm font-medium transition-colors disabled:opacity-50 ${
-                    isDark
-                      ? 'border-[#30363d] text-[#c9d1d9] hover:bg-[#21262d]'
-                      : 'border-gray-300 text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  Cancel
-                </button>
-                {hasPending && (
-                  <span className={`text-xs ${mutedClass}`}>
-                    {[
-                      selectedRepos.size > 0 ? `${selectedRepos.size} to import` : '',
-                      dirtyImported.length > 0 ? `${dirtyImported.length} mapping change(s)` : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
+                      Manage Access
+                      <OpenInNewIcon sx={{ fontSize: 12 }} />
+                    </a>
+                  </>
+                )}
+                {!loadingGithubStatus && !githubConnected && (
+                  <button
+                    onClick={handleConnectGithub}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                      isDark ? 'bg-[#238636] text-white hover:bg-[#2ea043]' : 'bg-gray-900 text-white hover:bg-gray-800'
+                    }`}
+                  >
+                    <GitHubIcon sx={{ fontSize: 18 }} />
+                    Connect to Your Private Repo
+                  </button>
                 )}
               </div>
 
-              {importMsg && (
-                <p className={`text-sm mt-2 ${importMsg.ok ? (isDark ? 'text-green-400' : 'text-green-700') : (isDark ? 'text-red-400' : 'text-red-600')}`}>
-                  {importMsg.msg}
+              {!loadingGithubStatus && githubConnected && githubRepos.length === 0 && (
+                <p className={`text-sm mt-4 ${mutedClass}`}>
+                  No repositories found for this installation.{' '}
+                  <button
+                    onClick={handleConnectGithub}
+                    className="text-blue-600 hover:underline inline-flex items-center gap-0.5 bg-transparent border-none cursor-pointer p-0"
+                  >
+                    Grant access to repos on GitHub <OpenInNewIcon sx={{ fontSize: 12 }} />
+                  </button>
                 </p>
               )}
-            </>
-          )}
 
-          <div className="mt-6">
-            {finishButton}
-          </div>
-        </div>
+              {!loadingGithubStatus && githubConnected && githubRepos.length > 0 && (
+                <>
+                  {/* Step 1 — select repositories */}
+                  <div className={`border-t mt-5 pt-5 ${dividerClass}`}>
+                    <div className="flex items-start gap-3 mb-3">
+                      <span className={stepCircle}>1</span>
+                      <div>
+                        <h3 className={`text-lg font-bold leading-tight ${headingClass}`}>Select Repositories to Monitor</h3>
+                        <p className={`text-sm ${mutedClass}`}>Choose the private repositories you want Ortelius to monitor for CVEs.</p>
+                      </div>
+                    </div>
+
+                    <div className={`${panelClass} divide-y max-h-64 overflow-y-auto ${isDark ? 'divide-[#30363d]' : 'divide-gray-200'}`}>
+                      {githubRepos.map(repo => {
+                        const alreadyImported = importedRepos.has(repo.full_name)
+                        return (
+                          <label
+                            key={repo.id}
+                            className={`flex items-center gap-3 px-4 py-3 text-sm ${alreadyImported ? 'cursor-default' : 'cursor-pointer'}`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={selectedRepos.has(repo.full_name)}
+                              disabled={alreadyImported}
+                              onChange={() => toggleRepoSelection(repo.full_name)}
+                              className="shrink-0 w-4 h-4"
+                            />
+                            {repo.private ? (
+                              <LockIcon sx={{ fontSize: 18 }} className={mutedClass} />
+                            ) : (
+                              <PublicIcon sx={{ fontSize: 18 }} className={mutedClass} />
+                            )}
+                            <span className={`font-semibold truncate ${textClass}`}>{repo.full_name}</span>
+                            {repo.description && (
+                              <span className={`text-xs truncate hidden sm:inline ${mutedClass}`}>{repo.description}</span>
+                            )}
+                            {alreadyImported && (
+                              <span className="ml-auto flex items-center gap-2 shrink-0">
+                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${pillGreen}`}>
+                                  <CheckCircleIcon sx={{ fontSize: 14 }} /> Already Added
+                                </span>
+                                <button
+                                  type="button"
+                                  title="Stop scanning this repo"
+                                  aria-label={`Remove ${repo.full_name} from scanning`}
+                                  disabled={removingRepo === repo.full_name}
+                                  onClick={e => {
+                                    e.preventDefault()
+                                    e.stopPropagation()
+                                    handleRemoveRepo(repo.full_name)
+                                  }}
+                                  className={`flex items-center gap-0.5 text-xs font-medium px-1.5 py-0.5 rounded transition-colors disabled:opacity-50 ${
+                                    isDark ? 'text-[#f85149] hover:bg-[#21262d]' : 'text-red-600 hover:bg-red-50'
+                                  }`}
+                                >
+                                  <DeleteOutlineIcon sx={{ fontSize: 16 }} />
+                                  {removingRepo === repo.full_name ? 'Removing…' : 'Remove'}
+                                </button>
+                              </span>
+                            )}
+                          </label>
+                        )
+                      })}
+                    </div>
+
+                    {selectedRepos.size > 0 && (
+                      <span className={`inline-block mt-3 px-3 py-1.5 rounded-md text-sm font-semibold ${
+                        isDark ? 'bg-blue-900/30 text-blue-300' : 'bg-blue-100 text-blue-700'
+                      }`}>
+                        {selectedRepos.size} {selectedRepos.size === 1 ? 'repository' : 'repositories'} selected to add
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Step 2 — map repositories to runtime endpoints */}
+                  <div className={`border-t mt-5 pt-5 ${dividerClass}`}>
+                    <div className="flex items-start gap-3 mb-3">
+                      <span className={stepCircle}>2</span>
+                      <div>
+                        <h3 className={`text-lg font-bold leading-tight ${headingClass}`}>Map Repositories to Runtime Endpoints</h3>
+                        <p className={`text-sm ${mutedClass}`}>
+                          For GitOps repositories, identify where the software is deployed. This allows Ortelius to locate endpoints affected by newly reported vulnerabilities.
+                        </p>
+                      </div>
+                    </div>
+
+                    {mappableRepos.length === 0 ? (
+                      <p className={`text-sm ${mutedClass}`}>Select a repository above to map it to a runtime endpoint.</p>
+                    ) : (
+                      <div className={`${panelClass} divide-y max-h-72 overflow-y-auto ${isDark ? 'divide-[#30363d]' : 'divide-gray-200'}`}>
+                        {mappableRepos.map(repo => (
+                          <div key={repo.id} className="flex items-center gap-4 px-4 py-3 flex-wrap sm:flex-nowrap">
+                            <div className="flex items-center gap-2 sm:w-2/5 min-w-0">
+                              {repo.private ? (
+                                <LockIcon sx={{ fontSize: 18 }} className={mutedClass} />
+                              ) : (
+                                <PublicIcon sx={{ fontSize: 18 }} className={mutedClass} />
+                              )}
+                              <span className={`text-sm font-semibold truncate ${textClass}`}>{repo.full_name}</span>
+                            </div>
+                            <div className={`flex-1 min-w-[200px] sm:border-l sm:pl-4 ${dividerClass}`}>
+                              <label className={`block text-xs font-semibold mb-1 ${textClass}`}>
+                                Runtime Endpoint <span className={`font-normal ${mutedClass}`}>(where it&apos;s deployed)</span>
+                              </label>
+                              <input
+                                type="text"
+                                value={getMapping(repo.full_name).runtimeEndpoint}
+                                onChange={e => updateMapping(repo.full_name, { runtimeEndpoint: e.target.value })}
+                                placeholder="e.g. dh-staging"
+                                style={inputStyle}
+                                className="w-full text-sm px-2.5 py-1.5 rounded-md border outline-none"
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {dirtyImported.length > 0 && (
+                      <p className={`text-xs mt-2 ${mutedClass}`}>
+                        Mapping changes apply to releases scanned from now on, once you click Save.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex items-center justify-end gap-2 mt-5 flex-wrap">
+                    {hasPending && (
+                      <span className={`mr-auto text-xs ${mutedClass}`}>
+                        {[
+                          selectedRepos.size > 0 ? `${selectedRepos.size} to import` : '',
+                          dirtyImported.length > 0 ? `${dirtyImported.length} mapping change(s)` : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    )}
+                    <button
+                      onClick={handleCancel}
+                      disabled={saving || !hasPending}
+                      className={`px-4 py-2 rounded-md border text-sm font-medium transition-colors disabled:opacity-50 ${
+                        isDark
+                          ? 'border-[#30363d] text-[#c9d1d9] hover:bg-[#21262d]'
+                          : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                      }`}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleSave}
+                      disabled={saving || !hasPending}
+                      className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+                    >
+                      {saving ? 'Saving…' : 'Save Selected Repositories'}
+                    </button>
+                  </div>
+
+                  {importMsg && (
+                    <p className={`text-sm mt-2 ${importMsg.ok ? (isDark ? 'text-green-400' : 'text-green-700') : (isDark ? 'text-red-400' : 'text-red-600')}`}>
+                      {importMsg.msg}
+                    </p>
+                  )}
+                </>
+              )}
+
+              <div className="mt-5">
+                {finishButton}
+              </div>
+            </div>
+          )
+        })()}
 
         {/* Step 2 — repo search: the primary way to add public repos */}
         <div className="p-6 rounded-xl border shadow-sm" style={cardStyle}>
