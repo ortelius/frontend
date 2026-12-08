@@ -508,7 +508,7 @@ export default function WelcomePage() {
 
         {/* Private repos — connect the GitHub App, pick repos, map GitOps repos to runtime endpoints */}
         {(() => {
-          const stepCircle = 'flex items-center justify-center shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white text-sm font-bold'
+          const stepCircle = 'flex items-center justify-center shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white! text-sm font-bold'
           const dividerClass = isDark ? 'border-[#30363d]' : 'border-gray-200'
           const panelClass = `rounded-lg border ${isDark ? 'border-[#30363d] bg-[#0d1117]' : 'border-gray-200 bg-white'}`
           const pillGreen = isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
