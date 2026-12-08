@@ -9,6 +9,8 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import SearchIcon from '@mui/icons-material/Search'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import GitHubIcon from '@mui/icons-material/GitHub'
+import StarIcon from '@mui/icons-material/Star'
+import StarBorderIcon from '@mui/icons-material/StarBorder'
 import LockIcon from '@mui/icons-material/Lock'
 import PublicIcon from '@mui/icons-material/Public'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
@@ -54,6 +56,11 @@ export default function WelcomePage() {
   const [searchResults, setSearchResults] = useState<any[]>([])
   const [searching, setSearching] = useState(false)
   const [trackingKey, setTrackingKey] = useState<string | null>(null)
+  // Repos started monitoring this session (stay in the results, shown as Monitoring)
+  const [monitoredKeys, setMonitoredKeys] = useState<Set<string>>(new Set())
+  // Owner orgs added to the user's favorites this session, and the one in flight
+  const [favoritedOwners, setFavoritedOwners] = useState<Set<string>>(new Set())
+  const [favoritingOwner, setFavoritingOwner] = useState<string | null>(null)
   const [searchMsg, setSearchMsg] = useState<{ msg: string; ok: boolean } | null>(null)
 
   // Step-1 completion — derived fresh from the backend on every load, never
@@ -389,7 +396,9 @@ export default function WelcomePage() {
     }
   }
 
-  const handleAddFavorite = async (result: any) => {
+  // Start Monitoring Repo: registers the repo for vulnerability scanning
+  // (POST /tracked-repos). Does not touch the user's favorites.
+  const handleStartMonitoring = async (result: any) => {
     const key = `${result.owner}/${result.name}`
     setTrackingKey(key)
     setSearchMsg(null)
@@ -407,30 +416,42 @@ export default function WelcomePage() {
       })
       const data = await res.json()
       if (res.ok) {
-        // The Organizations page's Favorites filter reads the user's
-        // favorite_orgs list, which /tracked-repos does not touch. Record the
-        // owner there too. toggleFavoriteOrg is a toggle, so only call it when
-        // the org isn't already a favorite (mirrors ensureFavoriteOrg in
-        // app/profile/page.tsx).
-        try {
-          const currentFavorites = await fetchFavoriteOrgs()
-          if (!currentFavorites.includes(result.owner)) {
-            await toggleFavoriteOrgOnServer(result.owner)
-          }
-        } catch (favErr) {
-          console.error('Repo tracked, but saving org to favorites failed', favErr)
-        }
-        setSearchMsg({ msg: `Added ${key} to Favorites`, ok: true })
-        setSearchResults(prev => prev.filter(r => `${r.owner}/${r.name}` !== key))
+        setSearchMsg({ msg: `Started monitoring ${key}`, ok: true })
+        setMonitoredKeys(prev => new Set(prev).add(key))
         setAddedOrgNames(prev => new Set(prev).add(result.owner))
         fetchFavoritesStatus()
       } else {
-        setSearchMsg({ msg: data.error || 'Failed to add favorite', ok: false })
+        setSearchMsg({ msg: data.error || 'Failed to start monitoring', ok: false })
       }
     } catch (e) {
       setSearchMsg({ msg: 'Network error', ok: false })
     } finally {
       setTrackingKey(null)
+    }
+  }
+
+  // Add to My Favorites: records the repo's owner org in the user's
+  // favorite_orgs list, which the Organizations page's Favorites filter reads.
+  // toggleFavoriteOrg is a toggle, so only call it when the org isn't already
+  // a favorite (mirrors ensureFavoriteOrg in app/profile/page.tsx).
+  const handleAddToMyFavorites = async (result: any) => {
+    const owner: string = result.owner
+    setFavoritingOwner(owner)
+    setSearchMsg(null)
+    try {
+      const currentFavorites = await fetchFavoriteOrgs()
+      if (!currentFavorites.includes(owner)) {
+        await toggleFavoriteOrgOnServer(owner)
+        setSearchMsg({ msg: `Added ${owner} to your favorites`, ok: true })
+      } else {
+        setSearchMsg({ msg: `${owner} is already in your favorites`, ok: true })
+      }
+      setFavoritedOwners(prev => new Set(prev).add(owner))
+    } catch (e) {
+      console.error('Saving org to favorites failed', e)
+      setSearchMsg({ msg: 'Failed to add to favorites', ok: false })
+    } finally {
+      setFavoritingOwner(null)
     }
   }
 
@@ -798,13 +819,44 @@ export default function WelcomePage() {
                     <span className={`font-semibold ${textClass}`}>{r.owner}/{r.name}</span>
                     {r.description && <p className={`text-xs truncate mt-0.5 ${mutedClass}`}>{r.description}</p>}
                   </div>
-                  <button
-                    onClick={() => handleAddFavorite(r)}
-                    disabled={trackingKey === `${r.owner}/${r.name}`}
-                    className="px-3 py-1 rounded bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-xs font-medium transition-colors ml-3 shrink-0"
-                  >
-                    {trackingKey === `${r.owner}/${r.name}` ? '…' : 'Add to Favorites'}
-                  </button>
+                  <div className="flex items-center gap-2 ml-3 shrink-0 flex-wrap justify-end">
+                    {monitoredKeys.has(`${r.owner}/${r.name}`) ? (
+                      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded text-xs font-semibold border ${
+                        isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
+                      }`}>
+                        <CheckCircleIcon sx={{ fontSize: 14 }} /> Monitoring
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => handleStartMonitoring(r)}
+                        disabled={trackingKey === `${r.owner}/${r.name}`}
+                        className="px-3 py-1 rounded bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                      >
+                        {trackingKey === `${r.owner}/${r.name}` ? '…' : 'Start Monitoring Repo'}
+                      </button>
+                    )}
+                    <button
+                      onClick={() => handleAddToMyFavorites(r)}
+                      disabled={favoritingOwner === r.owner || favoritedOwners.has(r.owner)}
+                      className={`inline-flex items-center gap-1 px-3 py-1 rounded border text-xs font-medium transition-colors disabled:opacity-60 ${
+                        isDark
+                          ? 'border-[#30363d] text-[#c9d1d9] hover:bg-[#21262d]'
+                          : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                      }`}
+                    >
+                      {favoritedOwners.has(r.owner) ? (
+                        <>
+                          <StarIcon sx={{ fontSize: 14 }} className="text-yellow-500" /> Favorited
+                        </>
+                      ) : favoritingOwner === r.owner ? (
+                        '…'
+                      ) : (
+                        <>
+                          <StarBorderIcon sx={{ fontSize: 14 }} /> Add to My Favorites
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
