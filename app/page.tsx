@@ -11,18 +11,17 @@ import { useAuth } from '@/context/AuthContext'
 import MainLayoutWrapper from '@/components/MainLayoutWrapper'
 import { fetchFavoriteOrgs, toggleFavoriteOrgOnServer } from '@/lib/favorites'
 import { getPendingOrgImports, clearPendingOrgImport } from '@/lib/pendingImports'
+import { getRelativeTime } from '@/lib/dataTransform'
 
 // Icons
 import BusinessIcon from '@mui/icons-material/Business'
-import SecurityIcon from '@mui/icons-material/Security'
-import Inventory2Icon from '@mui/icons-material/Inventory2'
-import HubIcon from '@mui/icons-material/Hub'
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
 import StarIcon from '@mui/icons-material/Star'
 import StarBorderIcon from '@mui/icons-material/StarBorder'
 import SettingsIcon from '@mui/icons-material/Settings'
 import TaskAltIcon from '@mui/icons-material/TaskAlt'
 import AccountTreeIcon from '@mui/icons-material/AccountTree'
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 
 // endpoint_type_counts is supplied by the backend once the scanner fix lands.
 // Each entry is { label: string, count: number } e.g. { label: "kubernetes", count: 12 }.
@@ -39,14 +38,6 @@ const orgInitials = (name: string) => {
   const letters = parts.length > 1 ? parts[0][0] + parts[1][0] : (parts[0] ?? '?').slice(0, 2)
   return letters.toUpperCase()
 }
-
-// Mid-tone severity colors so the bar reads on both the light and dark themes.
-const SEVERITY_SEGMENTS = [
-  { key: 'critical_count', label: 'critical', color: '#E24B4A' },
-  { key: 'high_count', label: 'high', color: '#D85A30' },
-  { key: 'medium_count', label: 'medium', color: '#EF9F27' },
-  { key: 'low_count', label: 'low', color: '#378ADD' },
-] as const
 
 // ── Org card ─────────────────────────────────────────────────────────────────
 
@@ -65,13 +56,39 @@ function OrgCard({
 }) {
   const isImportPending = org.import_pending === true
   const isPending = org.pending_scan === true || isImportPending
-  const endpointPills = org.endpoint_type_counts ?? []
+  // Org logo = the GitHub avatar for the org; fall back to initials if it fails to load.
+  const [logoFailed, setLogoFailed] = useState(false)
+  const logoUrl = org.org_name ? `https://github.com/${encodeURIComponent(org.org_name)}.png?size=80` : null
 
-  const severitySegments = SEVERITY_SEGMENTS
-    .map(seg => ({ ...seg, count: org[seg.key] }))
-    .filter(seg => seg.count > 0)
-  const criticalOrHigh = org.critical_count + org.high_count
-  const delta = org.vulnerability_count_delta
+  // Post-deployment figures come from the backend (org.post_deployment). Until
+  // it supplies them, the headline falls back to the org's open totals and the
+  // figures it doesn't have yet show as "–".
+  const pd = org.post_deployment
+  const hasPD = pd != null
+  const headlineCount = hasPD ? pd.new_total : org.total_vulnerabilities
+  const severitySegments = (hasPD
+    ? [
+        { key: 'critical', label: 'Critical', color: '#E24B4A', count: pd.new_critical },
+        { key: 'high', label: 'High', color: '#D85A30', count: pd.new_high },
+        { key: 'medium', label: 'Medium', color: '#EF9F27', count: pd.new_medium },
+        { key: 'low', label: 'Low', color: '#378ADD', count: pd.new_low },
+      ]
+    : [
+        { key: 'critical', label: 'Critical', color: '#E24B4A', count: org.critical_count },
+        { key: 'high', label: 'High', color: '#D85A30', count: org.high_count },
+        { key: 'medium', label: 'Medium', color: '#EF9F27', count: org.medium_count },
+        { key: 'low', label: 'Low', color: '#378ADD', count: org.low_count },
+      ]
+  ).filter(seg => seg.count > 0)
+  // Headline number takes the color of the worst severity present
+  const headlineColor = severitySegments[0]?.color ?? '#16a34a'
+
+  const dash = '–'
+  const numberOrDash = (n: number | null | undefined) => (n == null ? dash : formatCount(n))
+
+  const dividerClass = 'border-t border-gray-100 dark:border-[#30363d]'
+  const labelClass = 'text-sm text-gray-500 dark:text-[#8b949e]'
+  const valueClass = 'text-sm font-semibold text-gray-900 dark:text-[#f0f6fc] tabular-nums'
 
   // The whole card is the click target; nested buttons (favorite, settings)
   // handle their own events, so only react to keys pressed on the card itself.
@@ -89,31 +106,56 @@ function OrgCard({
       onKeyDown={isPending ? undefined : handleKeyDown}
       role={isPending ? undefined : 'link'}
       tabIndex={isPending ? undefined : 0}
-      className={`bg-white rounded-xl border shadow-sm p-5 transition flex flex-col ${
+      className={`bg-white dark:bg-[#161b22] rounded-xl border shadow-sm p-5 transition flex flex-col ${
         isPending
-          ? 'border-blue-200 opacity-75 cursor-default'
-          : 'border-gray-200 hover:border-gray-300 hover:shadow-md cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
+          ? 'border-blue-200 dark:border-blue-900/50 opacity-75 cursor-default'
+          : 'border-gray-200 dark:border-[#30363d] hover:border-gray-300 dark:hover:border-[#484f58] hover:shadow-md cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
       }`}
     >
       {/* ── Card header ── */}
-      <div className="flex items-start justify-between mb-5">
+      <div className="flex items-start justify-between pb-4">
         <div className="flex items-center gap-3 min-w-0">
           <div
-            className={`h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0 text-[14px] font-semibold ${
+            className={`h-11 w-11 rounded-lg flex items-center justify-center flex-shrink-0 text-[14px] font-semibold ${
               isPending ? 'bg-blue-50 text-blue-400' : 'bg-blue-50 text-blue-600'
             }`}
             aria-hidden="true"
           >
-            {orgInitials(org.org_name)}
+            {logoUrl && !logoFailed ? (
+              <img
+                src={logoUrl}
+                alt=""
+                width={44}
+                height={44}
+                loading="lazy"
+                onError={() => setLogoFailed(true)}
+                className="h-11 w-11 rounded-lg object-cover"
+              />
+            ) : (
+              orgInitials(org.org_name)
+            )}
           </div>
           <div className="min-w-0">
-            <h3 className="font-semibold text-gray-900 text-base truncate">{org.org_name || 'Library'}</h3>
-            <p className="text-sm text-gray-500">
+            <div className="flex items-baseline gap-2 min-w-0">
+              <h3 className="font-semibold text-gray-900 dark:text-[#f0f6fc] text-lg truncate">{org.org_name || 'Library'}</h3>
+              {org.org_name && (
+                <a
+                  href={`https://github.com/${encodeURIComponent(org.org_name)}/.github/blob/HEAD/profile/README.md`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline flex-shrink-0"
+                >
+                  README
+                </a>
+              )}
+            </div>
+            <p className={labelClass}>
               {isImportPending
                 ? 'Waiting on import…'
                 : isPending
                   ? 'Queued for scan'
-                  : `${formatCount(org.total_releases)} ${pluralize(org.total_releases, 'release', 'releases')}`}
+                  : `${formatCount(org.total_releases)} tracked ${pluralize(org.total_releases, 'release', 'releases')} · ${formatCount(org.synced_endpoint_count)} live ${pluralize(org.synced_endpoint_count, 'endpoint', 'endpoints')}`}
             </p>
           </div>
         </div>
@@ -124,7 +166,7 @@ function OrgCard({
               onClick={(e) => { e.stopPropagation(); onSettingsClick(org.org_name) }}
               title="Org settings"
               aria-label="Org settings"
-              className="p-1 rounded hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-600"
+              className="p-1 rounded hover:bg-gray-100 dark:hover:bg-[#21262d] transition-colors text-gray-400 hover:text-gray-600"
             >
               <SettingsIcon sx={{ fontSize: 18 }} />
             </button>
@@ -137,7 +179,7 @@ function OrgCard({
               onClick={(e) => { e.stopPropagation(); onToggleFavorite(org.org_name) }}
               title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
               aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-              className="p-1 rounded hover:bg-yellow-50 transition-colors"
+              className="p-1 rounded hover:bg-yellow-50 dark:hover:bg-[#21262d] transition-colors"
             >
               {isFavorite ? (
                 <StarIcon sx={{ fontSize: 20 }} className="text-yellow-500" />
@@ -150,7 +192,7 @@ function OrgCard({
       </div>
 
       {isImportPending ? (
-        <div className="space-y-3">
+        <div className={`space-y-3 pt-4 ${dividerClass}`}>
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 w-fit">
             <HourglassEmptyIcon sx={{ fontSize: 14 }} className="text-blue-500 animate-pulse" />
             <span className="text-xs font-medium text-blue-700">Waiting on import…</span>
@@ -161,7 +203,7 @@ function OrgCard({
           </p>
         </div>
       ) : isPending ? (
-        <div className="space-y-3">
+        <div className={`space-y-3 pt-4 ${dividerClass}`}>
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 w-fit">
             <HourglassEmptyIcon sx={{ fontSize: 14 }} className="text-blue-500 animate-pulse" />
             <span className="text-xs font-medium text-blue-700">Awaiting first scan</span>
@@ -173,114 +215,120 @@ function OrgCard({
         </div>
       ) : (
         <div className="flex flex-col flex-1">
-          {/* Vulnerability severity: proportional bar + legend with counts */}
-          <div>
-            <div className="text-[12px] text-gray-500 mb-2 tabular-nums">
-              {formatCount(org.total_vulnerabilities)}{' '}
-              {pluralize(org.total_vulnerabilities, 'vulnerability', 'vulnerabilities')}
-            </div>
-            {org.total_vulnerabilities === 0 ? (
-              <div className="flex items-start gap-1.5 min-h-[34px] text-[13px] font-medium text-green-600">
+          {/* ── Headline: newly reported vulnerabilities since deployment ── */}
+          <div className={`pt-4 pb-4 ${dividerClass}`}>
+            <p className="text-xs font-semibold tracking-wide uppercase text-gray-500 dark:text-[#8b949e] mb-3">
+              {hasPD ? 'Post-Deployment Exposure' : 'Vulnerability Exposure'}
+            </p>
+            {headlineCount === 0 ? (
+              <div className="flex items-center gap-1.5 text-[13px] font-medium text-green-600">
                 <TaskAltIcon sx={{ fontSize: 18 }} />
-                No known vulnerabilities
+                {hasPD ? 'No newly reported vulnerabilities' : 'No known vulnerabilities'}
               </div>
-            ) : severitySegments.length > 0 ? (
-              <>
-                <div
-                  className="flex h-2 gap-0.5 rounded-full overflow-hidden"
-                  role="img"
-                  aria-label={severitySegments.map(s => `${s.count} ${s.label}`).join(', ')}
-                >
-                  {severitySegments.map(seg => (
-                    <div
-                      key={seg.key}
-                      style={{ flexGrow: seg.count, flexBasis: 0, minWidth: 6, backgroundColor: seg.color }}
-                    />
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[12px] text-gray-600 tabular-nums">
-                  {severitySegments.map(seg => (
-                    <span key={seg.key} className="inline-flex items-center gap-1">
-                      <span
-                        className="inline-block h-2 w-2 rounded-full"
-                        style={{ backgroundColor: seg.color }}
-                        aria-hidden="true"
-                      />
-                      {formatCount(seg.count)} {seg.label}
-                    </span>
-                  ))}
-                </div>
-              </>
             ) : (
-              <div className="min-h-[34px] text-[12px] text-gray-500">Severity breakdown unavailable</div>
+              <>
+                <div className="flex items-center gap-3 mb-3">
+                  <span
+                    className="text-5xl font-light leading-none tabular-nums"
+                    style={{ color: headlineColor }}
+                  >
+                    {formatCount(headlineCount)}
+                  </span>
+                  <div>
+                    <p className="text-base font-semibold text-gray-900 dark:text-[#f0f6fc] leading-tight">
+                      {hasPD ? 'Newly reported vulnerabilities' : 'Open vulnerabilities'}
+                    </p>
+                    <p className={labelClass}>{hasPD ? 'Since deployment' : 'Across all published releases'}</p>
+                  </div>
+                </div>
+                {severitySegments.length > 0 ? (
+                  <>
+                    <div
+                      className="flex h-2 gap-0.5 rounded-full overflow-hidden"
+                      role="img"
+                      aria-label={severitySegments.map(s => `${s.count} ${s.label}`).join(', ')}
+                    >
+                      {severitySegments.map(seg => (
+                        <div
+                          key={seg.key}
+                          style={{ flexGrow: seg.count, flexBasis: 0, minWidth: 6, backgroundColor: seg.color }}
+                        />
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 mt-2 text-[12px] text-gray-600 dark:text-[#c9d1d9] tabular-nums">
+                      {severitySegments.map(seg => (
+                        <span key={seg.key} className="inline-flex items-center gap-1.5">
+                          <span
+                            className="inline-block h-2 w-2 rounded-full"
+                            style={{ backgroundColor: seg.color }}
+                            aria-hidden="true"
+                          />
+                          {formatCount(seg.count)} {seg.label}
+                        </span>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-[12px] text-gray-500">Severity breakdown unavailable</div>
+                )}
+              </>
             )}
           </div>
 
-          {/* Endpoint type badges */}
-          {endpointPills.length > 0 && (
-            <div className="mt-4">
-              <p className="text-xs font-medium text-gray-500 uppercase mb-2">Endpoint Types</p>
-              <div className="flex flex-wrap gap-1.5">
-                {endpointPills.map((pill) => (
-                  <span
-                    key={pill.label}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 border border-gray-200 text-gray-600 text-xs font-medium"
-                  >
-                    {pill.label}
-                    <span className="text-gray-400">x{pill.count}</span>
-                  </span>
-                ))}
-              </div>
+          {/* ── Exploited / impacted / fixable ── */}
+          <div className={`grid grid-cols-3 gap-3 py-4 ${dividerClass}`}>
+            <div title="Vulnerabilities on CISA's Known Exploited Vulnerabilities list">
+              <p className={labelClass}>Known exploited</p>
+              <p className="text-2xl font-medium tabular-nums text-red-600 dark:text-red-500">
+                {numberOrDash(pd?.known_exploited)}
+              </p>
             </div>
-          )}
-
-          {/* Stats row — always three columns so cards line up across the grid */}
-          <div className="mt-auto pt-5">
-          <div className="grid grid-cols-3 gap-3 pt-4 border-t border-gray-100">
-            <div title="Synced endpoints">
-              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1 whitespace-nowrap">
-                <HubIcon sx={{ fontSize: 14 }} />
-                Endpoints
-              </div>
-              <p className="text-xl font-semibold text-gray-900 tabular-nums">{formatCount(org.synced_endpoint_count)}</p>
+            <div title="Deployment endpoints affected by newly reported vulnerabilities">
+              <p className={labelClass}>Impacted endpoints</p>
+              <p className="text-2xl font-medium tabular-nums text-gray-900 dark:text-[#f0f6fc]">
+                {pd?.impacted_endpoints == null
+                  ? dash
+                  : `${formatCount(pd.impacted_endpoints)} of ${formatCount(org.synced_endpoint_count)}`}
+              </p>
             </div>
-            <div>
-              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1 whitespace-nowrap">
-                <Inventory2Icon sx={{ fontSize: 14 }} />
-                Dependencies
-              </div>
-              <p className="text-xl font-semibold text-gray-900 tabular-nums">{formatCount(org.total_dependencies)}</p>
-            </div>
-            <div title="Average OpenSSF Scorecard score (0–10)">
-              <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1 whitespace-nowrap">
-                <SecurityIcon sx={{ fontSize: 14 }} />
-                Scorecard
-              </div>
-              <p className="text-xl font-semibold text-gray-900 tabular-nums">
-                {org.avg_scorecard_score != null ? org.avg_scorecard_score.toFixed(1) : '–'}
+            <div title="Vulnerabilities that have a fixed version available">
+              <p className={labelClass}>Fixes available</p>
+              <p className="text-2xl font-medium tabular-nums text-green-600 dark:text-green-500">
+                {numberOrDash(pd?.fixes_available)}
               </p>
             </div>
           </div>
+
+          {/* ── Detail rows ── */}
+          <div className={`py-3 space-y-3 ${dividerClass}`}>
+            <div className="flex items-center justify-between gap-3">
+              <span className={labelClass}>Last deployment or published</span>
+              <span className={valueClass}>{pd?.last_deployment ? getRelativeTime(pd.last_deployment) : dash}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className={labelClass}>Oldest unresolved new CVE</span>
+              <span className={valueClass}>
+                {pd?.oldest_unresolved_days == null
+                  ? dash
+                  : `${formatCount(pd.oldest_unresolved_days)} ${pluralize(pd.oldest_unresolved_days, 'day', 'days')}`}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className={labelClass}>Total open vulnerabilities</span>
+              <span className={valueClass}>{formatCount(org.total_vulnerabilities)}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className={labelClass}>Tracked dependencies</span>
+              <span className={valueClass}>{formatCount(org.total_dependencies)}</span>
+            </div>
           </div>
 
-          {/* Weekly change and urgency. Always rendered so card heights match. */}
-          <div className="flex items-center justify-between gap-2 mt-4 min-h-[24px]">
-            {delta != null && delta !== 0 ? (
-              <span
-                className={`text-[12px] font-medium tabular-nums ${delta > 0 ? 'text-red-600' : 'text-green-600'}`}
-              >
-                {delta > 0 ? '↑' : '↓'} {formatCount(Math.abs(delta))} {delta > 0 ? 'more' : 'fewer'} than last week
-              </span>
-            ) : delta === 0 ? (
-              <span className="text-[12px] text-gray-500">No change since last week</span>
-            ) : (
-              <span />
-            )}
-            {criticalOrHigh > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-red-100 text-red-800 text-[12px] font-medium tabular-nums whitespace-nowrap">
-                {formatCount(criticalOrHigh)} critical or high
-              </span>
-            )}
+          {/* ── Call to action (the whole card is also clickable) ── */}
+          <div className="mt-auto pt-2">
+            <div className="flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold bg-gray-900 dark:bg-[#0d1117] text-white!">
+              View vulnerability exposure
+              <ArrowForwardIcon sx={{ fontSize: 16 }} />
+            </div>
           </div>
         </div>
       )}
@@ -403,7 +451,7 @@ export default function ProjectsPage() {
   const handleOrgClick = (orgName: string, isPending: boolean) => {
     if (isPending) return
     setSelectedOrg(orgName)
-    router.push('/dashboard')
+    router.push('/post-deployment')
   }
 
   const showMyOrgs = filters.orgVisibility.includes('myOrgs')

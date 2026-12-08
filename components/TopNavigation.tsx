@@ -21,6 +21,7 @@ import MenuIcon from '@mui/icons-material/Menu'
 import DownloadIcon from '@mui/icons-material/Download'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import AccountTreeIcon from '@mui/icons-material/AccountTree'
+import GppMaybeIcon from '@mui/icons-material/GppMaybe'
 import { ThreatIntelligence } from '@/components/icons'
 
 export default function TopNavigation() {
@@ -57,18 +58,20 @@ export default function TopNavigation() {
 
   // Always show all nav items, but disable them when no org is selected
   const contextNavItems = [
-    { label: 'Vulnerability Posture', icon: DashboardIcon, path: '/dashboard' },
-    { label: 'Project Releases', icon: Inventory2Icon, path: '/releases' },
-    { label: 'Synced Endpoints', icon: HubIcon, path: '/endpoints' },
+    { label: 'Post-Deployment CVE Exposure', icon: GppMaybeIcon, path: '/post-deployment' },
+    { label: 'Published Releases', icon: Inventory2Icon, path: '/releases' },
+    { label: 'Deployment Endpoints', icon: HubIcon, path: '/endpoints' },
+    { label: 'Total CVE Metrics', icon: DashboardIcon, path: '/dashboard' },
     { label: 'Mitigations', icon: BuildIcon, path: '/mitigations', hidden: true },
     { label: 'Vulnerabilities', icon: ThreatIntelligence, path: '/vulnerabilities', hidden: true },
   ]
 
   // Define which labels constitute "List Pages" that should be clickable
   const CLICKABLE_LABELS = new Set([
-    'Vulnerability Posture',
-    'Synced Endpoints',
-    'Project Releases',
+    'Total CVE Metrics',
+    'Post-Deployment CVE Exposure',
+    'Deployment Endpoints',
+    'Published Releases',
     'Mitigations',
     'Vulnerabilities',
     'Organizations'
@@ -77,7 +80,7 @@ export default function TopNavigation() {
   // Generate breadcrumbs from pathname
   const generateBreadcrumbs = () => {
     const paths = pathname.split('/').filter(Boolean)
-    const breadcrumbs = [{ label: 'Vulnerability Posture', path: '/dashboard' }]
+    const breadcrumbs = [{ label: 'Total CVE Metrics', path: '/dashboard' }]
 
     if (selectedOrg && pathname !== '/projects') {
       breadcrumbs.push({ label: selectedOrg, path: '/projects' })
@@ -94,10 +97,12 @@ export default function TopNavigation() {
 
       if (segment === 'dashboard') {
         return
+      } else if (segment === 'post-deployment') {
+        label = 'Post-Deployment CVE Exposure'
       } else if (segment === 'endpoints') {
-        label = 'Synced Endpoints'
+        label = 'Deployment Endpoints'
       } else if (segment === 'releases') {
-        label = 'Project Releases'
+        label = 'Published Releases'
       } else if (segment === 'projects') {
         label = 'Organizations'
       } else if (segment === 'mitigations') {
@@ -105,10 +110,10 @@ export default function TopNavigation() {
       } else if (segment === 'vulnerabilities') {
         label = 'Vulnerabilities'
       } else if (segment === 'endpoint') {
-        label = 'Synced Endpoints'
+        label = 'Deployment Endpoints'
         linkPath = '/endpoints'
       } else if (segment === 'release') {
-        label = 'Project Releases'
+        label = 'Published Releases'
         linkPath = '/releases'
       } else if (segment === 'vulnerability') {
         label = 'Vulnerabilities'
@@ -243,7 +248,7 @@ export default function TopNavigation() {
             {pathname !== '/' && (
               <Link
                 href="/"
-                title="Organizations"
+                title="All Organizations"
                 className="group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap border-transparent text-slate-100! hover:text-white! hover:border-slate-500"
               >
                 <AccountTreeIcon sx={{ fontSize: 20 }} />

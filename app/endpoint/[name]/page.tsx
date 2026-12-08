@@ -265,7 +265,7 @@ export default function EndpointDetailPage() {
         selectedCategory="endpoint-detail"
       />
       <div className="flex-1 px-6 py-6 overflow-y-auto bg-[#dbeafe] dark:bg-[#0f172a]">
-        <h1 className="text-2xl font-bold text-gray-900 mb-4">Synched Endpoint Details</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-4">Deployment Endpoint Details</h1>
 
         {/* ── Header row: back + compliance link + PDF export button ── */}
         <div className="flex items-center gap-3 mb-6 flex-wrap">
@@ -307,8 +307,8 @@ export default function EndpointDetailPage() {
               <span>Endpoint:</span>{' '}
               <span className="font-semibold">{endpoint.endpoint_url}</span>
             </p>
-            <p className="text-sm text-gray-500">Type: {endpoint.endpoint_type}</p>
-            <p className="text-sm text-gray-500">Last synced {getRelativeTime(endpoint.last_sync)}</p>
+            <p className="text-gray-500">Type: {endpoint.endpoint_type}</p>
+            <p className="text-gray-500">Last Synced: {getRelativeTime(endpoint.last_sync)}</p>
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-center bg-gray-50 p-4 rounded-lg">

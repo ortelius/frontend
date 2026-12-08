@@ -197,7 +197,7 @@ export default function ReleaseVersionDetailPage() {
   }
 
   const renderLayout = (content: React.ReactNode) => (
-    <div className="flex overflow-hidden bg-[#dbeafe] dark:bg-[#0f172a] w-full">
+    <div className="flex overflow-hidden bg-white dark:bg-[#0f172a] w-full">
       <Sidebar 
         filters={{
           vulnerabilityScore: selectedSeverities,
@@ -401,7 +401,7 @@ export default function ReleaseVersionDetailPage() {
   const dependencyCount = release.dependency_count ?? 0
 
   return (
-    <div className="flex overflow-hidden bg-[#dbeafe] dark:bg-[#0f172a] w-full">
+    <div className="flex overflow-hidden bg-white dark:bg-[#0f172a] w-full">
       <Sidebar 
         filters={{
           vulnerabilityScore: selectedSeverities,
@@ -419,20 +419,35 @@ export default function ReleaseVersionDetailPage() {
 
         <main className="p-6 space-y-6">
           
-          {/* Title + action row — matches the Synched Endpoint Detail screen */}
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Project Release Detail</h1>
-          <div className="flex items-center gap-3 mb-6 flex-wrap">
-            <button
-              onClick={() => router.back()}
-              className="flex items-center text-blue-600 hover:text-blue-700 transition-colors text-sm font-medium"
-              aria-label="Go back to previous page"
-            >
-              <ArrowBackIcon sx={{ width: 16, height: 16 }} />
-              <span className="ml-1">Back</span>
-            </button>
+          {/* HEADER ROW — name + timeline side by side */}
+          <div className="flex items-start gap-6">
+            {/* Left: back + title */}
+            <div className="flex items-center gap-4 flex-shrink-0">
+              <button
+                onClick={() => router.back()}
+                className="flex items-center text-blue-600 hover:text-blue-700 transition-colors text-sm font-medium"
+                aria-label="Go back to previous page"
+              >
+                <ArrowBackIcon sx={{ width: 16, height: 16 }} />
+                <span className="ml-1">Back</span>
+              </button>
+              <h1 className="text-2xl font-bold text-gray-900">
+                {release.name} <span className="text-gray-500 font-normal">({release.version}{timeline.find(t => t.version === release.version)?.is_latest && (
+                  <span className="ml-1.5 align-middle text-[10px] font-bold text-green-700 bg-green-100 px-1.5 py-0.5 rounded">LATEST</span>
+                )})</span>
+              </h1>
+              {release.build_date && (
+                <span
+                  className="flex items-center gap-1 text-sm text-gray-500"
+                  title={`Released ${getRelativeTime(release.build_date)}`}
+                >
+                  <AccessTimeIcon sx={{ width: 14, height: 14 }} />
+                  {release.build_date.slice(0, 10)}
+                </span>
+              )}
+            </div>
 
-            <div className="ml-auto flex items-center gap-3">
-            {/* Version history popover */}
+            {/* Right: version history popover */}
             {!timelineLoading && timeline.length > 1 && (
               <div className="relative flex-shrink-0" id="version-popover-root">
                 <button
@@ -471,11 +486,11 @@ export default function ReleaseVersionDetailPage() {
                     <span className="text-right">Endpoints</span>
                   </div>
                   <div className="overflow-y-auto" style={{ maxHeight: '320px' }}>
-                    {timeline.map((entry, idx) => {
+                    {timeline.map((entry) => {
                       const isSelected = entry.version === version
                       return (
                         <div
-                          key={`${entry.version}-${idx}`}
+                          key={entry.version}
                           onClick={() => {
                             handleTimelineVersionSelect(entry.version)
                             const el = document.getElementById('version-popover')
@@ -509,35 +524,17 @@ export default function ReleaseVersionDetailPage() {
             <button
               onClick={handleExportPdf}
               disabled={exportingPdf}
-              className="flex items-center gap-2 px-4 py-2 rounded-md border border-red-300 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-400 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
+              className="ml-auto flex items-center gap-2 px-4 py-2 rounded-md border border-red-300 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-400 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
               title="Export this release's SBOM as PDF"
             >
               <PictureAsPdfIcon sx={{ width: 18, height: 18 }} />
               {exportingPdf ? 'Generating PDF…' : 'Export SBOM PDF'}
             </button>
-            </div>
           </div>
 
-          {/* SUMMARY GRID - ADDED export-card */}
-          <div className="bg-white border border-gray-200 rounded-lg p-6 mb-6 export-card">
-            <div className="mb-6">
-              <p className="text-gray-600 mb-2">
-                <span className="text-gray-500">Release:</span>{' '}
-                <span className="font-semibold">{release.name}</span>{' '}
-                <span className="text-gray-500">({release.version}</span>
-                {timeline.find(t => t.version === release.version)?.is_latest && (
-                  <span className="ml-1.5 align-middle text-[10px] font-bold text-green-700 bg-green-100 px-1.5 py-0.5 rounded">LATEST</span>
-                )}
-                <span className="text-gray-500">)</span>
-              </p>
-              {release.build_date && (
-                <p className="text-gray-500" title={`Released ${getRelativeTime(release.build_date)}`}>
-                  Built: {release.build_date.slice(0, 10)}
-                </p>
-              )}
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-center bg-gray-50 p-4 rounded-lg">
+          {/* SUMMARY GRID - ADDED export-card */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-center bg-white p-4 rounded-lg border border-gray-200 shadow-sm export-card">
             <div>
               <p className="text-xs text-gray-600 flex justify-center items-center gap-1">
                 <ThreatIntelligence size={16} color="rgb(185, 28, 28)" />
@@ -550,7 +547,7 @@ export default function ReleaseVersionDetailPage() {
               <p className="font-medium text-lg text-gray-900">{openssfScore}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-600 flex justify-center items-center gap-1"><LinkIcon sx={{ width: 16, height: 16, color: 'rgb(37, 99, 235)' }} /> Synced Endpoints</p>
+              <p className="text-xs text-gray-600 flex justify-center items-center gap-1"><LinkIcon sx={{ width: 16, height: 16, color: 'rgb(37, 99, 235)' }} /> Deployment Endpoints</p>
               <p className="font-medium text-lg text-gray-900">{syncedEndpoints}</p>
             </div>
             <div>
@@ -571,14 +568,13 @@ export default function ReleaseVersionDetailPage() {
                   </button>
               </div>
             )}
-            </div>
           </div>
 
           {/* SYNCED ENDPOINTS SECTION - ADDED export-card */}
           <section className="mt-6 p-4 border rounded-lg bg-white shadow-sm export-card">
             <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
               <LinkIcon sx={{ width: 20, height: 20, color: 'rgb(37, 99, 235)' }} /> 
-              Synced Endpoints ({syncedEndpointsList.length})
+              Deployment Endpoints ({syncedEndpointsList.length})
             </h3>
             <div className="overflow-x-auto border rounded-lg bg-white">
               <table className="min-w-full divide-y divide-gray-200">
@@ -617,7 +613,7 @@ export default function ReleaseVersionDetailPage() {
                   ) : (
                     <tr>
                       <td colSpan={4} className="px-4 py-8 text-center bg-white">
-                        <p className="text-gray-500 font-medium text-lg">No synced endpoints found for this release.</p>
+                        <p className="text-gray-500 font-medium text-lg">No deployment endpoints found for this release.</p>
                       </td>
                     </tr>
                   )}
@@ -766,7 +762,7 @@ export default function ReleaseVersionDetailPage() {
                     Metrics & Timestamps
                 </h4>
                 <ul className="space-y-1">
-                  <li><span className="font-medium">Commit Timestamp:</span> {release.git_commit_timestamp && !String(release.git_commit_timestamp).startsWith('0001-01-01') ? release.git_commit_timestamp : '—'}</li>
+                  <li><span className="font-medium">Commit Timestamp:</span> {release.git_commit_timestamp || '—'}</li>
                   <li><span className="font-medium">Commit Authors:</span> {release.git_commit_authors || '—'}</li>
                   <li><span className="font-medium">Committers Count:</span> {release.git_committerscnt || '—'}</li>
                   <li><span className="font-medium">Total Committers Count:</span> {release.git_total_committerscnt || '—'}</li>
