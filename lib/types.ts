@@ -319,6 +319,28 @@ export interface OrgAggregatedRelease {
   import_pending?: boolean
   /** Real per-type endpoint breakdown supplied by the backend */
   endpoint_type_counts?: EndpointTypeCount[]
+  /** Post-deployment exposure figures for the org card. Supplied by the
+   *  backend; the card shows "–" for anything missing. */
+  post_deployment?: OrgPostDeployment | null
+}
+
+export interface OrgPostDeployment {
+  /** Vulnerabilities first reported after the deployed version was built */
+  new_total: number
+  new_critical: number
+  new_high: number
+  new_medium: number
+  new_low: number
+  /** Of the new ones, how many are on the CISA Known Exploited list */
+  known_exploited?: number | null
+  /** Endpoints affected by at least one new vulnerability */
+  impacted_endpoints?: number | null
+  /** New vulnerabilities that already have a fixed version */
+  fixes_available?: number | null
+  /** ISO timestamp of the most recent deployment */
+  last_deployment?: string | null
+  /** Age in days of the oldest new vulnerability still open */
+  oldest_unresolved_days?: number | null
 }
 
 export interface GetOrgAggregatedReleasesResponse {
