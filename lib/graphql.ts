@@ -205,6 +205,18 @@ export const GET_ORG_AGGREGATED_RELEASES = `
       total_dependencies
       synced_endpoint_count
       vulnerability_count_delta
+      post_deployment {
+        new_total
+        new_critical
+        new_high
+        new_medium
+        new_low
+        known_exploited
+        impacted_endpoints
+        fixes_available
+        last_deployment
+        oldest_unresolved_days
+      }
     }
   }
 `
