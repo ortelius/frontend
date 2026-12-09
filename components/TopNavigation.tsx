@@ -12,7 +12,6 @@ import UserMenu from '@/components/UserMenu'
 
 // Material UI Icons
 import DashboardIcon from '@mui/icons-material/Dashboard'
-import HubIcon from '@mui/icons-material/Hub'
 import Inventory2Icon from '@mui/icons-material/Inventory2'
 import BuildIcon from '@mui/icons-material/Build'
 import LightModeIcon from '@mui/icons-material/LightMode'
@@ -44,23 +43,21 @@ export default function TopNavigation() {
     !isInvitationPage && !pathname.startsWith('/welcome') && !pathname.startsWith('/auth')
 
   // Detail pages highlight the tab of the list page they belong to
-  const DETAIL_ROUTE_PREFIX: Record<string, string> = {
-    '/releases': '/release/',
-    '/endpoints': '/endpoint/',
-    '/vulnerabilities': '/vulnerability/',
+  const DETAIL_ROUTE_PREFIX: Record<string, string[]> = {
+    '/releases': ['/release/', '/endpoint/'],
+    '/vulnerabilities': ['/vulnerability/'],
   }
 
   const isActive = (path: string) => {
     if (pathname === path) return true
     const detailPrefix = DETAIL_ROUTE_PREFIX[path]
-    return detailPrefix !== undefined && pathname.startsWith(detailPrefix)
+    return detailPrefix !== undefined && detailPrefix.some(prefix => pathname.startsWith(prefix))
   }
 
   // Always show all nav items, but disable them when no org is selected
   const contextNavItems = [
+    { label: 'Published Releases and Deployments', icon: Inventory2Icon, path: '/releases' },
     { label: 'Post-Deployment CVE Exposure', icon: GppMaybeIcon, path: '/post-deployment' },
-    { label: 'Published Releases', icon: Inventory2Icon, path: '/releases' },
-    { label: 'Deployment Endpoints', icon: HubIcon, path: '/endpoints' },
     { label: 'Total CVE Metrics', icon: DashboardIcon, path: '/dashboard' },
     { label: 'Mitigations', icon: BuildIcon, path: '/mitigations', hidden: true },
     { label: 'Vulnerabilities', icon: ThreatIntelligence, path: '/vulnerabilities', hidden: true },
@@ -70,8 +67,7 @@ export default function TopNavigation() {
   const CLICKABLE_LABELS = new Set([
     'Total CVE Metrics',
     'Post-Deployment CVE Exposure',
-    'Deployment Endpoints',
-    'Published Releases',
+    'Published Releases and Deployments',
     'Mitigations',
     'Vulnerabilities',
     'Organizations'
@@ -99,10 +95,9 @@ export default function TopNavigation() {
         return
       } else if (segment === 'post-deployment') {
         label = 'Post-Deployment CVE Exposure'
-      } else if (segment === 'endpoints') {
-        label = 'Deployment Endpoints'
-      } else if (segment === 'releases') {
-        label = 'Published Releases'
+      } else if (segment === 'endpoints' || segment === 'releases') {
+        label = 'Published Releases and Deployments'
+        linkPath = '/releases'
       } else if (segment === 'projects') {
         label = 'Organizations'
       } else if (segment === 'mitigations') {
@@ -110,10 +105,10 @@ export default function TopNavigation() {
       } else if (segment === 'vulnerabilities') {
         label = 'Vulnerabilities'
       } else if (segment === 'endpoint') {
-        label = 'Deployment Endpoints'
-        linkPath = '/endpoints'
+        label = 'Published Releases and Deployments'
+        linkPath = '/releases?group=endpoint'
       } else if (segment === 'release') {
-        label = 'Published Releases'
+        label = 'Published Releases and Deployments'
         linkPath = '/releases'
       } else if (segment === 'vulnerability') {
         label = 'Vulnerabilities'

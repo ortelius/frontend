@@ -1,40 +1,28 @@
 'use client'
 
-import React, { Suspense, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
-import SearchResults from '@/components/SearchResults'
-import Sidebar from '@/components/Sidebar'
+import { Suspense, useEffect } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 
-function EndpointsContent() {
+// Deployment Endpoints now lives on the combined Published Releases and
+// Deployments screen. Old links and bookmarks land here and are forwarded to
+// the endpoint view of that screen.
+function EndpointsRedirect() {
+  const router = useRouter()
   const searchParams = useSearchParams()
-  const query = searchParams.get('q') || ''
 
-  // Initialize filters state
-  const [filters, setFilters] = useState({
-    vulnerabilityScore: [] as string[],
-    openssfScore: [] as string[],
-    name: '',
-    status: [] as string[],
-    environment: [] as string[],
-    endpointType: [] as string[],
-  })
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams.toString())
+    params.set('group', 'endpoint')
+    router.replace(`/releases?${params.toString()}`)
+  }, [router, searchParams])
 
-  return (
-    <>
-      <Sidebar filters={filters} setFilters={setFilters} selectedCategory="image" />
-      <SearchResults 
-        query={query} 
-        category="image" 
-        filters={filters}
-      />
-    </>
-  )
+  return <div className="p-6 text-gray-600">Loading deployment endpoints...</div>
 }
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="p-6 text-gray-600">Loading endpoints...</div>}>
-      <EndpointsContent />
+    <Suspense fallback={<div className="p-6 text-gray-600">Loading deployment endpoints...</div>}>
+      <EndpointsRedirect />
     </Suspense>
   )
 }

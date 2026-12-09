@@ -302,7 +302,7 @@ function OrgCard({
           {/* ── Detail rows ── */}
           <div className={`py-3 space-y-3 ${dividerClass}`}>
             <div className="flex items-center justify-between gap-3">
-              <span className={labelClass}>Last deployment or published</span>
+              <span className={labelClass}>Last Deployment or Publish</span>
               <span className={valueClass}>{pd?.last_deployment ? getRelativeTime(pd.last_deployment) : dash}</span>
             </div>
             <div className="flex items-center justify-between gap-3">
@@ -451,7 +451,7 @@ export default function ProjectsPage() {
   const handleOrgClick = (orgName: string, isPending: boolean) => {
     if (isPending) return
     setSelectedOrg(orgName)
-    router.push('/post-deployment')
+    router.push('/releases')
   }
 
   const showMyOrgs = filters.orgVisibility.includes('myOrgs')
