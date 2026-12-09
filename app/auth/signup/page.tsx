@@ -62,7 +62,7 @@ export default function SignupPage() {
   }
 
   const inputStyle = {
-    backgroundColor: isDark ? '#0d1117' : '#ffffff',
+    backgroundColor: isDark ? '#0f172a' : '#ffffff',
     color: isDark ? '#e6edf3' : '#111827'
   }
 
@@ -70,7 +70,7 @@ export default function SignupPage() {
     <MainLayoutWrapper>
       <div 
         className="flex items-center justify-center min-h-full py-12 px-4 transition-colors duration-300"
-        style={{ backgroundColor: isDark ? '#0d1117' : '#f9fafb' }}
+        style={{ backgroundColor: isDark ? '#0f172a' : '#f9fafb' }}
       >
         <div 
           className="max-w-md w-full space-y-8 p-8 rounded-lg shadow-sm border border-gray-200 dark:border-[#30363d]"

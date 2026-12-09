@@ -106,7 +106,7 @@ export default function InvitationPage() {
     }
   }
 
-  const pageBg = isDark ? 'bg-[#0d1117]' : 'bg-gray-50'
+  const pageBg = isDark ? 'bg-[#0f172a]' : 'bg-gray-50'
   const cardStyle = { backgroundColor: isDark ? '#161b22' : '#ffffff', borderColor: isDark ? '#30363d' : '#e5e7eb' }
   const inputStyle = { backgroundColor: isDark ? '#0d1117' : '#ffffff', borderColor: isDark ? '#30363d' : '#d1d5db', color: isDark ? '#e6edf3' : '#111827' }
   const headingClass = isDark ? 'text-[#f0f6fc]' : 'text-gray-900'

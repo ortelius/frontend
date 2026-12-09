@@ -2,29 +2,34 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useTheme } from '@/context/ThemeContext'
 import { useSidebar } from '@/context/SidebarContext'
 import { useOrg } from '@/context/OrgContext'
 import { useAuth } from '@/context/AuthContext'
+import { useExport } from '@/context/ExportContext'
+import UserMenu from '@/components/UserMenu'
 
 // Material UI Icons
 import DashboardIcon from '@mui/icons-material/Dashboard'
-import HubIcon from '@mui/icons-material/Hub'
 import Inventory2Icon from '@mui/icons-material/Inventory2'
 import BuildIcon from '@mui/icons-material/Build'
 import LightModeIcon from '@mui/icons-material/LightMode'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
 import MenuIcon from '@mui/icons-material/Menu'
+import DownloadIcon from '@mui/icons-material/Download'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import AccountTreeIcon from '@mui/icons-material/AccountTree'
+import GppMaybeIcon from '@mui/icons-material/GppMaybe'
 import { ThreatIntelligence } from '@/components/icons'
 
 export default function TopNavigation() {
   const pathname = usePathname()
+  const router = useRouter()
   const { isDark, toggleTheme } = useTheme()
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, sidebarToggleHidden } = useSidebar()
   const { selectedOrg } = useOrg()
+  const { toggleExportMode } = useExport()
   const { user, isLoading } = useAuth() // Added auth hook
 
   // Invitation/account-activation flow — suppress breadcrumbs and the
@@ -33,24 +38,36 @@ export default function TopNavigation() {
   // mid-way through activating their own account.
   const isInvitationPage = pathname.startsWith('/invitation')
 
+  // Pages with nothing to export: onboarding, invitation and auth screens
+  const showSaveSvg =
+    !isInvitationPage && !pathname.startsWith('/welcome') && !pathname.startsWith('/auth')
+
+  // Detail pages highlight the tab of the list page they belong to
+  const DETAIL_ROUTE_PREFIX: Record<string, string[]> = {
+    '/releases': ['/release/', '/endpoint/'],
+    '/vulnerabilities': ['/vulnerability/'],
+  }
+
   const isActive = (path: string) => {
-    return pathname === path
+    if (pathname === path) return true
+    const detailPrefix = DETAIL_ROUTE_PREFIX[path]
+    return detailPrefix !== undefined && detailPrefix.some(prefix => pathname.startsWith(prefix))
   }
 
   // Always show all nav items, but disable them when no org is selected
   const contextNavItems = [
-    { label: 'Project Releases', icon: Inventory2Icon, path: '/releases' },
-    { label: 'Synced Endpoints', icon: HubIcon, path: '/endpoints' },
-    { label: 'CISO Dashboard', icon: DashboardIcon, path: '/dashboard' },
+    { label: 'Published Releases and Deployments', icon: Inventory2Icon, path: '/releases' },
+    { label: 'Post-Deployment CVE Exposure', icon: GppMaybeIcon, path: '/post-deployment' },
+    { label: 'Total CVE Metrics', icon: DashboardIcon, path: '/dashboard' },
     { label: 'Mitigations', icon: BuildIcon, path: '/mitigations', hidden: true },
     { label: 'Vulnerabilities', icon: ThreatIntelligence, path: '/vulnerabilities', hidden: true },
   ]
 
   // Define which labels constitute "List Pages" that should be clickable
   const CLICKABLE_LABELS = new Set([
-    'CISO Dashboard',
-    'Synced Endpoints',
-    'Project Releases',
+    'Total CVE Metrics',
+    'Post-Deployment CVE Exposure',
+    'Published Releases and Deployments',
     'Mitigations',
     'Vulnerabilities',
     'Organizations'
@@ -59,27 +76,28 @@ export default function TopNavigation() {
   // Generate breadcrumbs from pathname
   const generateBreadcrumbs = () => {
     const paths = pathname.split('/').filter(Boolean)
-    const breadcrumbs = [{ label: 'CISO Dashboard', path: '/dashboard' }]
+    const breadcrumbs = [{ label: 'Total CVE Metrics', path: '/dashboard' }]
 
     if (selectedOrg && pathname !== '/projects') {
       breadcrumbs.push({ label: selectedOrg, path: '/projects' })
     }
 
     let currentPath = ''
-    
+
     paths.forEach((segment) => {
       currentPath += `/${segment}`
-      
+
       const decodedSegment = decodeURIComponent(segment)
       let label = decodedSegment
       let linkPath = currentPath
 
       if (segment === 'dashboard') {
-        return 
-      } else if (segment === 'endpoints') {
-        label = 'Synced Endpoints'
-      } else if (segment === 'releases') {
-        label = 'Project Releases'
+        return
+      } else if (segment === 'post-deployment') {
+        label = 'Post-Deployment CVE Exposure'
+      } else if (segment === 'endpoints' || segment === 'releases') {
+        label = 'Published Releases and Deployments'
+        linkPath = '/releases'
       } else if (segment === 'projects') {
         label = 'Organizations'
       } else if (segment === 'mitigations') {
@@ -87,18 +105,18 @@ export default function TopNavigation() {
       } else if (segment === 'vulnerabilities') {
         label = 'Vulnerabilities'
       } else if (segment === 'endpoint') {
-        label = 'Synced Endpoints'
-        linkPath = '/endpoints' 
+        label = 'Published Releases and Deployments'
+        linkPath = '/releases?group=endpoint'
       } else if (segment === 'release') {
-        label = 'Project Releases'
-        linkPath = '/releases' 
+        label = 'Published Releases and Deployments'
+        linkPath = '/releases'
       } else if (segment === 'vulnerability') {
         label = 'Vulnerabilities'
-        linkPath = '/vulnerabilities' 
+        linkPath = '/vulnerabilities'
       } else if (segment === 'admin') {
         label = 'Admin'
       }
-      
+
       if (segment !== 'projects' || !selectedOrg) {
         breadcrumbs.push({ label, path: linkPath })
       }
@@ -108,130 +126,110 @@ export default function TopNavigation() {
   }
 
   const breadcrumbs = generateBreadcrumbs()
+  const showBreadcrumbs = breadcrumbs.length > 1 && !isInvitationPage
 
   // Only show banner if not loading, no user logged in, and not on the
   // invitation/account-activation flow
   const showBanner = !isLoading && !user && !isInvitationPage;
 
+  // Shared style for the neutral pill buttons (sidebar toggle, Switch Org)
+  const pillButtonClass = `rounded-md transition-colors focus:outline-none text-slate-200! bg-white/10 hover:bg-white/20 hover:text-white!`
+
   return (
+    <>
     <div className="flex flex-col flex-shrink-0 z-50 shadow-sm relative">
-      <nav 
+      <nav
         className="flex-shrink-0"
-        style={{ backgroundColor: isDark ? '#161b22' : '#f9fafb' }}
+        style={{
+          backgroundColor: isDark ? '#1e293b' : '#1e40af',
+          borderBottom: '3px solid #22c55e',
+        }}
       >
-        <div className="flex items-center justify-between h-12 px-4">
-          <div className="flex items-center gap-3 flex-1 min-w-0 overflow-x-auto">
+        {/* Single header row: brand | tabs | actions */}
+        <div className="flex items-center h-16 px-4 pb-1.5 gap-4">
+          {!sidebarToggleHidden && (
             <button
               onClick={toggleSidebar}
-              className={`p-1.5 rounded-md transition-colors focus:outline-none ${
-                isDark 
-                  ? 'text-gray-300 bg-[#21262d] hover:bg-[#30363d] hover:text-white' 
-                  : 'text-gray-700 bg-gray-100 hover:bg-gray-200 hover:text-gray-900'
-              }`}
+              className={`p-1.5 flex-shrink-0 ${pillButtonClass}`}
               title="Toggle Sidebar"
+              aria-label="Toggle Sidebar"
             >
               <MenuIcon sx={{ fontSize: 20 }} />
             </button>
+          )}
 
-            <Link href="/dashboard" className="flex items-center gap-2 flex-shrink-0">
-              <img src="/logo.svg" alt="Ortelius" className="h-10 w-10 object-contain" />
-            </Link>
-              
-              <Link
-                href="/"
-                className={`flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                  isDark 
-                    ? 'text-gray-300 bg-[#21262d] hover:bg-[#30363d] hover:text-white' 
-                    : 'text-gray-700 bg-gray-100 hover:bg-gray-200 hover:text-gray-900'
-                }`}
-                title="Switch Organization"
+          {/* Brand: logo + product name + hosting attribution */}
+          <Link
+            href="/"
+            className="flex items-center gap-3 flex-shrink-0"
+            aria-label="Ortelius organizations"
+          >
+            <img
+              src="/ortelius-logo.svg"
+              alt=""
+              className="h-11 w-auto object-contain"
+            />
+            <span className="hidden sm:flex flex-col leading-tight">
+              <span className="text-base font-bold tracking-tight text-white">
+                Ortelius
+              </span>
+              <span className="text-xs text-slate-300!">
+                Hosted by{' '}
+                <span className="font-semibold text-slate-200">Deployhub</span>
+              </span>
+            </span>
+          </Link>
+
+          <div
+            className="hidden md:block h-8 w-px flex-shrink-0 bg-white/20"
+            aria-hidden="true"
+          />
+
+          {/* Primary navigation tabs */}
+          <div className="flex items-center gap-1 h-full flex-1 min-w-0 overflow-x-auto">
+            {/* Organizations screen (no org selected): Add Organization sits where the tabs appear once an org is chosen */}
+            {pathname === '/' && !selectedOrg && (
+              <span
+                className="flex h-full"
+                title={!user ? 'You need to log in first to add a project' : undefined}
               >
-                <AccountTreeIcon sx={{ fontSize: 18 }} />
-                <span>Switch Org</span>
-              </Link>
-              
-              {breadcrumbs.length > 1 && !isInvitationPage && (
-                <div className="flex items-center gap-2">
-                  {breadcrumbs.slice(1).map((crumb, index) => {
-                    const isLast = index === breadcrumbs.length - 2 
-                    const isClickable = CLICKABLE_LABELS.has(crumb.label)
-
-                    return (
-                      <React.Fragment key={crumb.path + index}>
-                        {index > 0 && (
-                          <ChevronRightIcon 
-                            sx={{ fontSize: 16 }} 
-                            className="text-gray-400 dark:text-gray-600 flex-shrink-0" 
-                          />
-                        )}
-                        
-                        {isClickable ? (
-                          <Link
-                            href={crumb.path}
-                            className={`text-sm font-semibold whitespace-nowrap ${
-                              isLast
-                                ? 'text-gray-900 dark:text-[#e6edf3]'
-                                : 'text-blue-600 dark:text-[#58a6ff] hover:underline'
-                            }`}
-                          >
-                            {crumb.label}
-                          </Link>
-                        ) : (
-                          <span className="text-sm font-semibold whitespace-nowrap text-gray-900 dark:text-[#e6edf3] cursor-default">
-                            {crumb.label}
-                          </span>
-                        )}
-                      </React.Fragment>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <button
-              onClick={toggleTheme}
-              className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#21262d] hover:text-gray-700 dark:hover:text-[#e6edf3] focus:outline-none transition-colors"
-              title={isDark ? "Light Mode" : "Dark Mode"}
-            >
-              {isDark ? <LightModeIcon sx={{ fontSize: 20 }} /> : <DarkModeIcon sx={{ fontSize: 20 }} />}
-            </button>
-          </div>
-        </div>
-
-        <div className="flex items-center h-16 pl-[100px] pr-4 overflow-x-auto border-t border-gray-200 dark:border-gray-800">
-          <div className="flex items-center gap-1 h-full">
+                <button
+                  onClick={() => router.push('/welcome')}
+                  disabled={!user}
+                  className={`
+                    group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap
+                    border-transparent
+                    ${user
+                      ? 'text-slate-100! hover:text-white! hover:border-slate-500'
+                      : 'text-blue-100/60! cursor-not-allowed'
+                    }
+                  `}
+                >
+                  <AccountTreeIcon sx={{ fontSize: 20 }} />
+                  <span className="font-semibold">Add Organization</span>
+                </button>
+              </span>
+            )}
             {contextNavItems.map((item) => {
               const Icon = item.icon
               const active = isActive(item.path)
-              const isDisabled = !selectedOrg
               const isHidden = item.hidden === true
 
-              if (isHidden) {
+              // Hide the tabs entirely until an organization has been selected
+              if (isHidden || !selectedOrg) {
                 return null
               }
 
-              return isDisabled ? (
-                <div
-                  key={item.path}
-                  className={`
-                    flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 whitespace-nowrap
-                    border-transparent text-gray-400 dark:text-gray-700 cursor-not-allowed
-                  `}
-                  title="Select an organization to enable"
-                >
-                  <Icon sx={{ fontSize: 20 }} />
-                  <span className="font-semibold">{item.label}</span>
-                </div>
-              ) : (
+              return (
                 <Link
                   key={item.path}
                   href={item.path}
+                  aria-current={active ? 'page' : undefined}
                   className={`
                     group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap
-                    ${active 
-                      ? 'border-blue-600 dark:border-[#58a6ff] text-gray-900 dark:text-[#e6edf3]' 
-                      : 'border-transparent text-gray-600 dark:text-[#7d8590] hover:text-gray-900 dark:hover:text-[#e6edf3] hover:border-gray-300 dark:hover:border-[#30363d]'
+                    ${active
+                      ? 'border-[#22c55e] text-sky-300!'
+                      : 'border-transparent text-slate-100! hover:text-white! hover:border-slate-500'
                     }
                   `}
                 >
@@ -240,17 +238,53 @@ export default function TopNavigation() {
                 </Link>
               )
             })}
+
+            {/* Everywhere except the Organizations screen: Organizations link sits with the other menu items */}
+            {pathname !== '/' && (
+              <Link
+                href="/"
+                title="All Organizations"
+                className="group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap border-transparent text-slate-100! hover:text-white! hover:border-slate-500"
+              >
+                <AccountTreeIcon sx={{ fontSize: 20 }} />
+                <span className="font-semibold">All Organizations</span>
+              </Link>
+            )}
+          </div>
+
+          {/* Actions */}
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {showSaveSvg && (
+              <button
+                onClick={toggleExportMode}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors focus:outline-none text-slate-200! bg-white/10 hover:bg-white/20 hover:text-white!"
+                title="Capture Object"
+                aria-label="Capture Object"
+              >
+                <DownloadIcon sx={{ fontSize: 18 }} />
+                <span className="hidden sm:inline">Capture Object</span>
+              </button>
+            )}
+            <button
+              onClick={toggleTheme}
+              className="p-1.5 rounded-md text-slate-300 hover:bg-white/10 hover:text-white focus:outline-none transition-colors"
+              title={isDark ? "Light Mode" : "Dark Mode"}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            >
+              {isDark ? <LightModeIcon sx={{ fontSize: 20 }} /> : <DarkModeIcon sx={{ fontSize: 20 }} />}
+            </button>
+            <UserMenu />
           </div>
         </div>
       </nav>
 
       {/* Integrated Public Data Notice Banner */}
       {showBanner && (
-        <div 
+        <div
           className={`
             w-full py-2 px-4 text-center text-sm font-medium transition-colors border-t
-            ${isDark 
-              ? 'bg-blue-900/30 text-blue-200 border-blue-800' 
+            ${isDark
+              ? 'bg-blue-900/30 text-blue-200 border-blue-800'
               : 'bg-blue-50 text-blue-800 border-blue-100'
             }
           `}
@@ -276,5 +310,47 @@ export default function TopNavigation() {
         </div>
       )}
     </div>
+
+    {/* Breadcrumb bar: pinned to the bottom of the screen (order-last in the layout's flex column) */}
+    {showBreadcrumbs && (
+      <div
+        className="order-last flex-shrink-0 z-50 flex items-center gap-2 h-9 px-4 overflow-x-auto border-t border-white/10"
+        style={{ backgroundColor: isDark ? '#1e293b' : '#1e40af' }}
+      >
+        {breadcrumbs.slice(1).map((crumb, index) => {
+          const isLast = index === breadcrumbs.length - 2
+          const isClickable = CLICKABLE_LABELS.has(crumb.label)
+
+          return (
+            <React.Fragment key={crumb.path + index}>
+              {index > 0 && (
+                <ChevronRightIcon
+                  sx={{ fontSize: 16 }}
+                  className="text-slate-500 flex-shrink-0"
+                />
+              )}
+
+              {isClickable ? (
+                <Link
+                  href={crumb.path}
+                  className={`text-sm font-semibold whitespace-nowrap ${
+                    isLast
+                      ? 'text-white!'
+                      : 'text-sky-300! hover:underline'
+                  }`}
+                >
+                  {crumb.label}
+                </Link>
+              ) : (
+                <span className="text-sm font-semibold whitespace-nowrap text-white! cursor-default">
+                  {crumb.label}
+                </span>
+              )}
+            </React.Fragment>
+          )
+        })}
+      </div>
+    )}
+    </>
   )
 }

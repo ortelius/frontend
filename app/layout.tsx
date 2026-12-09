@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   // loading yet — a class alone does nothing until its CSS
                   // rule is parsed, which is what causes a white flash in
                   // that gap.
-                  document.documentElement.style.backgroundColor = isDark ? '#0d1117' : '#ffffff';
+                  document.documentElement.style.backgroundColor = isDark ? '#0f172a' : '#ffffff';
                 } catch (e) {}
               })();
             `,

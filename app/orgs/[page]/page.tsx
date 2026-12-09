@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import Sidebar from '@/components/Sidebar'
 import OrgMembers from '@/components/OrgMembers'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
@@ -97,8 +96,7 @@ export default function OrgSettingsPage() {
   if (!user) return null
 
   if (loading) return (
-    <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0d1117' : '#f9fafb' }}>
-      <Sidebar />
+    <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0f172a' : '#dbeafe' }}>
       <div className="flex-1 flex items-center justify-center">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
@@ -109,8 +107,7 @@ export default function OrgSettingsPage() {
   )
 
   if (error) return (
-    <div className="flex overflow-hidden w-full">
-      <Sidebar />
+    <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0f172a' : '#dbeafe' }}>
       <div className="flex-1 p-8">
         <p className="text-red-600">{error}</p>
         <button onClick={() => router.back()} className="mt-4 text-blue-600 hover:underline">← Back</button>
@@ -119,8 +116,7 @@ export default function OrgSettingsPage() {
   )
 
   return (
-    <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0d1117' : '#f9fafb' }}>
-      <Sidebar />
+    <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0f172a' : '#dbeafe' }}>
       <div className="flex-1 overflow-y-auto px-8 py-8">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
@@ -133,13 +129,13 @@ export default function OrgSettingsPage() {
           </button>
           <div>
             <h1 className="text-2xl font-bold" style={{ color: textPrimary }}>
-              {orgStatus?.display_name || orgName}
+              Organization Settings for {orgStatus?.display_name || orgName}
             </h1>
-            <p className="text-sm mt-0.5" style={{ color: textSecondary }}>Organization Settings</p>
+            <p className="text-sm mt-0.5" style={{ color: textSecondary }}>Add Members</p>
           </div>
         </div>
 
-        <div className="space-y-6 max-w-4xl">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
           {/* ── Members (always first) ── */}
           <OrgMembers orgName={orgName} isOwner={isOwner} currentUsername={user?.username} />

@@ -132,11 +132,11 @@ export default function ExportManager() {
           <div className="flex items-center gap-3">
             <DownloadIcon sx={{ fontSize: 24 }} />
             <div>
-              <p className="font-semibold">
-                {exporting ? 'Generating SVG...' : 'Select an element to export'}
+              <p className="font-semibold text-white!">
+                {exporting ? 'Generating SVG...' : 'Select an object to export'}
               </p>
               {!exporting && (
-                <p className="text-sm text-blue-100">
+                <p className="text-sm text-blue-50!">
                   Hover over any section and click to save as SVG
                 </p>
               )}
@@ -144,7 +144,7 @@ export default function ExportManager() {
           </div>
           <button
             onClick={() => setExportMode(false)}
-            className="px-4 py-2 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors font-medium"
+            className="px-4 py-2 bg-white text-blue-700! rounded-lg hover:bg-blue-50 transition-colors font-semibold"
           >
             Cancel (ESC)
           </button>

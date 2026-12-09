@@ -1,8 +1,13 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useOrg } from '@/context/OrgContext'
+import Inventory2Icon from '@mui/icons-material/Inventory2'
+import HubIcon from '@mui/icons-material/Hub'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 
 import {
   graphqlQuery,
@@ -35,7 +40,14 @@ interface SearchResultsProps {
     packageFilter?: string
     searchCVE?: string
   }
+  // Combined "Published Releases and Deployments" screen. When onGroupByChange
+  // is supplied, both releases and endpoints are loaded together and the
+  // Group by toggle switches between the release view and the endpoint view.
+  groupBy?: 'release' | 'endpoint'
+  onGroupByChange?: (group: 'release' | 'endpoint') => void
 }
+
+type DeploymentFilter = 'all' | 'deployed' | 'undeployed'
 
 const mockMitigations: Mitigation[] = [
   {
@@ -76,8 +88,29 @@ const mockMitigations: Mitigation[] = [
   },
 ]
 
-export default function SearchResults({ query, category, filters }: SearchResultsProps) {
+// Logo for a release card: the GitHub avatar of the owner in "owner/repo".
+// Renders nothing when the name has no owner or the image fails to load.
+function ReleaseLogo({ name, size = 32 }: { name: string; size?: number }) {
+  const [failed, setFailed] = useState(false)
+  const owner = name && name.includes('/') ? name.split('/')[0] : ''
+  if (!owner || failed) return null
+  return (
+    <img
+      src={`https://github.com/${encodeURIComponent(owner)}.png?size=64`}
+      alt=""
+      width={size}
+      height={size}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className="rounded-md object-cover flex-shrink-0"
+      style={{ width: size, height: size }}
+    />
+  )
+}
+
+export default function SearchResults({ query, category, filters, groupBy, onGroupByChange }: SearchResultsProps) {
   const router = useRouter()
+  const isCombined = onGroupByChange !== undefined
   const { selectedOrg } = useOrg()
   
   const [results, setResults] = useState<ImageData[]>([])
@@ -94,6 +127,8 @@ export default function SearchResults({ query, category, filters }: SearchResult
   const [itemsPerPage, setItemsPerPage] = useState(12)
   const [selectedMitigations, setSelectedMitigations] = useState<Set<string>>(new Set())
   const [showActionMenu, setShowActionMenu] = useState(false)
+  const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set())
+  const [deploymentFilter, setDeploymentFilter] = useState<DeploymentFilter>('all')
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -103,6 +138,25 @@ export default function SearchResults({ query, category, filters }: SearchResult
         setError(null)
 
         const orgParam = selectedOrg || ""
+
+        if (isCombined) {
+          // Combined screen: load releases and endpoints together so switching
+          // the Group by toggle is instant and each side can show the other.
+          const [releasesResponse, endpointsResponse] = await Promise.all([
+            graphqlQuery<GetAffectedReleasesResponse>(
+              GET_AFFECTED_RELEASES,
+              { severity: 'NONE', limit: 1000, org: orgParam }
+            ),
+            graphqlQuery<GetSyncedEndpointsResponse>(
+              GET_SYNCED_ENDPOINTS,
+              { limit: 1000, org: orgParam }
+            ),
+          ])
+          setResults(transformAffectedReleasesToImageData(releasesResponse.affectedReleases))
+          setReleaseSearchIndex(buildReleaseSearchIndex(releasesResponse.affectedReleases))
+          setEndpointResults(endpointsResponse.syncedEndpoints)
+          return
+        }
 
         switch (category) {
           case 'all':
@@ -144,13 +198,13 @@ export default function SearchResults({ query, category, filters }: SearchResult
     }
 
     fetchDataForCategory()
-  }, [category, selectedOrg])
+  }, [isCombined ? 'combined' : category, selectedOrg])
 
   useEffect(() => {
     setCurrentPage(1)
     setSelectedMitigations(new Set())
     setShowActionMenu(false)
-  }, [query, filters, category, selectedOrg])
+  }, [query, filters, category, selectedOrg, deploymentFilter])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -193,6 +247,34 @@ export default function SearchResults({ query, category, filters }: SearchResult
       setShowActionMenu(!showActionMenu)
     }
   }
+
+  const toggleExpanded = (key: string) => {
+    setExpandedKeys(prev => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }
+
+  // Which endpoints run each published release (by release name), and which
+  // version each one is running. Built from the endpoints' own release lists.
+  const endpointsByRelease = new Map<string, Array<{ endpoint: SyncedEndpoint; version: string }>>()
+  if (isCombined) {
+    endpointResults.forEach(endpoint => {
+      (endpoint.releases || []).forEach(r => {
+        const list = endpointsByRelease.get(r.release_name) ?? []
+        if (!list.some(d => d.endpoint.endpoint_name === endpoint.endpoint_name && d.version === r.release_version)) {
+          list.push({ endpoint, version: r.release_version })
+        }
+        endpointsByRelease.set(r.release_name, list)
+      })
+    })
+  }
+  const latestVersionByRelease = new Map<string, string>(results.map(r => [r.name, r.version] as [string, string]))
+  const isDeployed = (releaseName: string) => (endpointsByRelease.get(releaseName)?.length ?? 0) > 0
+  const deployedReleaseCount = results.filter(r => isDeployed(r.name)).length
+  const undeployedReleaseCount = results.length - deployedReleaseCount
 
   const getFilteredData = () => {
     const queryLower = query.toLowerCase()
@@ -248,6 +330,8 @@ export default function SearchResults({ query, category, filters }: SearchResult
 
     return results.filter(result => {
       if (query && !result.name.toLowerCase().includes(queryLower) && !result.description.toLowerCase().includes(queryLower)) return false
+      if (isCombined && deploymentFilter === 'deployed' && !isDeployed(result.name)) return false
+      if (isCombined && deploymentFilter === 'undeployed' && isDeployed(result.name)) return false
       if (filters.name && !result.name.toLowerCase().includes(nameLower)) return false
       if (filters.vulnerabilityScore.length > 0) {
         const hasNoVulnerabilities = result.vulnerabilities.critical === 0 && result.vulnerabilities.high === 0 && result.vulnerabilities.medium === 0 && result.vulnerabilities.low === 0
@@ -287,6 +371,13 @@ export default function SearchResults({ query, category, filters }: SearchResult
   }
 
   const filteredData = getFilteredData()
+
+  // When every release belongs to the same owner, show that owner's logo once in
+  // the page title instead of repeating it on every card.
+  const releaseOwners = category === 'all'
+    ? new Set((filteredData as ImageData[]).map(r => (r.name?.includes('/') ? r.name.split('/')[0] : '')))
+    : new Set<string>()
+  const sharedOwner = releaseOwners.size === 1 ? Array.from(releaseOwners)[0] : ''
   const totalPages = Math.ceil(filteredData.length / itemsPerPage)
   const startIndex = (currentPage - 1) * itemsPerPage
   const endIndex = startIndex + itemsPerPage
@@ -353,8 +444,9 @@ export default function SearchResults({ query, category, filters }: SearchResult
   }
 
   const getCategoryTitle = () => {
-    if (category === 'image') return 'Synced Endpoints'
-    if (category === 'all') return 'Project Releases'
+    if (isCombined && (category === 'image' || category === 'all')) return 'Published Releases and Deployments'
+    if (category === 'image') return 'Deployment Endpoints'
+    if (category === 'all') return 'Published Releases'
     if (category === 'plugin') return 'Vulnerabilities'
     if (category === 'mitigations') return 'Mitigations'
     return 'Results'
@@ -372,7 +464,8 @@ export default function SearchResults({ query, category, filters }: SearchResult
     (filters.environment?.length ?? 0) > 0 ||
     (filters.endpointType?.length ?? 0) > 0 ||
     filters.packageFilter ||
-    filters.searchCVE
+    filters.searchCVE ||
+    (isCombined && category === 'all' && deploymentFilter !== 'all')
   )
 
   const emptyStateCopy = (() => {
@@ -385,7 +478,7 @@ export default function SearchResults({ query, category, filters }: SearchResult
     switch (category) {
       case 'image':
         return {
-          title: 'No synced endpoints yet',
+          title: 'No deployment endpoints yet',
           subtitle: 'Endpoints appear here once a favorited repo is deployed and scanned. Add public repos to Favorites from your profile to get started.',
         }
       case 'all':
@@ -408,7 +501,7 @@ export default function SearchResults({ query, category, filters }: SearchResult
 
   if (loading) {
     return (
-      <div className="px-6 py-6">
+      <div className="px-6 py-6 flex-1 bg-[#dbeafe] dark:bg-[#0f172a]">
         <div className="flex-1 flex items-center justify-center py-12">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -421,7 +514,7 @@ export default function SearchResults({ query, category, filters }: SearchResult
 
   if (error) {
     return (
-      <div className="px-6 py-6">
+      <div className="px-6 py-6 flex-1 bg-[#dbeafe] dark:bg-[#0f172a]">
         <div className="flex-1 flex items-center justify-center py-12">
           <div className="text-center">
             <svg className="mx-auto h-12 w-12 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -442,14 +535,26 @@ export default function SearchResults({ query, category, filters }: SearchResult
   }
 
   return (
-    <div className="px-6 py-6 flex-1 overflow-y-auto">
+    <div className="px-6 py-6 flex-1 overflow-y-auto bg-[#dbeafe] dark:bg-[#0f172a]">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-semibold text-gray-900">
-            {query ? `Search results for "${query}"` : getCategoryTitle()}
+          <h2 className="text-2xl font-semibold text-gray-900 flex items-center gap-3">
+            {(category === 'all' || (isCombined && category === 'image')) && !query && (
+              <Inventory2Icon sx={{ fontSize: 32 }} className="text-blue-800" />
+            )}
+            {category === 'image' && !isCombined && !query && (
+              <HubIcon sx={{ fontSize: 32 }} className="text-blue-800" />
+            )}
+            <span>
+              {query
+                ? `Search results for "${query}"`
+                : category === 'all' || category === 'image'
+                  ? `${getCategoryTitle()} For${selectedOrg ? ` ${selectedOrg}` : ''}`
+                  : getCategoryTitle()}
+            </span>
           </h2>
           <p className="text-sm text-gray-600 mt-1">
-            {filteredData.length.toLocaleString()} results
+            {filteredData.length.toLocaleString()} {isCombined ? (category === 'all' ? 'releases' : 'endpoints') : 'results'}
             {filteredData.length > itemsPerPage && category !== 'mitigations' && (
               <span className="text-gray-400"> • Showing {startIndex + 1}-{Math.min(endIndex, filteredData.length)}</span>
             )}
@@ -476,6 +581,58 @@ export default function SearchResults({ query, category, filters }: SearchResult
           </div>
         )}
       </div>
+
+      {isCombined && (
+        <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-gray-700">Group by</span>
+            <div role="group" aria-label="Group by" className="inline-flex rounded-md border border-gray-300 overflow-hidden bg-white">
+              {(['release', 'endpoint'] as const).map(group => (
+                <button
+                  key={group}
+                  type="button"
+                  aria-pressed={groupBy === group}
+                  onClick={() => onGroupByChange?.(group)}
+                  className={`px-4 py-1.5 text-sm font-semibold transition-colors ${
+                    groupBy === group
+                      ? 'bg-blue-600 text-white!'
+                      : 'bg-white text-gray-700 hover:bg-gray-100'
+                  }`}
+                >
+                  {group === 'release' ? 'Release' : 'Endpoint'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {category === 'all' && (
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-gray-700">Show</span>
+              <div role="group" aria-label="Deployment status" className="inline-flex rounded-md border border-gray-300 overflow-hidden bg-white">
+                {([
+                  { value: 'all', label: `All (${results.length})` },
+                  { value: 'deployed', label: `Deployed (${deployedReleaseCount})` },
+                  { value: 'undeployed', label: `Not deployed (${undeployedReleaseCount})` },
+                ] as Array<{ value: DeploymentFilter; label: string }>).map(option => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={deploymentFilter === option.value}
+                    onClick={() => setDeploymentFilter(option.value)}
+                    className={`px-3 py-1.5 text-sm font-semibold transition-colors ${
+                      deploymentFilter === option.value
+                        ? 'bg-blue-600 text-white!'
+                        : 'bg-white text-gray-700 hover:bg-gray-100'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {category === 'mitigations' && (
         <div className="mb-4 bg-white border border-gray-200 rounded-lg">
@@ -602,6 +759,49 @@ export default function SearchResults({ query, category, filters }: SearchResult
                   <div className="mt-4 pt-1">
                     <p className="text-sm text-gray-500">Synced {getRelativeTime(endpoint.last_sync)}</p>
                   </div>
+
+                  {isCombined && (endpoint.releases?.length ?? 0) > 0 && (() => {
+                    const expandKey = `endpoint:${endpoint.endpoint_name}`
+                    const expanded = expandedKeys.has(expandKey)
+                    const deployedReleases = endpoint.releases ?? []
+                    return (
+                      <div className="mt-3 pt-3 border-t border-gray-100" onClick={e => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() => toggleExpanded(expandKey)}
+                          aria-expanded={expanded}
+                          className="flex items-center gap-0.5 text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline"
+                        >
+                          {expanded ? 'Hide' : 'View'} {deployedReleases.length} deployed {deployedReleases.length === 1 ? 'release' : 'releases'}
+                          {expanded ? <ExpandLessIcon sx={{ fontSize: 18 }} /> : <ExpandMoreIcon sx={{ fontSize: 18 }} />}
+                        </button>
+
+                        {expanded && (
+                          <ul className="mt-2 divide-y divide-gray-100 border border-gray-200 rounded-md bg-gray-50">
+                            {deployedReleases.map(rel => {
+                              const latest = latestVersionByRelease.get(rel.release_name)
+                              return (
+                                <li key={`${rel.release_name}-${rel.release_version}`} className="px-3 py-2 flex items-center justify-between gap-2">
+                                  <Link
+                                    href={`/release/${encodeURIComponent(rel.release_name)}?version=${encodeURIComponent(rel.release_version)}`}
+                                    className="text-sm font-semibold text-blue-600 hover:underline break-all"
+                                  >
+                                    {rel.release_name}
+                                    <span className="ml-1.5 text-xs font-normal text-gray-500">{rel.release_version}</span>
+                                  </Link>
+                                  {latest !== undefined && (
+                                    <span className={`px-1.5 py-0.5 rounded text-xs font-bold flex-shrink-0 ${rel.release_version === latest ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
+                                      {rel.release_version === latest ? 'Latest' : 'Older version'}
+                                    </span>
+                                  )}
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        )}
+                      </div>
+                    )
+                  })()}
                 </div>
               )
             })}
@@ -637,8 +837,20 @@ export default function SearchResults({ query, category, filters }: SearchResult
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex flex-col flex-1">
                     <div className="flex items-center gap-2 mb-1">
+                      {!sharedOwner && <ReleaseLogo name={result.name} />}
                       <h3 className="text-base font-semibold text-blue-600 hover:underline break-words">{result.name}</h3>
                       <span className="text-sm text-gray-500 font-normal">{result.version}</span>
+                      {result.name && result.name.includes('/') && (
+                        <a
+                          href={`https://github.com/${result.name.split('/').map(encodeURIComponent).join('/')}/blob/HEAD/README.md`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline flex-shrink-0"
+                        >
+                          README
+                        </a>
+                      )}
                     </div>
                     <p className="text-xs text-gray-500 line-clamp-2">{result.description}</p>
                   </div>
@@ -677,7 +889,10 @@ export default function SearchResults({ query, category, filters }: SearchResult
 
                 <div className="grid grid-cols-3 gap-2 text-xs text-gray-600 mb-2">
                   <div className="flex flex-col">
-                    <span className="text-gray-500">OpenSSF Score</span>
+                    <span className="text-gray-500 flex items-center gap-1">
+                      <img src="/openssf-scorecard.svg" alt="" width={12} height={22} className="h-5 w-auto flex-shrink-0" />
+                      OpenSSF Scorecard
+                    </span>
                     <span className="font-semibold text-gray-900">
                       {result.openssfScore > 0 ? result.openssfScore.toFixed(1) : 'N/A'}
                     </span>
@@ -687,10 +902,84 @@ export default function SearchResults({ query, category, filters }: SearchResult
                     <span className="font-semibold text-gray-900">{result.dependency_count}</span>
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-gray-500">Endpoints</span>
-                    <span className="font-semibold text-gray-900">{result.syncedEndpoints}</span>
+                    <span className="text-gray-500">{isCombined ? 'Deployed To' : 'Endpoints'}</span>
+                    <span className="font-semibold text-gray-900">
+                      {isCombined
+                        ? new Set((endpointsByRelease.get(result.name) ?? []).map(d => d.endpoint.endpoint_name)).size
+                        : result.syncedEndpoints}
+                    </span>
                   </div>
                 </div>
+
+                {isCombined && (() => {
+                  const deployments = [...(endpointsByRelease.get(result.name) ?? [])]
+                    .sort((a, b) => a.endpoint.endpoint_name.localeCompare(b.endpoint.endpoint_name))
+                  const expandKey = `release:${result.name}`
+                  const expanded = expandedKeys.has(expandKey)
+                  const endpointCount = new Set(deployments.map(d => d.endpoint.endpoint_name)).size
+
+                  if (deployments.length === 0) {
+                    return (
+                      <div className="mb-2 flex items-center gap-2" onClick={e => e.stopPropagation()}>
+                        <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs font-bold">○ Not deployed</span>
+                        <span className="text-xs text-gray-500">No endpoint is running this release</span>
+                      </div>
+                    )
+                  }
+
+                  return (
+                    <div className="mb-2" onClick={e => e.stopPropagation()}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="px-2 py-0.5 bg-green-100 text-green-800 rounded text-xs font-bold">● Deployed</span>
+                        <button
+                          type="button"
+                          onClick={() => toggleExpanded(expandKey)}
+                          aria-expanded={expanded}
+                          className="flex items-center gap-0.5 text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline"
+                        >
+                          {expanded ? 'Hide' : 'View'} {endpointCount} {endpointCount === 1 ? 'endpoint' : 'endpoints'}
+                          {expanded ? <ExpandLessIcon sx={{ fontSize: 18 }} /> : <ExpandMoreIcon sx={{ fontSize: 18 }} />}
+                        </button>
+                      </div>
+
+                      {expanded && (
+                        <ul className="mt-2 divide-y divide-gray-100 border border-gray-200 rounded-md bg-gray-50">
+                          {deployments.map(({ endpoint, version }) => {
+                            const isLatest = version === result.version
+                            const crit = endpoint.total_vulnerabilities?.critical || 0
+                            const high = endpoint.total_vulnerabilities?.high || 0
+                            return (
+                              <li key={`${endpoint.endpoint_name}-${version}`} className="px-3 py-2">
+                                <div className="flex items-center justify-between gap-2">
+                                  <Link
+                                    href={`/endpoint/${encodeURIComponent(endpoint.endpoint_name)}`}
+                                    className="text-sm font-semibold text-blue-600 hover:underline break-all"
+                                  >
+                                    {endpoint.endpoint_name}
+                                  </Link>
+                                  {endpoint.environment && (
+                                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium flex-shrink-0 ${getEnvironmentColor(endpoint.environment)}`}>
+                                      {endpoint.environment}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="mt-1 flex items-center gap-2 flex-wrap text-xs text-gray-600">
+                                  <span>Running <span className="font-semibold text-gray-900">{version}</span></span>
+                                  <span className={`px-1.5 py-0.5 rounded font-bold ${isLatest ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
+                                    {isLatest ? 'Latest' : 'Older version'}
+                                  </span>
+                                  {crit > 0 && <span className="px-1.5 py-0.5 bg-red-100 text-red-800 rounded font-bold">{crit} C</span>}
+                                  {high > 0 && <span className="px-1.5 py-0.5 bg-orange-100 text-orange-800 rounded font-bold">{high} H</span>}
+                                  <span className="text-gray-500">Synced {getRelativeTime(endpoint.last_sync)}</span>
+                                </div>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      )}
+                    </div>
+                  )
+                })()}
 
                 <div className="flex items-center justify-between text-xs text-gray-500 mt-auto pt-2 border-t border-gray-100">
                   <span>Updated {result.updated}</span>

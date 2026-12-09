@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react'
 import { useSidebar } from '@/context/SidebarContext'
 import { useTheme } from '@/context/ThemeContext'
 import { useAuth } from '@/context/AuthContext'
-import { useExport } from '@/context/ExportContext' 
 import AuthProfile from '@/components/AuthProfile'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -14,7 +13,6 @@ import SettingsIcon from '@mui/icons-material/Settings'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts'
-import DownloadIcon from '@mui/icons-material/Download'
 
 import { getSidebarFilterStorageKey } from '@/lib/Orgvisibilityfilter'
 
@@ -41,8 +39,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
   const pathname = usePathname()
   const { isExpanded, toggleSidebar } = useSidebar()
   const { isDark } = useTheme()
-  const { hasRole } = useAuth()
-  const { toggleExportMode } = useExport()
+  const { hasRole, user } = useAuth()
   const [isFiltersOpen, setIsFiltersOpen] = useState(true)
   const storageKey = getFilterStorageKey(selectedCategory)
 
@@ -81,21 +78,15 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
     return pathname === path
   }
 
-  const inputClasses = `w-full px-2 py-1.5 text-xs border rounded-md focus:outline-none focus:ring-1 ${
+  const inputClasses = `w-full px-2 py-1.5 text-sm border rounded-md focus:outline-none focus:ring-1 ${
     isDark 
-      ? 'bg-[#0d1117] border-[#30363d] text-[#e6edf3] focus:ring-[#58a6ff] placeholder-gray-600' 
+      ? 'bg-[#0f172a] border-[#475569] text-[#e6edf3] focus:ring-[#58a6ff] placeholder-gray-600' 
       : 'bg-white border-gray-300 text-gray-900 focus:ring-blue-500 placeholder-gray-400'
-  }`
-
-  const buttonClasses = `w-full flex items-center justify-center gap-2 ${!isExpanded ? 'p-2' : 'px-3 py-2'} text-sm font-medium rounded-md transition-colors border border-transparent ${
-    isDark 
-      ? 'text-gray-300 bg-[#21262d] hover:bg-[#30363d] hover:text-white border-[#30363d]' 
-      : 'text-gray-700 bg-gray-100 hover:bg-gray-200 hover:text-gray-900'
   }`
 
   const checkboxClasses = `w-3.5 h-3.5 border rounded focus:ring-blue-500 ${
     isDark
-      ? 'bg-[#0d1117] border-[#30363d] text-[#58a6ff] checked:bg-[#58a6ff] checked:border-[#58a6ff]'
+      ? 'bg-[#0f172a] border-[#64748b] text-[#58a6ff] checked:bg-[#58a6ff] checked:border-[#58a6ff]'
       : 'bg-white border-gray-300 text-blue-600 checked:bg-blue-600 checked:border-blue-600'
   }`
 
@@ -106,7 +97,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
         href={path}
         title={!isExpanded ? label : ''}
         className={`
-          group flex items-center px-3 py-2 text-sm font-medium transition-colors relative rounded-md mx-2
+          group flex items-center px-3 py-2 text-base font-medium transition-colors relative rounded-md mx-2
           ${active ? 'bg-blue-50 dark:bg-blue-600/10 text-blue-600 dark:text-blue-500' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/50 hover:text-gray-900 dark:hover:text-white'}
           ${!isExpanded ? 'justify-center' : ''}
         `}
@@ -116,7 +107,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
         {isExpanded && (
           <div className="flex flex-col min-w-0 overflow-hidden">
             <span className="truncate leading-tight">{label}</span>
-            {subLabel && <span className={`text-xs font-normal truncate mt-0.5 ${active ? 'text-blue-500 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'}`}>{subLabel}</span>}
+            {subLabel && <span className={`text-sm font-normal truncate mt-0.5 ${active ? 'text-blue-500 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'}`}>{subLabel}</span>}
           </div>
         )}
       </Link>
@@ -186,7 +177,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
     const someSelected = currentValues.length > 0 && !allSelected
 
     return (
-      <label className="flex items-center cursor-pointer group pb-1 mb-1 border-b border-gray-100 dark:border-[#21262d]">
+      <label className="flex items-center cursor-pointer group pb-1 mb-1 border-b border-gray-100 dark:border-[#334155]">
         <input
           type="checkbox"
           checked={allSelected}
@@ -194,7 +185,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
           onChange={() => toggleAllInGroup(category, allValues)}
           className={checkboxClasses}
         />
-        <span className="ml-2 text-xs font-medium text-gray-700 dark:text-[#c9d1d9] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">
+        <span className="ml-2 text-sm font-medium text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">
           All
         </span>
       </label>
@@ -233,15 +224,15 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
     <aside 
       className={`${!isExpanded ? 'w-20' : 'w-64'} border-r flex flex-col flex-shrink-0 overflow-y-auto transition-all duration-300 ease-in-out`}
       style={{ 
-        backgroundColor: isDark ? '#0d1117' : '#ffffff',
-        borderColor: isDark ? '#21262d' : '#f3f4f6'
+        backgroundColor: isDark ? '#1e293b' : '#f8fafc',
+        borderColor: isDark ? '#334155' : '#cbd5e1'
       }}
     >
 
       {/* Admin Section */}
       {hasRole(['admin']) && (
-        <nav className="py-4 space-y-1" style={{ backgroundColor: isDark ? '#0d1117' : '#ffffff' }}>
-          <div className={!isExpanded ? "hidden" : "px-4 mb-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"}>
+        <nav className="py-4 space-y-1" style={{ backgroundColor: isDark ? '#1e293b' : '#f8fafc' }}>
+          <div className={!isExpanded ? "hidden" : "px-4 mb-2 text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"}>
             Administration
           </div>
 
@@ -264,21 +255,21 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
       {showFilters && isExpanded && (
         <div 
           className="p-4 animate-fadeIn" 
-          style={{ backgroundColor: isDark ? '#0d1117' : '#ffffff' }}
+          style={{ backgroundColor: isDark ? '#1e293b' : '#f8fafc' }}
         >
           <div className="flex items-center justify-between mb-4">
             <button
               onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-              className="flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-[#21262d] p-1 -ml-1 rounded transition-colors"
+              className="flex items-center gap-2 hover:bg-white/60 dark:hover:bg-[#273449] p-1 -ml-1 rounded transition-colors"
             >
               <SettingsIcon sx={{ width: 18, height: 18, color: 'rgb(88, 166, 255)' }} />
-              <h3 className="font-semibold text-gray-900 dark:text-[#e6edf3] text-sm">Filters</h3>
+              <h3 className="font-semibold text-gray-900 dark:text-[#e6edf3] text-base">Filters</h3>
               {isFiltersOpen ? <ExpandLessIcon sx={{ width: 18, height: 18 }} className="text-gray-500 dark:text-gray-400" /> : <ExpandMoreIcon sx={{ width: 18, height: 18 }} className="text-gray-500 dark:text-gray-400" />}
             </button>
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
-                className="text-xs text-blue-600 dark:text-[#58a6ff] hover:text-blue-700 dark:hover:text-[#79c0ff] font-medium"
+                className="text-sm text-blue-600 dark:text-[#58a6ff] hover:text-blue-700 dark:hover:text-[#79c0ff] font-medium"
               >
                 Clear
               </button>
@@ -289,7 +280,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
             <div className="space-y-6">
               {selectedCategory === 'orgs' && (
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-[#c9d1d9] mb-2 block">View</label>
+                  <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">View</label>
                   <div className="space-y-1.5">
                     {isLoggedIn && (
                       <label className="flex items-center cursor-pointer group">
@@ -299,7 +290,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                           onChange={() => handleCheckboxChange('orgVisibility', 'myOrgs')}
                           className={checkboxClasses}
                         />
-                        <span className="ml-2 text-xs text-gray-700 dark:text-[#c9d1d9] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">My Orgs</span>
+                        <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">My Orgs</span>
                       </label>
                     )}
                     {isLoggedIn && (
@@ -310,7 +301,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                           onChange={() => handleCheckboxChange('orgVisibility', 'favorites')}
                           className={checkboxClasses}
                         />
-                        <span className="ml-2 text-xs text-gray-700 dark:text-[#c9d1d9] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">Favorites</span>
+                        <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">Favorites</span>
                       </label>
                     )}
                     <label className="flex items-center cursor-pointer group">
@@ -320,14 +311,14 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                         onChange={() => handleCheckboxChange('orgVisibility', 'public')}
                         className={checkboxClasses}
                       />
-                      <span className="ml-2 text-xs text-gray-700 dark:text-[#c9d1d9] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">Public</span>
+                      <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">Public</span>
                     </label>
                   </div>
                 </div>
               )}
               {showNameFilter && (
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-[#c9d1d9] mb-2 block">Name</label>
+                  <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">Name</label>
                   <input
                     type="text"
                     value={filters.name}
@@ -339,7 +330,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
               )}
               {showStatusFilters && (
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-[#c9d1d9] mb-2 block">Status</label>
+                  <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">Status</label>
                   <div className="space-y-1.5">
                     {['active', 'inactive', 'error'].map(status => (
                       <label key={status} className="flex items-center cursor-pointer group">
@@ -349,7 +340,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                           onChange={() => handleCheckboxChange('status', status)}
                           className={checkboxClasses}
                         />
-                        <span className="ml-2 text-xs text-gray-700 dark:text-[#c9d1d9] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3] capitalize">{status}</span>
+                        <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3] capitalize">{status}</span>
                       </label>
                     ))}
                   </div>
@@ -358,7 +349,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
 
               {showVulnScoreFilter && (
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-[#c9d1d9] mb-2 block">Vulnerability Score</label>
+                  <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">Vulnerability Score</label>
                   <div className="space-y-1.5">
                     <SelectAllRow category="vulnerabilityScore" allValues={['critical', 'high', 'medium', 'low', 'clean']} />
                     {['critical', 'high', 'medium', 'low', 'clean'].map(severity => (
@@ -369,7 +360,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                           onChange={() => handleCheckboxChange('vulnerabilityScore', severity)}
                           className={checkboxClasses}
                         />
-                        <span className="ml-2 text-xs text-gray-700 dark:text-[#c9d1d9] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3] capitalize">{severity}</span>
+                        <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3] capitalize">{severity}</span>
                       </label>
                     ))}
                   </div>
@@ -378,7 +369,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
 
               {showOpenSSFScoreFilter && (
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 dark:text-[#c9d1d9] mb-2 block">OpenSSF Score</label>
+                  <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">OpenSSF Score</label>
                   <div className="space-y-1.5">
                     <SelectAllRow category="openssfScore" allValues={['high', 'medium', 'low']} />
                     <label className="flex items-center cursor-pointer group">
@@ -388,7 +379,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                         onChange={() => handleCheckboxChange('openssfScore', 'high')}
                         className={checkboxClasses}
                       />
-                      <span className="ml-2 text-xs text-gray-700 dark:text-[#c9d1d9] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">High (8.0+)</span>
+                      <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">High (8.0+)</span>
                     </label>
                     <label className="flex items-center cursor-pointer group">
                       <input
@@ -397,7 +388,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                         onChange={() => handleCheckboxChange('openssfScore', 'medium')}
                         className={checkboxClasses}
                       />
-                      <span className="ml-2 text-xs text-gray-700 dark:text-[#c9d1d9] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">Medium (6.0-7.9)</span>
+                      <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">Medium (6.0-7.9)</span>
                     </label>
                     <label className="flex items-center cursor-pointer group">
                       <input
@@ -406,7 +397,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                         onChange={() => handleCheckboxChange('openssfScore', 'low')}
                         className={checkboxClasses}
                       />
-                      <span className="ml-2 text-xs text-gray-700 dark:text-[#c9d1d9] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">Low (&lt;6.0)</span>
+                      <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">Low (&lt;6.0)</span>
                     </label>
                   </div>
                 </div>
@@ -415,7 +406,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
               {showDetailFilters && (
                 <>
                   <div>
-                    <label className="text-xs font-semibold text-gray-700 dark:text-[#c9d1d9] mb-2 block">Package</label>
+                    <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">Package</label>
                     <input
                       type="text"
                       value={filters.packageFilter || ''}
@@ -425,7 +416,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-gray-700 dark:text-[#c9d1d9] mb-2 block">CVE ID</label>
+                    <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">CVE ID</label>
                     <input
                       type="text"
                       value={filters.searchCVE || ''}
@@ -441,25 +432,13 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
         </div>
       )}
 
-      {/* Auth Slot */}
-      <div className="border-t" style={{ borderColor: isDark ? '#21262d' : '#f3f4f6' }}>
-        <AuthProfile isExpanded={isExpanded} />
-
-        {/* Save as SVG Button */}
-        <div 
-          className="p-4"
-          style={{ backgroundColor: isDark ? '#0d1117' : '#ffffff' }}
-        >
-          <button
-            onClick={toggleExportMode}
-            className={buttonClasses}
-            title={!isExpanded ? "Save as SVG" : ''}
-          >
-            <DownloadIcon sx={{ fontSize: 20 }} className={isDark ? "text-gray-400" : "text-gray-500"} />
-            {isExpanded && <span>Save as SVG</span>}
-          </button>
+      {/* Auth Slot — the sign-in form for signed-out visitors.
+          Signed-in account actions (profile, sign out) and Save as SVG live in the header. */}
+      {!user && (
+        <div className="border-t" style={{ borderColor: isDark ? '#334155' : '#cbd5e1' }}>
+          <AuthProfile isExpanded={isExpanded} />
         </div>
-      </div>
+      )}
 
     </aside>
   )

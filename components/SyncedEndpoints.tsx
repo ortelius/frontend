@@ -97,7 +97,7 @@ export default function EndpointsModal({ isOpen, onClose, releaseName, releaseVe
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="text-2xl font-bold text-gray-900" id="modal-title">
-                  Synced Endpoints
+                  Deployment Endpoints
                 </h3>
                 <p className="text-sm text-gray-600 mt-1">
                   Endpoints running {releaseName}:{releaseVersion}

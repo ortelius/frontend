@@ -197,7 +197,7 @@ export default function ReleaseVersionDetailPage() {
   }
 
   const renderLayout = (content: React.ReactNode) => (
-    <div className="flex overflow-hidden bg-white w-full">
+    <div className="flex overflow-hidden bg-white dark:bg-[#0f172a] w-full">
       <Sidebar 
         filters={{
           vulnerabilityScore: selectedSeverities,
@@ -401,7 +401,7 @@ export default function ReleaseVersionDetailPage() {
   const dependencyCount = release.dependency_count ?? 0
 
   return (
-    <div className="flex overflow-hidden bg-white w-full">
+    <div className="flex overflow-hidden bg-white dark:bg-[#0f172a] w-full">
       <Sidebar 
         filters={{
           vulnerabilityScore: selectedSeverities,
@@ -547,7 +547,7 @@ export default function ReleaseVersionDetailPage() {
               <p className="font-medium text-lg text-gray-900">{openssfScore}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-600 flex justify-center items-center gap-1"><LinkIcon sx={{ width: 16, height: 16, color: 'rgb(37, 99, 235)' }} /> Synced Endpoints</p>
+              <p className="text-xs text-gray-600 flex justify-center items-center gap-1"><LinkIcon sx={{ width: 16, height: 16, color: 'rgb(37, 99, 235)' }} /> Deployment Endpoints</p>
               <p className="font-medium text-lg text-gray-900">{syncedEndpoints}</p>
             </div>
             <div>
@@ -574,7 +574,7 @@ export default function ReleaseVersionDetailPage() {
           <section className="mt-6 p-4 border rounded-lg bg-white shadow-sm export-card">
             <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
               <LinkIcon sx={{ width: 20, height: 20, color: 'rgb(37, 99, 235)' }} /> 
-              Synced Endpoints ({syncedEndpointsList.length})
+              Deployment Endpoints ({syncedEndpointsList.length})
             </h3>
             <div className="overflow-x-auto border rounded-lg bg-white">
               <table className="min-w-full divide-y divide-gray-200">
@@ -613,7 +613,7 @@ export default function ReleaseVersionDetailPage() {
                   ) : (
                     <tr>
                       <td colSpan={4} className="px-4 py-8 text-center bg-white">
-                        <p className="text-gray-500 font-medium text-lg">No synced endpoints found for this release.</p>
+                        <p className="text-gray-500 font-medium text-lg">No deployment endpoints found for this release.</p>
                       </td>
                     </tr>
                   )}

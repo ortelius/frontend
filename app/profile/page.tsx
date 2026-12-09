@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import Sidebar from '@/components/Sidebar'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
 import { fetchFavoriteOrgs, toggleFavoriteOrgOnServer } from '@/lib/favorites'
@@ -537,7 +536,7 @@ export default function ProfilePage() {
   const canManageOrgCredentials = hasRole(['owner'])
   const canHideOrgRepos = hasRole(['owner', 'admin'])
 
-  const pageBackground = isDark ? 'bg-[#0d1117]' : 'bg-gray-50'
+  const pageBackground = isDark ? 'bg-[#0f172a]' : 'bg-[#dbeafe]'
   const cardStyle = {
     backgroundColor: isDark ? '#161b22' : '#ffffff',
     borderColor: isDark ? '#30363d' : '#e5e7eb',
@@ -553,8 +552,7 @@ export default function ProfilePage() {
   const mutedClass = isDark ? "text-[#8b949e]" : "text-gray-500"
 
   return (
-    <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0d1117' : '#ffffff' }}>
-      <Sidebar />
+    <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0f172a' : '#dbeafe' }}>
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
         <div className={`px-8 pt-8 pb-16 ${pageBackground}`}>
           <h1 className={`text-3xl font-bold mb-8 ${headingClass}`}>User Profile</h1>

@@ -15,7 +15,7 @@ import {
 } from 'recharts'
 import { useOrg } from '@/context/OrgContext'
 
-import { 
+import {
   graphqlQuery, 
   GET_DASHBOARD_VULNERABILITY_TREND,
   GET_MTTR_ANALYSIS,
@@ -40,6 +40,7 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime'
 import RouterIcon from '@mui/icons-material/Router'
 import TimerIcon from '@mui/icons-material/Timer'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
+import DashboardIcon from '@mui/icons-material/Dashboard'
 
 // --- Constants ---
 const COLORS = {
@@ -424,7 +425,7 @@ export default function Dashboard() {
 
   if (loadingMttr || loadingGlobalStatus) {
     return (
-      <div className="flex-1 p-6 bg-gray-50 h-full flex items-center justify-center font-sans">
+      <div className="flex-1 p-6 bg-[#dbeafe] dark:bg-[#0f172a] h-full flex items-center justify-center font-sans">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           <p className="mt-4 text-gray-600">Loading dashboard...</p>
@@ -454,14 +455,18 @@ export default function Dashboard() {
 
   return (
     <div className="flex h-full relative">
-      <div className="flex-1 p-6 bg-gray-50 h-full space-y-8 font-sans overflow-y-auto">
+      <div className="flex-1 p-6 bg-[#dbeafe] dark:bg-[#0f172a] h-full space-y-8 font-sans overflow-y-auto">
         
         <div>
           <div className="flex items-start justify-between">
-            <h1 className="text-2xl font-bold text-gray-900">
-              {viewMode === 'released'
-                ? 'Post-Release OSS Vulnerability Posture'
-                : 'Post-Deployment OSS Vulnerability Posture'}
+            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+              <DashboardIcon sx={{ fontSize: 32 }} className="text-blue-800" />
+              <span>
+                {viewMode === 'released'
+                  ? 'Published Release CVE Metrics For'
+                  : 'Deployed OSS CVE Metrics For'}
+                {selectedOrg ? ` ${selectedOrg}` : ''}
+              </span>
             </h1>
           </div>
 
@@ -479,7 +484,7 @@ export default function Dashboard() {
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${viewMode === 'released' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
               >
                 <TimerIcon style={{ fontSize: 14 }} />
-                Released
+                Published
               </button>
             </div>
 
@@ -536,9 +541,9 @@ export default function Dashboard() {
             <WarningAmberIcon style={{ fontSize: 14 }} className="text-blue-500" />
             <span>
               {mttrData.release_impact ? (
-                <>{mttrData.release_impact.deployed_releases_count} of {mttrData.release_impact.total_releases_count} tracked releases have synced endpoints.</>
+                <>{mttrData.release_impact.deployed_releases_count} of {mttrData.release_impact.total_releases_count} tracked releases are deployed to endpoints.</>
               ) : (
-                <>0 of these releases have synced endpoints.</>
+                <>0 of these releases are deployed to endpoints.</>
               )}{' '}
               Showing release-based metrics — clock starts at <em>root_introduced_at</em>, the release a CVE first appeared in, not deployment date.
             </span>
@@ -546,8 +551,8 @@ export default function Dashboard() {
         )}
 
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          <ExecutiveCard 
-            title="Total New CVEs" 
+          <ExecutiveCard
+            title="Total New CVEs"
             value={executive_summary.total_new_cves}
             subValue="in period"
             icon={BugReportIcon}
@@ -1017,7 +1022,7 @@ export default function Dashboard() {
             <div className="space-y-8">
             <div id="nist-800-53">
               <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="px-3 py-1 bg-indigo-100 text-indigo-800 rounded text-sm font-semibold">NIST SP 800-53 Rev. 5</span>
+                <span className="px-3 py-1 bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100 rounded text-sm font-semibold">NIST SP 800-53 Rev. 5</span>
                 Security and Privacy Controls for Information Systems
               </h3>
               <p className="text-sm text-gray-600 mb-4 italic">
@@ -1036,7 +1041,7 @@ export default function Dashboard() {
                   <h4 className="font-bold text-gray-800 mb-2">
                     <a href="#nist-800-53-si2" className="text-indigo-700 hover:underline">SI-2</a>: Flaw Remediation (System and Information Integrity)
                   </h4>
-                  <div className="bg-indigo-50 p-3 rounded text-sm text-gray-700 mb-3">
+                  <div className="bg-indigo-50 dark:bg-slate-800 p-3 rounded text-sm text-gray-700 dark:text-slate-100 mb-3 border border-transparent dark:border-slate-600">
                     <p className="mb-2"><strong>Control Requirements:</strong></p>
                     <ul className="list-disc list-inside space-y-1 ml-2">
                       <li><strong>(a)</strong> Identify, report, and correct system flaws</li>
@@ -1056,7 +1061,7 @@ export default function Dashboard() {
 
             <div id="nist-800-40" className="pt-6 border-t border-gray-200">
               <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="px-3 py-1 bg-purple-100 text-purple-800 rounded text-sm font-semibold">NIST SP 800-40 Rev. 4</span>
+                <span className="px-3 py-1 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-100 rounded text-sm font-semibold">NIST SP 800-40 Rev. 4</span>
                 Guide to Enterprise Patch Management Planning
               </h3>
               <p className="text-sm text-gray-600 mb-4 italic">
@@ -1073,7 +1078,7 @@ export default function Dashboard() {
               <div className="space-y-4 ml-4">
                 <div className="border-l-2 border-purple-400 pl-4">
                   <h4 className="font-bold text-gray-800 mb-2">Recommended Remediation Timelines (Table 4-1)</h4>
-                  <div className="bg-purple-50 p-3 rounded text-sm text-gray-700 mb-3">
+                  <div className="bg-purple-50 dark:bg-slate-800 p-3 rounded text-sm text-gray-700 dark:text-slate-100 mb-3 border border-transparent dark:border-slate-600">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-purple-200">
@@ -1102,7 +1107,7 @@ export default function Dashboard() {
 
             <div id="nist-800-137" className="pt-6 border-t border-gray-200">
               <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="px-3 py-1 bg-teal-100 text-teal-800 rounded text-sm font-semibold">NIST SP 800-137</span>
+                <span className="px-3 py-1 bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-100 rounded text-sm font-semibold">NIST SP 800-137</span>
                 Information Security Continuous Monitoring (ISCM)
               </h3>
               <p className="text-sm text-gray-600 mb-4 italic">
@@ -1119,7 +1124,7 @@ export default function Dashboard() {
               <div className="space-y-4 ml-4">
                 <div className="border-l-2 border-teal-400 pl-4">
                   <h4 className="font-bold text-gray-800 mb-2">Core ISCM Concepts</h4>
-                  <div className="bg-teal-50 p-3 rounded text-sm text-gray-700 mb-3">
+                  <div className="bg-teal-50 dark:bg-slate-800 p-3 rounded text-sm text-gray-700 dark:text-slate-100 mb-3 border border-transparent dark:border-slate-600">
                     <p className="mb-2"><strong>ISCM Definition:</strong></p>
                     <p className="italic mb-3">"Maintaining ongoing awareness of information security, vulnerabilities, and threats to support organizational risk management decisions."</p>
                     <p className="mb-2"><strong>Key Principles:</strong></p>
@@ -1144,7 +1149,7 @@ export default function Dashboard() {
 
             <div id="nist-800-190" className="pt-6 border-t border-gray-200">
               <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="px-3 py-1 bg-cyan-100 text-cyan-800 rounded text-sm font-semibold">NIST SP 800-190</span>
+                <span className="px-3 py-1 bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-100 rounded text-sm font-semibold">NIST SP 800-190</span>
                 Application Container Security Guide
               </h3>
               <p className="text-sm text-gray-600 mb-4 italic">
@@ -1184,7 +1189,7 @@ export default function Dashboard() {
             
             <div id="nist-800-218" className="pt-6 border-t border-gray-200">
               <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded text-sm font-semibold">NIST SP 800-218</span>
+                <span className="px-3 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100 rounded text-sm font-semibold">NIST SP 800-218</span>
                 Secure Software Development Framework (SSDF)
               </h3>
               <p className="text-sm text-gray-600 mb-4 italic">
@@ -1203,7 +1208,7 @@ export default function Dashboard() {
                   <h4 className="font-bold text-gray-800 mb-2">
                     <a href="#nist-800-218-rv1" className="text-green-700 hover:underline">RV.1</a>: Identify and Confirm Vulnerabilities on an Ongoing Basis
                   </h4>
-                  <div className="bg-green-50 p-3 rounded text-sm text-gray-700 mb-3">
+                  <div className="bg-green-50 dark:bg-slate-800 p-3 rounded text-sm text-gray-700 dark:text-slate-100 mb-3 border border-transparent dark:border-slate-600">
                     <p className="mb-2"><strong>Official Practice Description:</strong></p>
                     <p className="italic">"Help ensure that vulnerabilities are identified more quickly so that they can be remediated more quickly in accordance with risk, reducing the window of opportunity for attackers."</p>
                   </div>
@@ -1225,7 +1230,7 @@ export default function Dashboard() {
                   <h4 className="font-bold text-gray-800 mb-2">
                     <a href="#nist-800-218-rv2" className="text-purple-700 hover:underline">RV.2</a>: Assess, Prioritize, and Remediate Vulnerabilities
                   </h4>
-                  <div className="bg-purple-50 p-3 rounded text-sm text-gray-700 mb-3">
+                  <div className="bg-purple-50 dark:bg-slate-800 p-3 rounded text-sm text-gray-700 dark:text-slate-100 mb-3 border border-transparent dark:border-slate-600">
                     <p className="mb-2"><strong>Official Practice Description:</strong></p>
                     <p className="italic">"Help ensure that vulnerabilities are remediated in accordance with risk to reduce the window of opportunity for attackers."</p>
                   </div>
@@ -1248,7 +1253,7 @@ export default function Dashboard() {
                   <h4 className="font-bold text-gray-800 mb-2">
                     <a href="#nist-800-218-rv3" className="text-amber-700 hover:underline">RV.3</a>: Analyze Vulnerabilities to Identify Their Root Causes
                   </h4>
-                  <div className="bg-amber-50 p-3 rounded text-sm text-gray-700 mb-3">
+                  <div className="bg-amber-50 dark:bg-slate-800 p-3 rounded text-sm text-gray-700 dark:text-slate-100 mb-3 border border-transparent dark:border-slate-600">
                     <p className="mb-2"><strong>Official Practice Description:</strong></p>
                     <p className="italic">"Help reduce the frequency of vulnerabilities in the future."</p>
                   </div>
