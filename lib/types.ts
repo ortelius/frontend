@@ -244,6 +244,18 @@ export interface GetSyncedEndpointsResponse {
   syncedEndpoints: SyncedEndpoint[]
 }
 
+export interface CriticalHighFinding {
+  endpoint_name: string
+  cve_id: string
+  package: string
+  severity_rating: string
+  severity_score: number
+}
+
+export interface GetCriticalHighByEndpointResponse {
+  criticalHighByEndpoint: CriticalHighFinding[]
+}
+
 export interface Mitigation {
   cve_id: string
   summary: string

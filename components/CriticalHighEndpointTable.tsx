@@ -6,27 +6,13 @@ import { useOrg } from '@/context/OrgContext'
 import {
   graphqlQuery,
   GET_SYNCED_ENDPOINTS,
-  GET_ENDPOINT_DETAILS
+  GET_CRITICAL_HIGH_BY_ENDPOINT
 } from '@/lib/graphql'
-import { GetSyncedEndpointsResponse } from '@/lib/types'
+import { GetSyncedEndpointsResponse, GetCriticalHighByEndpointResponse } from '@/lib/types'
 import { getRelativeTime } from '@/lib/dataTransform'
 
 import WhatshotIcon from '@mui/icons-material/Whatshot'
 import { Bomb } from '@/components/icons'
-
-interface EndpointDetailsResponse {
-  endpointDetails: {
-    endpoint_name: string
-    releases: Array<{
-      vulnerabilities: Array<{
-        cve_id: string
-        severity_rating: string
-        severity_score: number
-        package: string
-      }>
-    }>
-  }
-}
 
 interface Finding {
   cve_id: string
@@ -44,9 +30,6 @@ interface EndpointGroup {
   findings: Finding[]
 }
 
-// Fetch endpoint details a few at a time so a large org doesn't fire
-// hundreds of simultaneous requests.
-const BATCH_SIZE = 5
 // Endpoints that haven't synced in this many days are flagged as stale
 const STALE_DAYS = 7
 
@@ -72,12 +55,20 @@ export default function CriticalHighEndpointTable() {
         setLoading(true)
         setError(null)
 
-        const list = await graphqlQuery<GetSyncedEndpointsResponse>(
-          GET_SYNCED_ENDPOINTS,
-          { limit: 1000, org: selectedOrg }
-        )
+        // Two requests regardless of org size: the endpoint list (for the
+        // per-endpoint header) and the server-side Critical/High join.
+        const [list, flat] = await Promise.all([
+          graphqlQuery<GetSyncedEndpointsResponse>(
+            GET_SYNCED_ENDPOINTS,
+            { limit: 1000, org: selectedOrg }
+          ),
+          graphqlQuery<GetCriticalHighByEndpointResponse>(
+            GET_CRITICAL_HIGH_BY_ENDPOINT,
+            { org: selectedOrg }
+          )
+        ])
 
-        // Only endpoints that report critical or high findings need a detail lookup
+        // Only endpoints that report critical or high findings are shown
         const exposed = (list.syncedEndpoints || []).filter(
           e => (e.total_vulnerabilities?.critical ?? 0) + (e.total_vulnerabilities?.high ?? 0) > 0
         )
@@ -91,47 +82,35 @@ export default function CriticalHighEndpointTable() {
           findings: []
         }))
 
-        for (let i = 0; i < collected.length; i += BATCH_SIZE) {
-          const batch = collected.slice(i, i + BATCH_SIZE)
-          const results = await Promise.allSettled(
-            batch.map(g =>
-              graphqlQuery<EndpointDetailsResponse>(GET_ENDPOINT_DETAILS, { name: g.name })
-            )
-          )
+        const byName = new Map(collected.map(g => [g.name, g]))
+        const seen = new Set<string>()
 
-          results.forEach((res, idx) => {
-            const group = batch[idx]
-            if (res.status !== 'fulfilled') {
-              console.error('Failed to load endpoint details:', group.name, res.reason)
-              return
-            }
-            const seen = new Set<string>()
+        for (const row of flat.criticalHighByEndpoint || []) {
+          const group = byName.get(row.endpoint_name)
+          if (!group) continue
 
-            res.value.endpointDetails.releases?.forEach(release => {
-              release.vulnerabilities?.forEach(v => {
-                const sev = v.severity_rating?.toLowerCase()
-                if (sev !== 'critical' && sev !== 'high') return
+          const sev = row.severity_rating?.toLowerCase()
+          if (sev !== 'critical' && sev !== 'high') continue
 
-                // Same CVE/package can appear in several releases on one endpoint
-                const key = `${v.cve_id}|${v.package}`
-                if (seen.has(key)) return
-                seen.add(key)
+          // Defensive: the server already de-duplicates CVE/package per endpoint
+          const key = `${row.endpoint_name}|${row.cve_id}|${row.package}`
+          if (seen.has(key)) continue
+          seen.add(key)
 
-                group.findings.push({
-                  cve_id: v.cve_id,
-                  package: v.package,
-                  severity: sev,
-                  score: v.severity_score ?? 0
-                })
-              })
-            })
-
-            group.findings.sort((a, b) => {
-              if (a.severity !== b.severity) return a.severity === 'critical' ? -1 : 1
-              return b.score - a.score
-            })
+          group.findings.push({
+            cve_id: row.cve_id,
+            package: row.package,
+            severity: sev,
+            score: row.severity_score ?? 0
           })
         }
+
+        collected.forEach(group => {
+          group.findings.sort((a, b) => {
+            if (a.severity !== b.severity) return a.severity === 'critical' ? -1 : 1
+            return b.score - a.score
+          })
+        })
 
         // Most exposed endpoints first: critical count, then critical + high
         collected.sort((a, b) => {
@@ -220,7 +199,7 @@ export default function CriticalHighEndpointTable() {
                 {group.findings.length === 0 ? (
                   <tr className="border-b">
                     <td colSpan={4} className="px-4 py-2 text-sm text-gray-500">
-                      Vulnerability details could not be loaded for this endpoint.
+                      No critical or high findings are listed for this endpoint.
                     </td>
                   </tr>
                 ) : (

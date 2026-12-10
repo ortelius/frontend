@@ -245,6 +245,20 @@ export const GET_SYNCED_ENDPOINTS = `
   }
 `
 
+// One flat row per Critical/High vulnerability per endpoint, joined server-side.
+// Replaces one GET_ENDPOINT_DETAILS request per endpoint.
+export const GET_CRITICAL_HIGH_BY_ENDPOINT = `
+  query CriticalHighByEndpoint($org: String) {
+    criticalHighByEndpoint(org: $org) {
+      endpoint_name
+      cve_id
+      package
+      severity_rating
+      severity_score
+    }
+  }
+`
+
 export const GET_AFFECTED_ENDPOINTS = `
   query GetAffectedEndpoints($name: String!, $version: String!) {
     affectedEndpoints(name: $name, version: $version) {
