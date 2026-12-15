@@ -18,7 +18,7 @@ import { getRelativeTime } from '@/lib/dataTransform'
 import BusinessIcon from '@mui/icons-material/Business'
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
 import AddIcon from '@mui/icons-material/Add'
-import CheckCircleIcon from '@mui/icons-material/CheckCircle'
+import RemoveCircleOutlinedIcon from '@mui/icons-material/RemoveCircleOutlined'
 import LayersIcon from '@mui/icons-material/Layers'
 import ExploreIcon from '@mui/icons-material/Explore'
 import SettingsIcon from '@mui/icons-material/Settings'
@@ -182,24 +182,23 @@ function OrgCard({
               type="button"
               onClick={(e) => { e.stopPropagation(); onToggleMonitoring(org.org_name) }}
               title={isMonitoring
-                ? 'This software is included in My Software.'
+                ? 'This software is included in My Software. Select to stop monitoring it.'
                 : 'Add this software to My Software to track newly disclosed vulnerabilities.'}
               aria-label={isMonitoring
-                ? `Monitoring ${org.org_name}. Select to stop monitoring.`
+                ? `Stop monitoring ${org.org_name}`
                 : `Start monitoring ${org.org_name}`}
-              aria-pressed={isMonitoring}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-semibold whitespace-nowrap transition-colors ${
                 isMonitoring
-                  ? 'border-green-600 text-green-700 bg-green-50 hover:bg-green-100 dark:border-green-500 dark:text-green-400 dark:bg-green-950/30 dark:hover:bg-green-950/50'
+                  ? 'border-red-400 text-red-700 bg-transparent hover:bg-red-50 dark:border-red-500/60 dark:text-red-400 dark:hover:bg-red-950/30'
                   : 'border-blue-600 text-blue-700 bg-transparent hover:bg-blue-50 dark:border-[#58a6ff] dark:text-[#58a6ff] dark:hover:bg-[#21262d]'
               }`}
             >
               {isMonitoring ? (
-                <CheckCircleIcon sx={{ fontSize: 16 }} aria-hidden="true" />
+                <RemoveCircleOutlinedIcon sx={{ fontSize: 16 }} aria-hidden="true" />
               ) : (
                 <AddIcon sx={{ fontSize: 16 }} aria-hidden="true" />
               )}
-              <span>{isMonitoring ? 'Monitoring' : 'Start Monitoring'}</span>
+              <span>{isMonitoring ? 'Stop Monitoring' : 'Start Monitoring'}</span>
             </button>
           )}
         </div>
@@ -407,6 +406,18 @@ function ProjectsPageInner() {
   // "Monitoring" is the user-facing name for the existing favorite-orgs list.
   // Stopping monitoring only changes this user's own list; the shared catalog,
   // vulnerability data and other users are untouched.
+  // Org awaiting OK/Cancel confirmation before it is removed from My Software.
+  const [confirmRemoveOrg, setConfirmRemoveOrg] = useState<string | null>(null)
+
+  // Adding is immediate; removing asks for confirmation first.
+  const handleMonitoringClick = (orgName: string) => {
+    if (favorites.includes(orgName)) {
+      setConfirmRemoveOrg(orgName)
+    } else {
+      handleToggleMonitoring(orgName)
+    }
+  }
+
   const handleToggleMonitoring = async (orgName: string) => {
     if (!isLoggedIn) {
       setToastMessage('Sign in to add software to My Software')
@@ -676,7 +687,7 @@ function ProjectsPageInner() {
                   org={org}
                   onClick={() => handleOrgClick(org.org_name, org.pending_scan === true || org.import_pending === true)}
                   isMonitoring={favorites.includes(org.org_name)}
-                  onToggleMonitoring={handleToggleMonitoring}
+                  onToggleMonitoring={handleMonitoringClick}
                   onSettingsClick={user?.orgs?.includes(org.org_name) ? (name) => router.push(`/orgs/${name}`) : undefined}
                 />
               ))}
@@ -684,6 +695,52 @@ function ProjectsPageInner() {
           )}
         </div>
       </MainLayoutWrapper>
+
+      {confirmRemoveOrg && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+          onClick={() => setConfirmRemoveOrg(null)}
+          onKeyDown={(e) => { if (e.key === 'Escape') setConfirmRemoveOrg(null) }}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="remove-software-title"
+            aria-describedby="remove-software-desc"
+            className="w-full max-w-md rounded-xl bg-white dark:bg-[#161b22] border border-gray-200 dark:border-[#30363d] p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="remove-software-title" className="text-lg font-semibold text-gray-900 dark:text-[#e6edf3]">
+              Remove from My Software
+            </h2>
+            <p id="remove-software-desc" className="mt-2 text-sm text-gray-600 dark:text-[#8b949e]">
+              You are requesting to remove this Organization from My Software.
+            </p>
+            <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-[#e6edf3] break-all">{confirmRemoveOrg}</p>
+            <div className="mt-5 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setConfirmRemoveOrg(null)}
+                className="px-4 py-2 rounded-md text-sm font-semibold border border-gray-300 text-gray-700! bg-white hover:bg-gray-50 dark:bg-transparent dark:border-[#30363d] dark:text-[#e6edf3]! dark:hover:bg-[#21262d]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => {
+                  const orgName = confirmRemoveOrg
+                  setConfirmRemoveOrg(null)
+                  handleToggleMonitoring(orgName)
+                }}
+                className="px-4 py-2 rounded-md text-sm font-semibold bg-blue-700 text-white! hover:bg-blue-800"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {toastMessage && (
         <Toast
