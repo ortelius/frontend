@@ -1,719 +1,892 @@
 'use client'
 
-import React, { Suspense, useEffect, useState, useCallback } from 'react'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import Sidebar from '@/components/Sidebar'
-import Toast from '@/components/Toast'
-import { graphqlQuery, GET_ORG_AGGREGATED_RELEASES } from '@/lib/graphql'
-import { GetOrgAggregatedReleasesResponse, OrgAggregatedRelease } from '@/lib/types'
-import { useOrg } from '@/context/OrgContext'
+import React, { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
-import MainLayoutWrapper from '@/components/MainLayoutWrapper'
-import { fetchFavoriteOrgs, toggleFavoriteOrgOnServer } from '@/lib/favorites'
-import { getPendingOrgImports, clearPendingOrgImport } from '@/lib/pendingImports'
-import { getRelativeTime } from '@/lib/dataTransform'
+import { useTheme } from '@/context/ThemeContext'
 
-// Icons
-import BusinessIcon from '@mui/icons-material/Business'
-import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
-import AddIcon from '@mui/icons-material/Add'
-import RemoveCircleIcon from '@mui/icons-material/RemoveCircle'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
-import LayersIcon from '@mui/icons-material/Layers'
-import ExploreIcon from '@mui/icons-material/Explore'
-import SettingsIcon from '@mui/icons-material/Settings'
-import TaskAltIcon from '@mui/icons-material/TaskAlt'
+import SearchIcon from '@mui/icons-material/Search'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
+import GitHubIcon from '@mui/icons-material/GitHub'
+import AddIcon from '@mui/icons-material/Add'
+import LockIcon from '@mui/icons-material/Lock'
+import PublicIcon from '@mui/icons-material/Public'
+import OpenInNewIcon from '@mui/icons-material/OpenInNew'
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined'
+import { setAllOrgVisibilityChecked } from '@/lib/Orgvisibilityfilter'
+import { addPendingOrgImports } from '@/lib/pendingImports'
+import { fetchFavoriteOrgs, toggleFavoriteOrgOnServer } from '@/lib/favorites'
 
-// endpoint_type_counts is supplied by the backend once the scanner fix lands.
-// Each entry is { label: string, count: number } e.g. { label: "kubernetes", count: 12 }.
-
-// ── Helpers ──────────────────────────────────────────────────────────────────
-
-const formatCount = (n: number | null | undefined) => (n ?? 0).toLocaleString('en-US')
-
-const pluralize = (n: number, singular: string, plural: string) => (n === 1 ? singular : plural)
-
-// Up to two initials for the card avatar: "Bastien-Lup" -> "BL", "curl" -> "CU"
-const orgInitials = (name: string) => {
-  const parts = (name || 'Library').split(/[\s\-_.]+/).filter(Boolean)
-  const letters = parts.length > 1 ? parts[0][0] + parts[1][0] : (parts[0] ?? '?').slice(0, 2)
-  return letters.toUpperCase()
+interface GitHubAppRepo {
+  id: number
+  name: string
+  full_name: string
+  description: string
+  html_url: string
+  private: boolean
+  // true when the repo is on the user's scan allow-list (already onboarded)
+  scanned?: boolean
+  // saved mapping for the repo (shown/edited after import)
+  mapping?: { gitopsEndpoint?: string }
 }
 
-// ── Org card ─────────────────────────────────────────────────────────────────
+// Per-repo mapping collected before import:
+//  - runtimeEndpoint: name of the runtime endpoint this GitOps repo is deployed to
+//    (e.g. dh-prod); this is the only value the user edits. Empty = not a GitOps repo.
+//  - endpointNamespace: not shown in the UI. Kept from the saved mapping so the API
+//    still receives <endpoint name>/<namespace>; falls back to DEFAULT_ENDPOINT_NAMESPACE.
+interface RepoMapping {
+  runtimeEndpoint: string
+  endpointNamespace: string
+}
 
-function OrgCard({
-  org,
-  onClick,
-  isMonitoring,
-  onToggleMonitoring,
-  onSettingsClick,
-}: {
-  org: OrgAggregatedRelease
-  onClick: () => void
-  isMonitoring: boolean
-  onToggleMonitoring: (orgName: string) => void
-  onSettingsClick?: (orgName: string) => void
-}) {
-  const isImportPending = org.import_pending === true
-  const isPending = org.pending_scan === true || isImportPending
-  // Org logo = the GitHub avatar for the org; fall back to initials if it fails to load.
-  const [logoFailed, setLogoFailed] = useState(false)
-  const logoUrl = org.org_name ? `https://github.com/${encodeURIComponent(org.org_name)}.png?size=80` : null
+const DEFAULT_ENDPOINT_NAMESPACE = 'default'
 
-  // Post-deployment figures come from the backend (org.post_deployment). Until
-  // it supplies them, the headline falls back to the org's open totals and the
-  // figures it doesn't have yet show as "–".
-  const pd = org.post_deployment
-  const hasPD = pd != null
-  const headlineCount = hasPD ? pd.new_total : org.total_vulnerabilities
-  const severitySegments = (hasPD
-    ? [
-        { key: 'critical', label: 'Critical', color: '#E24B4A', count: pd.new_critical },
-        { key: 'high', label: 'High', color: '#D85A30', count: pd.new_high },
-        { key: 'medium', label: 'Medium', color: '#EF9F27', count: pd.new_medium },
-        { key: 'low', label: 'Low', color: '#378ADD', count: pd.new_low },
-      ]
-    : [
-        { key: 'critical', label: 'Critical', color: '#E24B4A', count: org.critical_count },
-        { key: 'high', label: 'High', color: '#D85A30', count: org.high_count },
-        { key: 'medium', label: 'Medium', color: '#EF9F27', count: org.medium_count },
-        { key: 'low', label: 'Low', color: '#378ADD', count: org.low_count },
-      ]
-  ).filter(seg => seg.count > 0)
-  // Headline number takes the color of the worst severity present
-  const headlineColor = severitySegments[0]?.color ?? '#16a34a'
+const emptyMapping: RepoMapping = { runtimeEndpoint: '', endpointNamespace: '' }
 
-  const dash = '–'
-  const numberOrDash = (n: number | null | undefined) => (n == null ? dash : formatCount(n))
+export default function WelcomePage() {
+  const router = useRouter()
+  const { user, refresh } = useAuth()
+  const { isDark } = useTheme()
 
-  const dividerClass = 'border-t border-gray-100 dark:border-[#30363d]'
-  const labelClass = 'text-sm text-gray-500 dark:text-[#8b949e]'
-  const valueClass = 'text-sm font-semibold text-gray-900 dark:text-[#f0f6fc] tabular-nums'
+  const [repoQuery, setRepoQuery] = useState('')
+  const [repoProvider, setRepoProvider] = useState<'github' | 'gitlab'>('github')
+  const [searchResults, setSearchResults] = useState<any[]>([])
+  const [searching, setSearching] = useState(false)
+  const [trackingKey, setTrackingKey] = useState<string | null>(null)
+  // Repos started monitoring this session (stay in the results, shown as Monitoring)
+  const [monitoredKeys, setMonitoredKeys] = useState<Set<string>>(new Set())
+  // Owner orgs added to the user's My Software this session, and the one in flight
+  const [favoritedOwners, setFavoritedOwners] = useState<Set<string>>(new Set())
+  const [favoritingOwner, setFavoritingOwner] = useState<string | null>(null)
+  const [searchMsg, setSearchMsg] = useState<{ msg: string; ok: boolean } | null>(null)
 
-  // The whole card is the click target; nested buttons (monitoring, settings)
-  // handle their own events, so only react to keys pressed on the card itself.
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget) return
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      onClick()
+  // Step-1 completion — derived fresh from the backend on every load, never
+  // cached in a cookie or localStorage, so it always reflects real data.
+  const [hasFavorites, setHasFavorites] = useState(false)
+  // Repos already tracked when the page first loaded (not updated as you add more here)
+  const [previousRepoCount, setPreviousRepoCount] = useState(0)
+  // All public repos tracked across the Ortelius community, at page load
+  const [totalPublicRepoCount, setTotalPublicRepoCount] = useState(0)
+  // Private repos already onboarded via the GitHub App when the page first loaded
+  const [previousPrivateCount, setPreviousPrivateCount] = useState(0)
+  const [checkingFavorites, setCheckingFavorites] = useState(true)
+
+  // GitHub App connect + onboard state
+  const [githubConnected, setGithubConnected] = useState(false)
+  const [loadingGithubStatus, setLoadingGithubStatus] = useState(true)
+  const [githubRepos, setGithubRepos] = useState<GitHubAppRepo[]>([])
+  const [selectedRepos, setSelectedRepos] = useState<Set<string>>(new Set())
+  const [importedRepos, setImportedRepos] = useState<Set<string>>(new Set())
+  // Mapping values entered for each repo (keyed by full_name), collected
+  // client-side and sent along with the import request.
+  const [repoMappings, setRepoMappings] = useState<Record<string, RepoMapping>>({})
+  // Repo owners (= org names) added this session via either path below —
+  // handed off to the org list on finish so it can show a "Waiting on
+  // import..." placeholder until the backend's import cycle catches up.
+  const [addedOrgNames, setAddedOrgNames] = useState<Set<string>>(new Set())
+  const [saving, setSaving] = useState(false)
+  const [importMsg, setImportMsg] = useState<{ msg: string; ok: boolean } | null>(null)
+  const [removingRepo, setRemovingRepo] = useState<string | null>(null)
+  // Mappings as last saved on the server; Cancel restores these and Save diffs against them.
+  const [savedMappings, setSavedMappings] = useState<Record<string, RepoMapping>>({})
+
+  useEffect(() => {
+    if (user === null) {
+      // `refresh()` can race with cookie propagation right after an OAuth
+      // redirect and briefly report "logged out" even though the session is
+      // valid (seen as a one-off 401 from /auth/me while /auth/status still
+      // succeeds). Re-verify before bouncing the user away from this page.
+      refresh().then(fresh => {
+        if (!fresh) router.push('/')
+      })
+    }
+  }, [user, router, refresh])
+
+  const getEndpoint = async () => {
+    const res = await fetch('/config')
+    const cfg = await res.json()
+    return cfg.restEndpoint || 'http://localhost:3000/api/v1'
+  }
+
+  const fetchGithubStatus = async () => {
+    setLoadingGithubStatus(true)
+    try {
+      const endpoint = await getEndpoint()
+      const res = await fetch(`${endpoint}/github/repos`, { credentials: 'include' })
+      if (res.ok) {
+        const data = await res.json()
+        setGithubConnected(true)
+        const repos = Array.isArray(data) ? data : []
+        setGithubRepos(repos)
+        // Repos already onboarded (on the scan allow-list) show as Imported.
+        // Only repos that are explicitly imported get scanned, so nothing is
+        // pre-selected: the user picks which repos to import.
+        setImportedRepos(new Set(repos.filter((r: GitHubAppRepo) => r.scanned).map((r: GitHubAppRepo) => r.full_name)))
+        setPreviousPrivateCount(repos.filter((r: GitHubAppRepo) => r.private && r.scanned).length)
+        setSelectedRepos(new Set())
+        // Prefill the mapping editor with each repo's saved mapping.
+        const saved: Record<string, RepoMapping> = {}
+        repos.forEach((r: GitHubAppRepo) => {
+          if (!r.mapping) return
+          const ep = r.mapping.gitopsEndpoint || ''
+          const slash = ep.lastIndexOf('/')
+          saved[r.full_name] = {
+            runtimeEndpoint: slash > 0 ? ep.slice(0, slash) : ep,
+            endpointNamespace: slash > 0 ? ep.slice(slash + 1) : '',
+          }
+        })
+        setRepoMappings(saved)
+        setSavedMappings(saved)
+      } else {
+        setGithubConnected(false)
+      }
+    } catch (e) {
+      console.error('Failed to check GitHub status', e)
+      setGithubConnected(false)
+    } finally {
+      setLoadingGithubStatus(false)
     }
   }
 
-  return (
-    <div
-      onClick={onClick}
-      onKeyDown={isPending ? undefined : handleKeyDown}
-      role={isPending ? undefined : 'link'}
-      tabIndex={isPending ? undefined : 0}
-      className={`bg-white dark:bg-[#161b22] rounded-xl border shadow-sm p-5 transition flex flex-col ${
-        isPending
-          ? 'border-blue-200 dark:border-blue-900/50 opacity-75 cursor-default'
-          : 'border-gray-200 dark:border-[#30363d] hover:border-gray-300 dark:hover:border-[#484f58] hover:shadow-md cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
-      }`}
+  // Checks the backend directly for at least one monitored repo — this is the
+  // source of truth for whether step 1 is complete, not a flag we set once
+  // and remember client-side.
+  const fetchFavoritesStatus = async (isInitialLoad = false) => {
+    setCheckingFavorites(true)
+    try {
+      const endpoint = await getEndpoint()
+      const res = await fetch(`${endpoint}/tracked-repos`, { credentials: 'include' })
+      if (res.ok) {
+        const data = await res.json()
+        const allRepos: { added_by?: string }[] = data.repos ?? []
+        // /tracked-repos lists every user's public repos system-wide, so only
+        // count the ones this user added.
+        const mine = allRepos.filter(r => r.added_by === user?.username).length
+        setHasFavorites(mine > 0)
+        if (isInitialLoad) {
+          setPreviousRepoCount(mine)
+          setTotalPublicRepoCount(allRepos.length)
+        }
+      } else {
+        setHasFavorites(false)
+      }
+    } catch (e) {
+      console.error('Failed to check favorites status', e)
+      setHasFavorites(false)
+    } finally {
+      setCheckingFavorites(false)
+    }
+  }
+
+  useEffect(() => {
+    if (user) {
+      fetchGithubStatus()
+      fetchFavoritesStatus(true)
+    }
+  }, [user])
+
+  const handleConnectGithub = async () => {
+    const endpoint = await getEndpoint()
+    window.location.href = `${endpoint}/auth/github/login?return_to=/welcome`
+  }
+
+  const toggleRepoSelection = (fullName: string) => {
+    setSelectedRepos(prev => {
+      const next = new Set(prev)
+      if (next.has(fullName)) next.delete(fullName)
+      else next.add(fullName)
+      return next
+    })
+  }
+
+  const getMapping = (fullName: string): RepoMapping => repoMappings[fullName] || emptyMapping
+
+  const updateMapping = (fullName: string, patch: Partial<RepoMapping>) => {
+    setRepoMappings(prev => ({
+      ...prev,
+      [fullName]: { ...getMapping(fullName), ...patch },
+    }))
+  }
+
+  // Normalizes a mapping into what the API stores (empty string = not set).
+  // The API stores gitopsEndpoint as <endpoint name>/<namespace>.
+  const mappingPayload = (m: RepoMapping) => {
+    const name = m.runtimeEndpoint.trim()
+    return {
+      gitopsEndpoint: name ? `${name}/${m.endpointNamespace.trim() || DEFAULT_ENDPOINT_NAMESPACE}` : '',
+    }
+  }
+
+  // Imported repos whose mapping was edited but not saved yet.
+  const dirtyImported = githubRepos
+    .map(r => r.full_name)
+    .filter(fullName => importedRepos.has(fullName))
+    .filter(
+      fullName =>
+        getMapping(fullName).runtimeEndpoint.trim() !==
+        (savedMappings[fullName] || emptyMapping).runtimeEndpoint.trim()
+    )
+  const hasPending = selectedRepos.size > 0 || dirtyImported.length > 0
+
+  // Save applies every pending change: imports the checked repos (POST
+  // /github/onboard) and saves edited mappings of already imported repos
+  // (PUT /github/mapping).
+  const handleSave = async () => {
+    if (!hasPending) return
+    setSaving(true)
+    setImportMsg(null)
+    const parts: string[] = []
+    let failed = false
+    try {
+      const endpoint = await getEndpoint()
+
+      // 1. Import newly selected repos (adds them to the scan list).
+      if (selectedRepos.size > 0) {
+        const toImport = Array.from(selectedRepos)
+        // Only send a mapping entry for repos where the user actually filled
+        // something in — an untouched repo just imports with no mapping.
+        const mappings: Record<string, { gitopsEndpoint: string | null }> = {}
+        toImport.forEach(fullName => {
+          const pl = mappingPayload(getMapping(fullName))
+          if (pl.gitopsEndpoint) {
+            mappings[fullName] = {
+              gitopsEndpoint: pl.gitopsEndpoint,
+            }
+          }
+        })
+
+        const res = await fetch(`${endpoint}/github/onboard`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ repos: toImport, repoMappings: mappings }),
+        })
+        const data = await res.json().catch(() => ({}))
+        if (res.ok) {
+          setImportedRepos(prev => new Set([...prev, ...toImport]))
+          setAddedOrgNames(prev => {
+            const next = new Set(prev)
+            toImport.forEach(fullName => next.add(fullName.split('/')[0]))
+            return next
+          })
+          setSavedMappings(prev => {
+            const next = { ...prev }
+            toImport.forEach(fullName => {
+              next[fullName] = getMapping(fullName)
+            })
+            return next
+          })
+          setSelectedRepos(new Set())
+          parts.push(data.message || `Imported ${toImport.length} repo(s)`)
+        } else {
+          failed = true
+          parts.push(data.error || 'Failed to import selected repos')
+        }
+      }
+
+      // 2. Save edited mappings of repos that were already imported.
+      for (const fullName of dirtyImported) {
+        const pl = mappingPayload(getMapping(fullName))
+        const res = await fetch(`${endpoint}/github/mapping`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ repo: fullName, ...pl }),
+        })
+        const data = await res.json().catch(() => ({}))
+        if (res.ok) {
+          setSavedMappings(prev => ({ ...prev, [fullName]: getMapping(fullName) }))
+          parts.push(`Saved mapping for ${fullName}`)
+        } else {
+          failed = true
+          parts.push(
+            data.error ||
+              (res.status === 404 ? 'Mapping updates are not supported by this backend yet' : `Failed to save mapping for ${fullName}`)
+          )
+        }
+      }
+    } catch (e) {
+      failed = true
+      parts.push('Network error')
+    } finally {
+      setSaving(false)
+    }
+    setImportMsg({ msg: parts.join(' · '), ok: !failed })
+  }
+
+  // Cancel discards pending changes: unchecks repos, collapses the editors and
+  // restores mappings to what was last saved.
+  const handleCancel = () => {
+    setSelectedRepos(new Set())
+    setRepoMappings(savedMappings)
+    setImportMsg(null)
+  }
+
+  // Stops scanning an onboarded repo: POST /github/remove takes it off the
+  // user's scan allow-list (relscanner-job only scans onboarded repos) and drops
+  // its mapping. Existing releases/data are kept; the repo stays visible to the
+  // GitHub App, so it can be imported again later.
+  const handleRemoveRepo = async (fullName: string) => {
+    if (
+      !window.confirm(
+        `Stop scanning ${fullName}?\n\nExisting releases and data are kept. You can import it again later.`
+      )
+    ) {
+      return
+    }
+    setRemovingRepo(fullName)
+    setImportMsg(null)
+    try {
+      const endpoint = await getEndpoint()
+      const res = await fetch(`${endpoint}/github/remove`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ repos: [fullName] }),
+      })
+      if (res.ok) {
+        setImportedRepos(prev => {
+          const next = new Set(prev)
+          next.delete(fullName)
+          return next
+        })
+        setGithubRepos(prev => prev.map(r => (r.full_name === fullName ? { ...r, scanned: false } : r)))
+        setRepoMappings(prev => {
+          const next = { ...prev }
+          delete next[fullName]
+          return next
+        })
+        setImportMsg({ msg: `Stopped scanning ${fullName}`, ok: true })
+      } else {
+        const data = await res.json().catch(() => ({}))
+        setImportMsg({
+          msg: data.error || (res.status === 404 ? 'Remove is not supported by this backend yet' : `Failed to remove ${fullName}`),
+          ok: false,
+        })
+      }
+    } catch (e) {
+      setImportMsg({ msg: 'Network error', ok: false })
+    } finally {
+      setRemovingRepo(null)
+    }
+  }
+
+  const searchRepos = async () => {
+    // Tidy what was typed: pasted GitHub/GitLab URLs, stray leading/trailing
+    // slashes and ".git" suffixes would otherwise match nothing.
+    const query = repoQuery
+      .trim()
+      .replace(/^https?:\/\/(www\.)?(github|gitlab)\.com\//i, '')
+      .replace(/\.git$/i, '')
+      .replace(/^\/+|\/+$/g, '')
+    if (!query) return
+    if (query !== repoQuery) setRepoQuery(query)
+    setSearching(true)
+    setSearchResults([])
+    setSearchMsg(null)
+    try {
+      const endpoint = await getEndpoint()
+      const res = await fetch(
+        `${endpoint}/github/search?q=${encodeURIComponent(query)}&provider=${repoProvider}`,
+        { credentials: 'include' }
+      )
+      if (res.ok) {
+        const data = await res.json()
+        const results = data.results || []
+        setSearchResults(results)
+        if (results.length === 0) {
+          setSearchMsg({ msg: `No repositories found for "${query}".`, ok: false })
+        }
+      } else {
+        setSearchMsg({ msg: 'Search failed — please try again.', ok: false })
+      }
+    } catch (e) {
+      console.error('Search failed', e)
+      setSearchMsg({ msg: 'Search failed — please check your connection and try again.', ok: false })
+    } finally {
+      setSearching(false)
+    }
+  }
+
+  // Start Monitoring Repo: registers the repo for vulnerability scanning
+  // (POST /tracked-repos). Does not touch the user's favorites.
+  const handleStartMonitoring = async (result: any) => {
+    const key = `${result.owner}/${result.name}`
+    setTrackingKey(key)
+    setSearchMsg(null)
+    try {
+      const endpoint = await getEndpoint()
+      const res = await fetch(`${endpoint}/tracked-repos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          provider: result.provider,
+          owner: result.owner,
+          name: result.name,
+        }),
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setSearchMsg({ msg: `Started monitoring ${key}`, ok: true })
+        setMonitoredKeys(prev => new Set(prev).add(key))
+        setAddedOrgNames(prev => new Set(prev).add(result.owner))
+        fetchFavoritesStatus()
+      } else {
+        setSearchMsg({ msg: data.error || 'Failed to start monitoring', ok: false })
+      }
+    } catch (e) {
+      setSearchMsg({ msg: 'Network error', ok: false })
+    } finally {
+      setTrackingKey(null)
+    }
+  }
+
+  // Add to My Software: records the repo's owner org in the user's
+  // favorite_orgs list, which the My Software view reads.
+  // toggleFavoriteOrg is a toggle, so only call it when the org isn't already
+  // a favorite (mirrors ensureFavoriteOrg in app/profile/page.tsx).
+  const handleAddToMyFavorites = async (result: any) => {
+    const owner: string = result.owner
+    setFavoritingOwner(owner)
+    setSearchMsg(null)
+    try {
+      const currentFavorites = await fetchFavoriteOrgs()
+      if (!currentFavorites.includes(owner)) {
+        await toggleFavoriteOrgOnServer(owner)
+        setSearchMsg({ msg: `${owner} has been added to My Software.`, ok: true })
+      } else {
+        setSearchMsg({ msg: `${owner} is already in My Software.`, ok: true })
+      }
+      setFavoritedOwners(prev => new Set(prev).add(owner))
+    } catch (e) {
+      console.error('Saving org to favorites failed', e)
+      setSearchMsg({ msg: 'Failed to add to My Software', ok: false })
+    } finally {
+      setFavoritingOwner(null)
+    }
+  }
+
+  if (!user) return null
+
+  const pageBg = isDark ? 'bg-[#0f172a]' : 'bg-[#dbeafe]'
+  const cardStyle = {
+    backgroundColor: isDark ? '#161b22' : '#ffffff',
+    borderColor: isDark ? '#30363d' : '#e5e7eb',
+  }
+  const headingClass = isDark ? 'text-[#f0f6fc]' : 'text-gray-900'
+  const mutedClass = isDark ? 'text-[#8b949e]' : 'text-gray-500'
+  const textClass = isDark ? 'text-[#e6edf3]' : 'text-gray-900'
+  const inputStyle = {
+    backgroundColor: isDark ? '#0d1117' : '#ffffff',
+    borderColor: isDark ? '#30363d' : '#d1d5db',
+    color: isDark ? '#e6edf3' : '#111827',
+  }
+
+  const handleFinish = async () => {
+    try {
+      const endpoint = await getEndpoint()
+      await fetch(`${endpoint}/auth/onboarding-complete`, {
+        method: 'POST',
+        credentials: 'include',
+      })
+    } catch (e) {
+      console.error('Failed to mark onboarding complete', e)
+    }
+    if (addedOrgNames.size > 0) {
+      addPendingOrgImports(Array.from(addedOrgNames))
+    }
+    setAllOrgVisibilityChecked()
+    router.push('/')
+  }
+
+  const finishButton = (
+    <button
+      onClick={handleFinish}
+      className="flex w-full items-center justify-center gap-1.5 px-4 py-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
     >
-      {/* ── Card header ── */}
-      <div className="flex items-start justify-between pb-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <div
-            className={`h-11 w-11 rounded-lg flex items-center justify-center flex-shrink-0 text-[14px] font-semibold ${
-              isPending ? 'bg-blue-50 text-blue-400' : 'bg-blue-50 text-blue-600'
-            }`}
-            aria-hidden="true"
-          >
-            {logoUrl && !logoFailed ? (
-              <img
-                src={logoUrl}
-                alt=""
-                width={44}
-                height={44}
-                loading="lazy"
-                onError={() => setLogoFailed(true)}
-                className="h-11 w-11 rounded-lg object-cover"
-              />
-            ) : (
-              orgInitials(org.org_name)
+      Finish &amp; View Organizations
+      <ArrowForwardIcon sx={{ fontSize: 16 }} />
+    </button>
+  )
+
+  return (
+    <div className={`flex-1 overflow-y-auto ${pageBg}`}>
+      <div className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-start">
+
+        <h1 className={`md:col-span-2 text-2xl font-bold ${headingClass}`}>
+          Add a Private or Public Repository for Post-Deployment CVE Reporting
+        </h1>
+
+        {/* Private repos — connect the GitHub App, pick repos, map GitOps repos to runtime endpoints */}
+        {(() => {
+          const stepCircle = 'flex items-center justify-center shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white! text-sm font-bold'
+          const dividerClass = isDark ? 'border-[#30363d]' : 'border-gray-200'
+          const panelClass = `rounded-lg border ${isDark ? 'border-[#30363d] bg-[#0d1117]' : 'border-gray-200 bg-white'}`
+          const pillGreen = isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
+          // Repos that get a mapping row: ones about to be imported, plus ones already imported.
+          const mappableRepos = githubRepos.filter(
+            r => selectedRepos.has(r.full_name) || importedRepos.has(r.full_name)
+          )
+          return (
+            <div className="p-6 rounded-xl border shadow-sm" style={cardStyle}>
+              <h2 className={`text-2xl font-bold ${headingClass}`}>Add Private Repositories</h2>
+              <p className={`text-sm mt-1 mb-3 ${mutedClass}`}>
+                Connect your private repositories to the Ortelius Digital Twin to monitor newly reported CVEs and identify affected runtime endpoints.
+              </p>
+              {!loadingGithubStatus && (
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 mb-4 rounded-full text-xs font-bold border ${
+                  isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
+                }`}>
+                  <CheckCircleIcon sx={{ fontSize: 14 }} /> {previousPrivateCount} private {previousPrivateCount === 1 ? 'repo' : 'repos'} previously added
+                </span>
+              )}
+
+              {/* GitHub connection */}
+              <div className={`${panelClass} px-4 py-3 flex items-center gap-3 flex-wrap`}>
+                <GitHubIcon sx={{ fontSize: 36 }} className={headingClass} />
+                <div className="min-w-0 flex-1">
+                  <p className={`text-sm font-semibold ${headingClass}`}>GitHub Connection</p>
+                  <p className={`text-xs ${mutedClass}`}>
+                    {loadingGithubStatus
+                      ? 'Checking GitHub connection…'
+                      : githubConnected
+                        ? 'Ortelius has access to your private repositories.'
+                        : 'Install the GitHub App to connect your private repos.'}
+                  </p>
+                </div>
+                {!loadingGithubStatus && githubConnected && (
+                  <>
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${pillGreen}`}>
+                      <CheckCircleIcon sx={{ fontSize: 14 }} /> Connected
+                    </span>
+                    <a
+                      href="https://github.com/settings/installations"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex items-center gap-1 text-xs font-semibold hover:underline ${isDark ? 'text-blue-400' : 'text-blue-600'}`}
+                    >
+                      Manage Access
+                      <OpenInNewIcon sx={{ fontSize: 12 }} />
+                    </a>
+                  </>
+                )}
+                {!loadingGithubStatus && !githubConnected && (
+                  <button
+                    onClick={handleConnectGithub}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                      isDark ? 'bg-[#238636] text-white hover:bg-[#2ea043]' : 'bg-gray-900 text-white hover:bg-gray-800'
+                    }`}
+                  >
+                    <GitHubIcon sx={{ fontSize: 18 }} />
+                    Connect to Your Private Repo
+                  </button>
+                )}
+              </div>
+
+              {!loadingGithubStatus && githubConnected && githubRepos.length === 0 && (
+                <p className={`text-sm mt-4 ${mutedClass}`}>
+                  No repositories found for this installation.{' '}
+                  <button
+                    onClick={handleConnectGithub}
+                    className="text-blue-600 hover:underline inline-flex items-center gap-0.5 bg-transparent border-none cursor-pointer p-0"
+                  >
+                    Grant access to repos on GitHub <OpenInNewIcon sx={{ fontSize: 12 }} />
+                  </button>
+                </p>
+              )}
+
+              {!loadingGithubStatus && githubConnected && githubRepos.length > 0 && (
+                <>
+                  {/* Step 1 — select repositories */}
+                  <div className={`border-t mt-5 pt-5 ${dividerClass}`}>
+                    <div className="flex items-start gap-3 mb-3">
+                      <span className={stepCircle}>1</span>
+                      <div>
+                        <h3 className={`text-lg font-bold leading-tight ${headingClass}`}>Select Repositories to Monitor</h3>
+                        <p className={`text-sm ${mutedClass}`}>Choose the private repositories you want Ortelius to monitor for CVEs.</p>
+                      </div>
+                    </div>
+
+                    <div className={`${panelClass} divide-y max-h-64 overflow-y-auto ${isDark ? 'divide-[#30363d]' : 'divide-gray-200'}`}>
+                      {githubRepos.map(repo => {
+                        const alreadyImported = importedRepos.has(repo.full_name)
+                        return (
+                          <label
+                            key={repo.id}
+                            className={`flex items-center gap-3 px-4 py-3 text-sm ${alreadyImported ? 'cursor-default' : 'cursor-pointer'}`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={selectedRepos.has(repo.full_name)}
+                              disabled={alreadyImported}
+                              onChange={() => toggleRepoSelection(repo.full_name)}
+                              className="shrink-0 w-4 h-4"
+                            />
+                            {repo.private ? (
+                              <LockIcon sx={{ fontSize: 18 }} className={mutedClass} />
+                            ) : (
+                              <PublicIcon sx={{ fontSize: 18 }} className={mutedClass} />
+                            )}
+                            <span className={`font-semibold truncate ${textClass}`}>{repo.full_name}</span>
+                            {repo.description && (
+                              <span className={`text-xs truncate hidden sm:inline ${mutedClass}`}>{repo.description}</span>
+                            )}
+                            {alreadyImported && (
+                              <span className="ml-auto flex items-center gap-2 shrink-0">
+                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${pillGreen}`}>
+                                  <CheckCircleIcon sx={{ fontSize: 14 }} /> Already Added
+                                </span>
+                                <button
+                                  type="button"
+                                  title="Stop scanning this repo"
+                                  aria-label={`Remove ${repo.full_name} from scanning`}
+                                  disabled={removingRepo === repo.full_name}
+                                  onClick={e => {
+                                    e.preventDefault()
+                                    e.stopPropagation()
+                                    handleRemoveRepo(repo.full_name)
+                                  }}
+                                  className={`flex items-center gap-0.5 text-xs font-medium px-1.5 py-0.5 rounded transition-colors disabled:opacity-50 ${
+                                    isDark ? 'text-[#f85149] hover:bg-[#21262d]' : 'text-red-600 hover:bg-red-50'
+                                  }`}
+                                >
+                                  <DeleteOutlineIcon sx={{ fontSize: 16 }} />
+                                  {removingRepo === repo.full_name ? 'Removing…' : 'Remove'}
+                                </button>
+                              </span>
+                            )}
+                          </label>
+                        )
+                      })}
+                    </div>
+
+                    {selectedRepos.size > 0 && (
+                      <span className={`inline-block mt-3 px-3 py-1.5 rounded-md text-sm font-semibold ${
+                        isDark ? 'bg-blue-900/30 text-blue-300' : 'bg-blue-100 text-blue-700'
+                      }`}>
+                        {selectedRepos.size} {selectedRepos.size === 1 ? 'repository' : 'repositories'} selected to add
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Step 2 — map repositories to runtime endpoints */}
+                  <div className={`border-t mt-5 pt-5 ${dividerClass}`}>
+                    <div className="flex items-start gap-3 mb-3">
+                      <span className={stepCircle}>2</span>
+                      <div>
+                        <h3 className={`text-lg font-bold leading-tight ${headingClass}`}>Map Repositories to Runtime Endpoints</h3>
+                        <p className={`text-sm ${mutedClass}`}>
+                          For GitOps repositories, identify where the software is deployed. This allows Ortelius to locate endpoints affected by newly reported vulnerabilities.
+                        </p>
+                      </div>
+                    </div>
+
+                    {mappableRepos.length === 0 ? (
+                      <p className={`text-sm ${mutedClass}`}>Select a repository above to map it to a runtime endpoint.</p>
+                    ) : (
+                      <div className={`${panelClass} divide-y max-h-72 overflow-y-auto ${isDark ? 'divide-[#30363d]' : 'divide-gray-200'}`}>
+                        {mappableRepos.map(repo => (
+                          <div key={repo.id} className="flex items-center gap-4 px-4 py-3 flex-wrap sm:flex-nowrap">
+                            <div className="flex items-center gap-2 sm:w-2/5 min-w-0">
+                              {repo.private ? (
+                                <LockIcon sx={{ fontSize: 18 }} className={mutedClass} />
+                              ) : (
+                                <PublicIcon sx={{ fontSize: 18 }} className={mutedClass} />
+                              )}
+                              <span className={`text-sm font-semibold truncate ${textClass}`}>{repo.full_name}</span>
+                            </div>
+                            <div className={`flex-1 min-w-[200px] sm:border-l sm:pl-4 ${dividerClass}`}>
+                              <label className={`block text-xs font-semibold mb-1 ${textClass}`}>
+                                Runtime Endpoint <span className={`font-normal ${mutedClass}`}>(where it&apos;s deployed)</span>
+                              </label>
+                              <input
+                                type="text"
+                                value={getMapping(repo.full_name).runtimeEndpoint}
+                                onChange={e => updateMapping(repo.full_name, { runtimeEndpoint: e.target.value })}
+                                placeholder="e.g. dh-staging"
+                                style={inputStyle}
+                                className="w-full text-sm px-2.5 py-1.5 rounded-md border outline-none"
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {dirtyImported.length > 0 && (
+                      <p className={`text-xs mt-2 ${mutedClass}`}>
+                        Mapping changes apply to releases scanned from now on, once you click Save.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex items-center justify-end gap-2 mt-5 flex-wrap">
+                    {hasPending && (
+                      <span className={`mr-auto text-xs ${mutedClass}`}>
+                        {[
+                          selectedRepos.size > 0 ? `${selectedRepos.size} to import` : '',
+                          dirtyImported.length > 0 ? `${dirtyImported.length} mapping change(s)` : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    )}
+                    <button
+                      onClick={handleCancel}
+                      disabled={saving || !hasPending}
+                      className={`px-4 py-2 rounded-md border text-sm font-medium transition-colors disabled:opacity-50 ${
+                        isDark
+                          ? 'border-[#30363d] text-[#c9d1d9] hover:bg-[#21262d]'
+                          : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                      }`}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleSave}
+                      disabled={saving || !hasPending}
+                      className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+                    >
+                      {saving ? 'Saving…' : 'Save Selected Repositories'}
+                    </button>
+                  </div>
+
+                  {importMsg && (
+                    <p className={`text-sm mt-2 ${importMsg.ok ? (isDark ? 'text-green-400' : 'text-green-700') : (isDark ? 'text-red-400' : 'text-red-600')}`}>
+                      {importMsg.msg}
+                    </p>
+                  )}
+                </>
+              )}
+
+              <div className="mt-5">
+                {finishButton}
+              </div>
+            </div>
+          )
+        })()}
+
+        {/* Step 2 — repo search: the primary way to add public repos */}
+        <div className="p-6 rounded-xl border shadow-sm" style={cardStyle}>
+          <div className="mb-2">
+            <h2 className={`text-lg font-semibold ${headingClass}`}>
+              Add a Public Repo
+            </h2>
+          </div>
+          <div className="flex items-center justify-between flex-wrap gap-3 mb-1">
+            {!checkingFavorites && (
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+                  isDark ? 'bg-blue-900/20 text-blue-300 border-blue-900/50' : 'bg-blue-100 text-blue-800 border-blue-200'
+                }`}>
+                  <CheckCircleIcon sx={{ fontSize: 14 }} /> {totalPublicRepoCount} public {totalPublicRepoCount === 1 ? 'repo' : 'repos'} under vulnerability monitoring
+                </span>
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+                  isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
+                }`}>
+                  <CheckCircleIcon sx={{ fontSize: 14 }} /> {previousRepoCount} previously added by you
+                </span>
+              </div>
             )}
           </div>
-          <div className="min-w-0">
-            <div className="flex items-baseline gap-2 min-w-0">
-              <h3 className="font-semibold text-gray-900 dark:text-[#f0f6fc] text-lg truncate">{org.org_name || 'Library'}</h3>
-              {org.org_name && (
-                <a
-                  href={`https://github.com/${encodeURIComponent(org.org_name)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline flex-shrink-0"
-                >
-                  Git Repo
-                </a>
-              )}
-            </div>
-            <p className={labelClass}>
-              {isImportPending
-                ? 'Waiting on import…'
-                : isPending
-                  ? 'Queued for scan'
-                  : `${formatCount(org.total_releases)} tracked ${pluralize(org.total_releases, 'release', 'releases')} · ${formatCount(org.synced_endpoint_count)} live ${pluralize(org.synced_endpoint_count, 'endpoint', 'endpoints')}`}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-1 flex-shrink-0 ml-2">
-          {/* Org settings — only for non-pending orgs with a settings handler */}
-          {!isPending && onSettingsClick && (
-            <button
-              onClick={(e) => { e.stopPropagation(); onSettingsClick(org.org_name) }}
-              title="Org settings"
-              aria-label="Org settings"
-              className="p-1 rounded hover:bg-gray-100 dark:hover:bg-[#21262d] transition-colors text-gray-400 hover:text-gray-600"
-            >
-              <SettingsIcon sx={{ fontSize: 18 }} />
-            </button>
-          )}
-          {/* Monitoring toggle — requires login; gated in the parent's handler.
-              Hidden for import-pending placeholders since the org doesn't
-              exist as a real backend record yet to monitor. State is conveyed
-              by icon + text + aria-pressed, never by color alone. */}
-          {!isImportPending && (
-            <button
-              type="button"
-              onClick={(e) => { e.stopPropagation(); onToggleMonitoring(org.org_name) }}
-              title={isMonitoring
-                ? 'This software is included in My Software.'
-                : 'Add this software to My Software to track newly disclosed vulnerabilities.'}
-              aria-label={isMonitoring
-                ? `Monitoring ${org.org_name}. Select to stop monitoring.`
-                : `Start monitoring ${org.org_name}`}
-              aria-pressed={isMonitoring}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-semibold whitespace-nowrap transition-colors ${
-                isMonitoring
-                  ? 'border-green-600 text-green-700 bg-green-50 hover:bg-green-100 dark:border-green-500 dark:text-green-400 dark:bg-green-950/30 dark:hover:bg-green-950/50'
-                  : 'border-blue-600 text-blue-700 bg-transparent hover:bg-blue-50 dark:border-[#58a6ff] dark:text-[#58a6ff] dark:hover:bg-[#21262d]'
+          <p className={`text-sm mb-4 ${mutedClass}`}>
+            Add a public repository to the Ortelius Digital Twin to monitor newly reported CVEs. Repositories are shared across the Ortelius community, so the software you use may already be available. No GitHub connection or repository access is required.
+          </p>
+
+          <div className="flex gap-2 flex-wrap mb-3">
+            {/* Static label — GitHub is the only provider, so this is not interactive */}
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium select-none cursor-default ${
+                isDark ? 'text-[#8b949e]' : 'text-gray-500'
               }`}
             >
-              {isMonitoring ? (
-                <CheckCircleIcon sx={{ fontSize: 16 }} aria-hidden="true" />
-              ) : (
-                <AddIcon sx={{ fontSize: 16 }} aria-hidden="true" />
-              )}
-              <span>{isMonitoring ? 'Monitoring' : 'Start Monitoring'}</span>
+              <GitHubIcon sx={{ fontSize: 16 }} />
+              GitHub
+            </span>
+            <input
+              type="text"
+              value={repoQuery}
+              onChange={e => setRepoQuery(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && searchRepos()}
+              placeholder="Search name or owner/repo — e.g. curl/curl"
+              style={inputStyle}
+              className="flex-1 min-w-[200px] text-sm px-3 py-1.5 rounded-md border outline-none"
+            />
+            <button
+              onClick={searchRepos}
+              disabled={searching || !repoQuery.trim()}
+              className="flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-medium transition-colors"
+            >
+              <SearchIcon sx={{ fontSize: 16 }} />
+              {searching ? '…' : 'Search'}
             </button>
-          )}
-        </div>
-      </div>
+          </div>
 
-      {isImportPending ? (
-        <div className={`space-y-3 pt-4 ${dividerClass}`}>
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 w-fit">
-            <HourglassEmptyIcon sx={{ fontSize: 14 }} className="text-blue-500 animate-pulse" />
-            <span className="text-xs font-medium text-blue-700">Waiting on import…</span>
-          </div>
-          <p className="text-xs text-gray-400">
-            Imports run about every 15 minutes. This card will fill in with real data automatically
-            once this org has been picked up — no need to refresh.
-          </p>
-        </div>
-      ) : isPending ? (
-        <div className={`space-y-3 pt-4 ${dividerClass}`}>
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 w-fit">
-            <HourglassEmptyIcon sx={{ fontSize: 14 }} className="text-blue-500 animate-pulse" />
-            <span className="text-xs font-medium text-blue-700">Awaiting first scan</span>
-          </div>
-          <p className="text-xs text-gray-400">
-            The scanner will pick up this repository within the next scan cycle (~10 min).
-            Vulnerability data will appear here automatically.
-          </p>
-        </div>
-      ) : (
-        <div className="flex flex-col flex-1">
-          {/* ── Headline: newly reported vulnerabilities since deployment ── */}
-          <div className={`pt-4 pb-4 ${dividerClass}`}>
-            <p className="text-xs font-semibold tracking-wide uppercase text-gray-500 dark:text-[#8b949e] mb-3">
-              {hasPD ? 'Post-Deployment Exposure' : 'Vulnerability Exposure'}
-            </p>
-            {headlineCount === 0 ? (
-              <div className="flex items-center gap-1.5 text-[13px] font-medium text-green-600">
-                <TaskAltIcon sx={{ fontSize: 18 }} />
-                {hasPD ? 'No newly reported vulnerabilities' : 'No known vulnerabilities'}
-              </div>
-            ) : (
-              <>
-                <div className="flex items-center gap-3 mb-3">
-                  <span
-                    className="text-5xl font-light leading-none tabular-nums"
-                    style={{ color: headlineColor }}
-                  >
-                    {formatCount(headlineCount)}
-                  </span>
-                  <div>
-                    <p className="text-base font-semibold text-gray-900 dark:text-[#f0f6fc] leading-tight">
-                      {hasPD ? 'Newly reported vulnerabilities' : 'Open vulnerabilities'}
-                    </p>
-                    <p className={labelClass}>{hasPD ? 'Since deployment' : 'Across all published releases'}</p>
+          {searchResults.length > 0 && (
+            <div className={`rounded-md border divide-y max-h-56 overflow-y-auto mb-3 ${isDark ? 'border-[#30363d] divide-[#30363d]' : 'border-gray-200 divide-gray-100'}`}>
+              {searchResults.map((r, i) => (
+                <div key={i} className={`flex items-center justify-between px-3 py-2 text-sm ${isDark ? 'bg-[#161b22]' : 'bg-white'}`}>
+                  <div className="min-w-0">
+                    <span className={`font-semibold ${textClass}`}>{r.owner}/{r.name}</span>
+                    {r.description && <p className={`text-xs truncate mt-0.5 ${mutedClass}`}>{r.description}</p>}
+                  </div>
+                  <div className="flex items-center gap-2 ml-3 shrink-0 flex-wrap justify-end">
+                    {monitoredKeys.has(`${r.owner}/${r.name}`) ? (
+                      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded text-xs font-semibold border ${
+                        isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
+                      }`}>
+                        <CheckCircleIcon sx={{ fontSize: 14 }} /> Monitoring
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => handleStartMonitoring(r)}
+                        disabled={trackingKey === `${r.owner}/${r.name}`}
+                        className="px-3 py-1 rounded bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                      >
+                        {trackingKey === `${r.owner}/${r.name}` ? '…' : 'Start Monitoring Repo'}
+                      </button>
+                    )}
+                    <button
+                      onClick={() => handleAddToMyFavorites(r)}
+                      disabled={favoritingOwner === r.owner || favoritedOwners.has(r.owner)}
+                      className={`inline-flex items-center gap-1 px-3 py-1 rounded border text-xs font-medium transition-colors disabled:opacity-60 ${
+                        isDark
+                          ? 'border-[#30363d] text-[#c9d1d9] hover:bg-[#21262d]'
+                          : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                      }`}
+                    >
+                      {favoritedOwners.has(r.owner) ? (
+                        <>
+                          <CheckCircleIcon sx={{ fontSize: 14 }} className="text-green-600" /> In My Software
+                        </>
+                      ) : favoritingOwner === r.owner ? (
+                        '…'
+                      ) : (
+                        <>
+                          <AddIcon sx={{ fontSize: 14 }} /> Add to My Software
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
-                {severitySegments.length > 0 ? (
-                  <>
-                    <div
-                      className="flex h-2 gap-0.5 rounded-full overflow-hidden"
-                      role="img"
-                      aria-label={severitySegments.map(s => `${s.count} ${s.label}`).join(', ')}
-                    >
-                      {severitySegments.map(seg => (
-                        <div
-                          key={seg.key}
-                          style={{ flexGrow: seg.count, flexBasis: 0, minWidth: 6, backgroundColor: seg.color }}
-                        />
-                      ))}
-                    </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 mt-2 text-[12px] text-gray-600 dark:text-[#c9d1d9] tabular-nums">
-                      {severitySegments.map(seg => (
-                        <span key={seg.key} className="inline-flex items-center gap-1.5">
-                          <span
-                            className="inline-block h-2 w-2 rounded-full"
-                            style={{ backgroundColor: seg.color }}
-                            aria-hidden="true"
-                          />
-                          {formatCount(seg.count)} {seg.label}
-                        </span>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-[12px] text-gray-500">Severity breakdown unavailable</div>
-                )}
-              </>
-            )}
-          </div>
-
-          {/* ── Exploited / impacted / fixable ── */}
-          <div className={`grid grid-cols-3 gap-3 py-4 ${dividerClass}`}>
-            <div title="Vulnerabilities on CISA's Known Exploited Vulnerabilities list">
-              <p className={labelClass}>Known exploited</p>
-              <p className="text-2xl font-medium tabular-nums text-red-600 dark:text-red-500">
-                {numberOrDash(pd?.known_exploited)}
-              </p>
-            </div>
-            <div title="Deployment endpoints affected by newly reported vulnerabilities">
-              <p className={labelClass}>Impacted endpoints</p>
-              <p className="text-2xl font-medium tabular-nums text-gray-900 dark:text-[#f0f6fc]">
-                {pd?.impacted_endpoints == null
-                  ? dash
-                  : `${formatCount(pd.impacted_endpoints)} of ${formatCount(org.synced_endpoint_count)}`}
-              </p>
-            </div>
-            <div title="Vulnerabilities that have a fixed version available">
-              <p className={labelClass}>Fixes available</p>
-              <p className="text-2xl font-medium tabular-nums text-green-600 dark:text-green-500">
-                {numberOrDash(pd?.fixes_available)}
-              </p>
-            </div>
-          </div>
-
-          {/* ── Detail rows ── */}
-          <div className={`py-3 space-y-3 ${dividerClass}`}>
-            <div className="flex items-center justify-between gap-3">
-              <span className={labelClass}>Last Deployment or Publish</span>
-              <span className={valueClass}>{pd?.last_deployment ? getRelativeTime(pd.last_deployment) : dash}</span>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <span className={labelClass}>Oldest unresolved new CVE</span>
-              <span className={valueClass}>
-                {pd?.oldest_unresolved_days == null
-                  ? dash
-                  : `${formatCount(pd.oldest_unresolved_days)} ${pluralize(pd.oldest_unresolved_days, 'day', 'days')}`}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <span className={labelClass}>Total open vulnerabilities</span>
-              <span className={valueClass}>{formatCount(org.total_vulnerabilities)}</span>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <span className={labelClass}>Tracked dependencies</span>
-              <span className={valueClass}>{formatCount(org.total_dependencies)}</span>
-            </div>
-          </div>
-
-          {/* ── Call to action (the whole card is also clickable) ── */}
-          <div className="mt-auto pt-2">
-            <div className="flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold bg-gray-900 dark:bg-[#0d1117] text-white!">
-              View vulnerability exposure
-              <ArrowForwardIcon sx={{ fontSize: 16 }} />
-            </div>
-            {isMonitoring && (
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); onToggleMonitoring(org.org_name) }}
-                title="Remove this software from My Software. It stays in the shared catalog."
-                aria-label={`Remove ${org.org_name} from My Software`}
-                className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold border border-red-300 text-red-700 bg-transparent hover:bg-red-50 transition-colors dark:border-red-500/50 dark:text-red-400 dark:hover:bg-red-950/30"
-              >
-                <RemoveCircleIcon sx={{ fontSize: 16 }} aria-hidden="true" />
-                Remove from My Software
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
-// ── Page ──────────────────────────────────────────────────────────────────────
-
-function ProjectsPageInner() {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const { setSelectedOrg } = useOrg()
-  const { user, isLoading: authLoading } = useAuth()
-  const [data, setData] = useState<OrgAggregatedRelease[]>([])
-  // Org names added via Add Project that haven't shown up in `data` yet —
-  // rendered as "Waiting on import..." placeholders. See lib/pendingImports.ts.
-  const [pendingOrgNames, setPendingOrgNames] = useState<string[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [favorites, setFavorites] = useState<string[]>([])
-  const [toastMessage, setToastMessage] = useState<string | null>(null)
-
-  const [filters, setFilters] = useState({
-    vulnerabilityScore: [] as string[],
-    openssfScore: [] as string[],
-    name: '',
-    orgVisibility: ['myOrgs', 'favorites', 'public'] as string[],
-  })
-
-  const isLoggedIn = !!user
-
-  // My Software is the default landing view for signed-in users; Discover
-  // Software is the shared catalog and the only view for signed-out visitors.
-  const requestedView = searchParams.get('view')
-  const view: 'mine' | 'discover' = !isLoggedIn
-    ? 'discover'
-    : requestedView === 'discover' ? 'discover' : 'mine'
-
-  // Clear the org selection on arrival here, not on the way out via
-  // TopNavigation's "Switch Org" link. Clearing it there fired while
-  // Dashboard was still mounted, re-triggering its selectedOrg-dependent
-  // fetch effects with a null/empty org -- the most expensive query shape
-  // on the backend (scans across all orgs instead of one). This page's own
-  // fetch below depends on [user], not selectedOrg, so resetting it here is
-  // safe and has no equivalent side effect.
-  useEffect(() => {
-    setSelectedOrg(null)
-  }, [])
-
-  // Load the user's monitored software (stored server-side as favorite orgs)
-  // once logged in. Logged-out users have nothing to load — leave the list empty
-  // rather than calling an endpoint that requires auth.
-  useEffect(() => {
-    if (!isLoggedIn) {
-      setFavorites([])
-      return
-    }
-    fetchFavoriteOrgs().then(setFavorites)
-  }, [isLoggedIn])
-
-  // "Monitoring" is the user-facing name for the existing favorite-orgs list.
-  // Stopping monitoring only changes this user's own list; the shared catalog,
-  // vulnerability data and other users are untouched.
-  const handleToggleMonitoring = async (orgName: string) => {
-    if (!isLoggedIn) {
-      setToastMessage('Sign in to add software to My Software')
-      return
-    }
-
-    // Optimistic update — flip locally first, then confirm with the server.
-    const wasMonitoring = favorites.includes(orgName)
-    setFavorites(prev =>
-      wasMonitoring ? prev.filter(o => o !== orgName) : [...prev, orgName]
-    )
-
-    try {
-      let serverFavorites = await toggleFavoriteOrgOnServer(orgName)
-      // The server call is a toggle that removes only the first match. If the
-      // stored list somehow holds duplicates of this org, it would still read
-      // as monitored after one removal, so keep removing until it's gone.
-      for (let i = 0; wasMonitoring && serverFavorites.includes(orgName) && i < 5; i++) {
-        serverFavorites = await toggleFavoriteOrgOnServer(orgName)
-      }
-      if (wasMonitoring && serverFavorites.includes(orgName)) {
-        throw new Error(`${orgName} is still in the monitored list after removal`)
-      }
-      setFavorites(serverFavorites)
-      setToastMessage(
-        wasMonitoring
-          ? `${orgName} has been removed from My Software.`
-          : `${orgName} has been added to My Software.`
-      )
-    } catch (err) {
-      console.error('Failed to update monitoring:', err)
-      // Roll back the optimistic change on failure
-      setFavorites(prev =>
-        wasMonitoring ? [...prev, orgName] : prev.filter(o => o !== orgName)
-      )
-      setToastMessage('Could not update My Software — please try again')
-    }
-  }
-
-  const fetchProjects = useCallback(async (opts?: { silent?: boolean }) => {
-    try {
-      if (!opts?.silent) setLoading(true)
-      const response = await graphqlQuery<GetOrgAggregatedReleasesResponse>(
-        GET_ORG_AGGREGATED_RELEASES,
-        { severity: 'NONE' }
-      )
-      const realData = response.orgAggregatedReleases
-      setData(realData)
-
-      // Reconcile client-tracked pending imports against the real data —
-      // once an org shows up here (even still awaiting its first scan),
-      // the placeholder has done its job and can be cleared.
-      const realNames = new Set(realData.map(o => o.org_name.toLowerCase()))
-      const stillPending = getPendingOrgImports().filter(name => {
-        const resolved = realNames.has(name.toLowerCase())
-        if (resolved) clearPendingOrgImport(name)
-        return !resolved
-      })
-      setPendingOrgNames(stillPending)
-    } catch (err) {
-      console.error('Error fetching projects:', err)
-      setError('Failed to load projects')
-    } finally {
-      if (!opts?.silent) setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    fetchProjects()
-  }, [user, fetchProjects])
-
-  // While anything is still pending, poll in the background so placeholders
-  // resolve into real data on their own — imports run ~every 15 min, so
-  // there's no need to make the person refresh to see progress.
-  useEffect(() => {
-    if (pendingOrgNames.length === 0) return
-    const interval = setInterval(() => fetchProjects({ silent: true }), 60000)
-    return () => clearInterval(interval)
-  }, [pendingOrgNames.length, fetchProjects])
-
-  const handleOrgClick = (orgName: string, isPending: boolean) => {
-    if (isPending) return
-    setSelectedOrg(orgName)
-    router.push('/releases')
-  }
-
-  const showMyOrgs = filters.orgVisibility.includes('myOrgs')
-  const showFavorites = filters.orgVisibility.includes('favorites')
-  const showPublic = filters.orgVisibility.includes('public')
-
-  // Synthetic cards for orgs added via Add Project that haven't shown up in
-  // the real data yet (see lib/pendingImports.ts). Filtered against `data`
-  // as a belt-and-suspenders check in case reconciliation hasn't run yet.
-  const realOrgNames = new Set(data.map(o => o.org_name.toLowerCase()))
-  const pendingPlaceholders: OrgAggregatedRelease[] = pendingOrgNames
-    .filter(name => !realOrgNames.has(name.toLowerCase()))
-    .map(name => ({
-      org_name: name,
-      total_releases: 0,
-      total_versions: 0,
-      total_vulnerabilities: 0,
-      critical_count: 0,
-      high_count: 0,
-      medium_count: 0,
-      low_count: 0,
-      max_severity_score: null,
-      total_dependencies: 0,
-      synced_endpoint_count: 0,
-      import_pending: true,
-    }))
-
-  const combinedData = [...pendingPlaceholders, ...data]
-
-  const filteredData = combinedData.filter(org => {
-    const isPending = org.pending_scan === true || org.import_pending === true
-    const isMyOrg = (user?.orgs?.includes(org.org_name) || isPending)
-    const isFavorited = favorites.includes(org.org_name)
-    const isPublicOnly = !isMyOrg
-
-    // My Software: monitored software plus software the user owns/manages.
-    // Discover Software: the shared catalog, narrowed by the View filter.
-    const visibilityMatch = view === 'mine'
-      ? (isMyOrg || isFavorited)
-      : (isMyOrg && showMyOrgs) ||
-        (isFavorited && showFavorites) ||
-        (isPublicOnly && showPublic)
-
-    if (!visibilityMatch) return false
-
-    if (filters.name && !org.org_name.toLowerCase().includes(filters.name.toLowerCase())) {
-      return false
-    }
-
-    if (filters.vulnerabilityScore.length > 0) {
-      const hasNoVulnerabilities = org.total_vulnerabilities === 0
-      const matchesSeverity = filters.vulnerabilityScore.some(sev => {
-        if (sev === 'clean') return hasNoVulnerabilities
-        if (sev === 'critical') return org.critical_count > 0
-        if (sev === 'high') return org.high_count > 0
-        if (sev === 'medium') return org.medium_count > 0
-        if (sev === 'low') return org.low_count > 0
-        return false
-      })
-      if (!matchesSeverity) return false
-    }
-
-    return true
-  })
-
-  // No views checked at all (My Orgs / My Software / Public all unchecked) is a
-  // distinct empty state from "views are checked, but nothing matched" —
-  // the former needs the user to pick a view, the latter needs them to relax
-  // a filter or go start monitoring software.
-  const noViewsSelected = view === 'discover' && !showMyOrgs && !showFavorites && !showPublic
-
-  // Onboarding: nothing monitored and nothing owned yet.
-  const hasNoSoftware = view === 'mine' && !loading && !authLoading &&
-    !combinedData.some(org =>
-      favorites.includes(org.org_name) ||
-      user?.orgs?.includes(org.org_name) ||
-      org.pending_scan === true ||
-      org.import_pending === true
-    )
-
-  return (
-    <div className="flex w-full">
-      <Sidebar
-        filters={filters}
-        setFilters={setFilters}
-        selectedCategory="orgs"
-        isLoggedIn={isLoggedIn}
-        hideOrgVisibility={view === 'mine'}
-      />
-      <MainLayoutWrapper backgroundClassName="bg-[#dbeafe] dark:bg-[#0f172a]">
-        <div className="px-6 py-6 min-h-full">
-          <div className="mb-6">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-                {view === 'mine'
-                  ? <LayersIcon sx={{ fontSize: 36 }} className="text-blue-800" aria-hidden="true" />
-                  : <ExploreIcon sx={{ fontSize: 36 }} className="text-blue-800" aria-hidden="true" />}
-                <span>{view === 'mine' ? 'My Software' : 'Discover Software'}</span>
-              </h1>
-              <p className="text-gray-600 mt-1 max-w-3xl">
-                {view === 'mine'
-                  ? "Monitor the open-source packages, components and internal applications you rely on for newly disclosed vulnerabilities, even when your software hasn't changed."
-                  : 'Explore open-source packages, software components and applications. Add the software you rely on to My Software to monitor newly disclosed vulnerabilities.'}
-              </p>
-            </div>
-            {isLoggedIn && (
-              <nav aria-label="Software views" className="mt-4 flex flex-wrap gap-2">
-                <Link
-                  href="/?view=mine"
-                  aria-current={view === 'mine' ? 'page' : undefined}
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold border transition-colors ${
-                    view === 'mine'
-                      ? 'bg-blue-700 border-blue-700 text-white!'
-                      : 'bg-white border-gray-300 text-gray-700! hover:bg-gray-50'
-                  }`}
-                >
-                  <LayersIcon sx={{ fontSize: 18 }} aria-hidden="true" />
-                  My Software
-                </Link>
-                <Link
-                  href="/?view=discover"
-                  aria-current={view === 'discover' ? 'page' : undefined}
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold border transition-colors ${
-                    view === 'discover'
-                      ? 'bg-blue-700 border-blue-700 text-white!'
-                      : 'bg-white border-gray-300 text-gray-700! hover:bg-gray-50'
-                  }`}
-                >
-                  <ExploreIcon sx={{ fontSize: 18 }} aria-hidden="true" />
-                  Discover Software
-                </Link>
-              </nav>
-            )}
-          </div>
-
-          {loading || authLoading ? (
-            <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-            </div>
-          ) : error ? (
-            <div className="p-4 bg-red-50 text-red-800 rounded-lg">
-              {error}
-            </div>
-          ) : hasNoSoftware ? (
-            <div className="text-center py-12 px-6 bg-white rounded-xl border border-gray-200 border-dashed">
-              <LayersIcon sx={{ fontSize: 48 }} className="text-gray-300" aria-hidden="true" />
-              <h2 className="mt-2 text-xl font-semibold text-gray-900">Build Your Software Collection</h2>
-              <p className="mt-2 mx-auto max-w-xl text-sm text-gray-600">
-                Add the open-source packages, components and applications you rely on. Ortelius continuously monitors your software for newly disclosed vulnerabilities, even when no new release or deployment has occurred.
-              </p>
-              <Link
-                href="/?view=discover"
-                className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold bg-blue-700 text-white hover:bg-blue-800 transition-colors"
-              >
-                <ExploreIcon sx={{ fontSize: 18 }} aria-hidden="true" />
-                Discover Software
-              </Link>
-            </div>
-          ) : filteredData.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-xl border border-gray-200 border-dashed">
-              <BusinessIcon className="mx-auto h-12 w-12 text-gray-300" />
-              {noViewsSelected ? (
-                <>
-                  <h3 className="mt-2 text-sm font-medium text-gray-900">No views selected</h3>
-                  <p className="mt-1 text-sm text-gray-500">
-                    Choose My Orgs, My Software, or Public to see software.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h3 className="mt-2 text-sm font-medium text-gray-900">No software matches your filters</h3>
-                  <p className="mt-1 text-sm text-gray-500">
-                    Try a different name search or filter. Use Start Monitoring on a card to add software to My Software and keep its vulnerability data fresh.
-                  </p>
-                </>
-              )}
-            </div>
-          ) : (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(360px,1fr))] gap-5 pb-6">
-              {filteredData.map((org, idx) => (
-                <OrgCard
-                  key={idx}
-                  org={org}
-                  onClick={() => handleOrgClick(org.org_name, org.pending_scan === true || org.import_pending === true)}
-                  isMonitoring={favorites.includes(org.org_name)}
-                  onToggleMonitoring={handleToggleMonitoring}
-                  onSettingsClick={user?.orgs?.includes(org.org_name) ? (name) => router.push(`/orgs/${name}`) : undefined}
-                />
               ))}
             </div>
           )}
-        </div>
-      </MainLayoutWrapper>
 
-      {toastMessage && (
-        <Toast
-          message={toastMessage}
-          onDismiss={() => setToastMessage(null)}
-          actionLabel={!isLoggedIn ? 'Sign In' : undefined}
-          onAction={!isLoggedIn ? () => router.push('/') : undefined}
-        />
-      )}
+          {searchMsg && (
+            <p className={`text-sm ${searchMsg.ok ? (isDark ? 'text-green-400' : 'text-green-700') : (isDark ? 'text-red-400' : 'text-red-600')}`}>
+              {searchMsg.msg}
+            </p>
+          )}
+
+          <div className="mt-6">
+            {finishButton}
+          </div>
+        </div>
+      </div>
     </div>
-  )
-}
-// useSearchParams requires a Suspense boundary for static rendering.
-export default function ProjectsPage() {
-  return (
-    <Suspense fallback={null}>
-      <ProjectsPageInner />
-    </Suspense>
   )
 }
