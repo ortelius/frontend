@@ -1,5 +1,9 @@
 // lib/favorites.ts
 //
+// User-facing name: "My Software" (monitored software). The API, GraphQL fields
+// and stored favorite_orgs list keep their original names so existing
+// selections carry over with no backend or data migration.
+//
 // Favorite orgs are stored on the user's profile server-side, not in
 // localStorage — they need to follow the user across devices/sessions.
 //

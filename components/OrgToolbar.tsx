@@ -23,7 +23,7 @@ export interface OrgFilters {
 
 const VIEW_OPTIONS = [
   { key: 'myOrgs', label: 'My orgs', requiresLogin: true },
-  { key: 'favorites', label: 'Favorites', requiresLogin: true },
+  { key: 'favorites', label: 'My Software', requiresLogin: true },
   { key: 'public', label: 'Public', requiresLogin: false },
 ]
 

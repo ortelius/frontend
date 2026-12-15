@@ -79,7 +79,7 @@ export default function VulnerabilitiesPage() {
   }, [filters, vulnerabilities])
 
   // "No matches for an active filter" needs a different nudge than
-  // "there's truly nothing tracked yet" — the latter points at Favorites.
+  // "there's truly nothing tracked yet" — the latter points at My Software.
   const isFiltered = filters.vulnerabilityScore.length > 0 || filters.name !== ''
 
   const getSeverityColor = (rating: string) => {
@@ -158,7 +158,7 @@ export default function VulnerabilitiesPage() {
             <p className="text-xs text-gray-500 mt-1">
               {isFiltered
                 ? 'Try a different search term or clearing a filter.'
-                : 'Favorite a repo from your profile to start tracking its CVEs.'}
+                : 'Add software to My Software to start monitoring its CVEs.'}
             </p>
           </div>
         ) : (

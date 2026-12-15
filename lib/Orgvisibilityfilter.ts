@@ -9,7 +9,7 @@ export const getSidebarFilterStorageKey = (selectedCategory?: string) =>
 const ALL_CHECKED_ORG_VISIBILITY = ['myOrgs', 'favorites', 'public']
 
 /**
- * Writes "My Orgs / Favorites / Public" all-checked into the saved sidebar
+ * Writes "My Orgs / My Software / Public" all-checked into the saved sidebar
  * filters for the Organizations page.
  *
  * Why this exists: Sidebar.tsx persists/restores orgVisibility to/from

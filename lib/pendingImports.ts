@@ -1,4 +1,4 @@
-// Tracks org names (repo owners) that were just favorited or imported via
+// Tracks org names (repo owners) that were just added to My Software or imported via
 // the Add Project flow but haven't shown up in the backend's aggregated org
 // list yet. The import job that creates that backend record runs on a ~15
 // minute cycle, so for a while after "I'm Done" the org may not exist there
@@ -41,7 +41,7 @@ function writeAll(entries: PendingEntry[]) {
   }
 }
 
-/** Record org names that were just favorited/imported. */
+/** Record org names that were just added/imported. */
 export function addPendingOrgImports(names: string[]): void {
   const clean = names.map(n => n.trim()).filter(Boolean)
   if (clean.length === 0) return

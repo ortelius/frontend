@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useEffect, useState, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
+import React, { Suspense, useEffect, useState, useCallback } from 'react'
+import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import Toast from '@/components/Toast'
 import { graphqlQuery, GET_ORG_AGGREGATED_RELEASES } from '@/lib/graphql'
@@ -16,11 +17,12 @@ import { getRelativeTime } from '@/lib/dataTransform'
 // Icons
 import BusinessIcon from '@mui/icons-material/Business'
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
-import StarIcon from '@mui/icons-material/Star'
-import StarBorderIcon from '@mui/icons-material/StarBorder'
+import AddIcon from '@mui/icons-material/Add'
+import CheckCircleIcon from '@mui/icons-material/CheckCircle'
+import LayersIcon from '@mui/icons-material/Layers'
+import ExploreIcon from '@mui/icons-material/Explore'
 import SettingsIcon from '@mui/icons-material/Settings'
 import TaskAltIcon from '@mui/icons-material/TaskAlt'
-import AccountTreeIcon from '@mui/icons-material/AccountTree'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 
 // endpoint_type_counts is supplied by the backend once the scanner fix lands.
@@ -44,14 +46,14 @@ const orgInitials = (name: string) => {
 function OrgCard({
   org,
   onClick,
-  isFavorite,
-  onToggleFavorite,
+  isMonitoring,
+  onToggleMonitoring,
   onSettingsClick,
 }: {
   org: OrgAggregatedRelease
   onClick: () => void
-  isFavorite: boolean
-  onToggleFavorite: (orgName: string) => void
+  isMonitoring: boolean
+  onToggleMonitoring: (orgName: string) => void
   onSettingsClick?: (orgName: string) => void
 }) {
   const isImportPending = org.import_pending === true
@@ -90,7 +92,7 @@ function OrgCard({
   const labelClass = 'text-sm text-gray-500 dark:text-[#8b949e]'
   const valueClass = 'text-sm font-semibold text-gray-900 dark:text-[#f0f6fc] tabular-nums'
 
-  // The whole card is the click target; nested buttons (favorite, settings)
+  // The whole card is the click target; nested buttons (monitoring, settings)
   // handle their own events, so only react to keys pressed on the card itself.
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return
@@ -140,13 +142,13 @@ function OrgCard({
               <h3 className="font-semibold text-gray-900 dark:text-[#f0f6fc] text-lg truncate">{org.org_name || 'Library'}</h3>
               {org.org_name && (
                 <a
-                  href={`https://github.com/${encodeURIComponent(org.org_name)}/.github/blob/HEAD/profile/README.md`}
+                  href={`https://github.com/${encodeURIComponent(org.org_name)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
                   className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline flex-shrink-0"
                 >
-                  README
+                  Git Repo
                 </a>
               )}
             </div>
@@ -171,21 +173,33 @@ function OrgCard({
               <SettingsIcon sx={{ fontSize: 18 }} />
             </button>
           )}
-          {/* Favorite toggle — requires login; gated in the parent's handler.
+          {/* Monitoring toggle — requires login; gated in the parent's handler.
               Hidden for import-pending placeholders since the org doesn't
-              exist as a real backend record yet to favorite. */}
+              exist as a real backend record yet to monitor. State is conveyed
+              by icon + text + aria-pressed, never by color alone. */}
           {!isImportPending && (
             <button
-              onClick={(e) => { e.stopPropagation(); onToggleFavorite(org.org_name) }}
-              title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-              aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-              className="p-1 rounded hover:bg-yellow-50 dark:hover:bg-[#21262d] transition-colors"
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onToggleMonitoring(org.org_name) }}
+              title={isMonitoring
+                ? 'This software is included in My Software.'
+                : 'Add this software to My Software to track newly disclosed vulnerabilities.'}
+              aria-label={isMonitoring
+                ? `Monitoring ${org.org_name}. Select to stop monitoring.`
+                : `Start monitoring ${org.org_name}`}
+              aria-pressed={isMonitoring}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-semibold whitespace-nowrap transition-colors ${
+                isMonitoring
+                  ? 'border-green-600 text-green-700 bg-green-50 hover:bg-green-100 dark:border-green-500 dark:text-green-400 dark:bg-green-950/30 dark:hover:bg-green-950/50'
+                  : 'border-blue-600 text-blue-700 bg-transparent hover:bg-blue-50 dark:border-[#58a6ff] dark:text-[#58a6ff] dark:hover:bg-[#21262d]'
+              }`}
             >
-              {isFavorite ? (
-                <StarIcon sx={{ fontSize: 20 }} className="text-yellow-500" />
+              {isMonitoring ? (
+                <CheckCircleIcon sx={{ fontSize: 16 }} aria-hidden="true" />
               ) : (
-                <StarBorderIcon sx={{ fontSize: 20 }} className="text-gray-300 hover:text-yellow-400" />
+                <AddIcon sx={{ fontSize: 16 }} aria-hidden="true" />
               )}
+              <span>{isMonitoring ? 'Monitoring' : 'Start Monitoring'}</span>
             </button>
           )}
         </div>
@@ -338,10 +352,11 @@ function OrgCard({
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
-export default function ProjectsPage() {
+function ProjectsPageInner() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { setSelectedOrg } = useOrg()
-  const { user } = useAuth()
+  const { user, isLoading: authLoading } = useAuth()
   const [data, setData] = useState<OrgAggregatedRelease[]>([])
   // Org names added via Add Project that haven't shown up in `data` yet —
   // rendered as "Waiting on import..." placeholders. See lib/pendingImports.ts.
@@ -360,6 +375,13 @@ export default function ProjectsPage() {
 
   const isLoggedIn = !!user
 
+  // My Software is the default landing view for signed-in users; Discover
+  // Software is the shared catalog and the only view for signed-out visitors.
+  const requestedView = searchParams.get('view')
+  const view: 'mine' | 'discover' = !isLoggedIn
+    ? 'discover'
+    : requestedView === 'discover' ? 'discover' : 'mine'
+
   // Clear the org selection on arrival here, not on the way out via
   // TopNavigation's "Switch Org" link. Clearing it there fired while
   // Dashboard was still mounted, re-triggering its selectedOrg-dependent
@@ -371,8 +393,8 @@ export default function ProjectsPage() {
     setSelectedOrg(null)
   }, [])
 
-  // Load the user's favorites from the backend once logged in.
-  // Logged-out users have no favorites to load — leave the list empty
+  // Load the user's monitored software (stored server-side as favorite orgs)
+  // once logged in. Logged-out users have nothing to load — leave the list empty
   // rather than calling an endpoint that requires auth.
   useEffect(() => {
     if (!isLoggedIn) {
@@ -382,28 +404,45 @@ export default function ProjectsPage() {
     fetchFavoriteOrgs().then(setFavorites)
   }, [isLoggedIn])
 
-  const handleToggleFavorite = async (orgName: string) => {
+  // "Monitoring" is the user-facing name for the existing favorite-orgs list.
+  // Stopping monitoring only changes this user's own list; the shared catalog,
+  // vulnerability data and other users are untouched.
+  const handleToggleMonitoring = async (orgName: string) => {
     if (!isLoggedIn) {
-      setToastMessage('Sign in to save favorites')
+      setToastMessage('Sign in to add software to My Software')
       return
     }
 
     // Optimistic update — flip locally first, then confirm with the server.
-    const wasFavorited = favorites.includes(orgName)
+    const wasMonitoring = favorites.includes(orgName)
     setFavorites(prev =>
-      wasFavorited ? prev.filter(o => o !== orgName) : [...prev, orgName]
+      wasMonitoring ? prev.filter(o => o !== orgName) : [...prev, orgName]
     )
 
     try {
-      const serverFavorites = await toggleFavoriteOrgOnServer(orgName)
+      let serverFavorites = await toggleFavoriteOrgOnServer(orgName)
+      // The server call is a toggle that removes only the first match. If the
+      // stored list somehow holds duplicates of this org, it would still read
+      // as monitored after one removal, so keep removing until it's gone.
+      for (let i = 0; wasMonitoring && serverFavorites.includes(orgName) && i < 5; i++) {
+        serverFavorites = await toggleFavoriteOrgOnServer(orgName)
+      }
+      if (wasMonitoring && serverFavorites.includes(orgName)) {
+        throw new Error(`${orgName} is still in the monitored list after removal`)
+      }
       setFavorites(serverFavorites)
+      setToastMessage(
+        wasMonitoring
+          ? `${orgName} has been removed from My Software.`
+          : `${orgName} has been added to My Software.`
+      )
     } catch (err) {
-      console.error('Failed to update favorite:', err)
+      console.error('Failed to update monitoring:', err)
       // Roll back the optimistic change on failure
       setFavorites(prev =>
-        wasFavorited ? [...prev, orgName] : prev.filter(o => o !== orgName)
+        wasMonitoring ? [...prev, orgName] : prev.filter(o => o !== orgName)
       )
-      setToastMessage('Could not save favorite — please try again')
+      setToastMessage('Could not update My Software — please try again')
     }
   }
 
@@ -487,11 +526,13 @@ export default function ProjectsPage() {
     const isFavorited = favorites.includes(org.org_name)
     const isPublicOnly = !isMyOrg
 
-    // Additive (OR) match — an org shows once if it matches ANY checked filter.
-    const visibilityMatch =
-      (isMyOrg && showMyOrgs) ||
-      (isFavorited && showFavorites) ||
-      (isPublicOnly && showPublic)
+    // My Software: monitored software plus software the user owns/manages.
+    // Discover Software: the shared catalog, narrowed by the View filter.
+    const visibilityMatch = view === 'mine'
+      ? (isMyOrg || isFavorited)
+      : (isMyOrg && showMyOrgs) ||
+        (isFavorited && showFavorites) ||
+        (isPublicOnly && showPublic)
 
     if (!visibilityMatch) return false
 
@@ -515,11 +556,20 @@ export default function ProjectsPage() {
     return true
   })
 
-  // No views checked at all (My Orgs / Favorites / Public all unchecked) is a
+  // No views checked at all (My Orgs / My Software / Public all unchecked) is a
   // distinct empty state from "views are checked, but nothing matched" —
   // the former needs the user to pick a view, the latter needs them to relax
-  // a filter or go add a favorite.
-  const noViewsSelected = !showMyOrgs && !showFavorites && !showPublic
+  // a filter or go start monitoring software.
+  const noViewsSelected = view === 'discover' && !showMyOrgs && !showFavorites && !showPublic
+
+  // Onboarding: nothing monitored and nothing owned yet.
+  const hasNoSoftware = view === 'mine' && !loading && !authLoading &&
+    !combinedData.some(org =>
+      favorites.includes(org.org_name) ||
+      user?.orgs?.includes(org.org_name) ||
+      org.pending_scan === true ||
+      org.import_pending === true
+    )
 
   return (
     <div className="flex w-full">
@@ -528,26 +578,76 @@ export default function ProjectsPage() {
         setFilters={setFilters}
         selectedCategory="orgs"
         isLoggedIn={isLoggedIn}
+        hideOrgVisibility={view === 'mine'}
       />
       <MainLayoutWrapper backgroundClassName="bg-[#dbeafe] dark:bg-[#0f172a]">
         <div className="px-6 py-6 min-h-full">
           <div className="mb-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-                <AccountTreeIcon sx={{ fontSize: 36 }} className="text-blue-800" />
-                <span>All Organizations</span>
+                {view === 'mine'
+                  ? <LayersIcon sx={{ fontSize: 36 }} className="text-blue-800" aria-hidden="true" />
+                  : <ExploreIcon sx={{ fontSize: 36 }} className="text-blue-800" aria-hidden="true" />}
+                <span>{view === 'mine' ? 'My Software' : 'Discover Software'}</span>
               </h1>
-              <p className="text-gray-600 mt-1">Select an organization to view vulnerability details</p>
+              <p className="text-gray-600 mt-1 max-w-3xl">
+                {view === 'mine'
+                  ? "Monitor the open-source packages, components and internal applications you rely on for newly disclosed vulnerabilities, even when your software hasn't changed."
+                  : 'Explore open-source packages, software components and applications. Add the software you rely on to My Software to monitor newly disclosed vulnerabilities.'}
+              </p>
             </div>
+            {isLoggedIn && (
+              <nav aria-label="Software views" className="mt-4 flex flex-wrap gap-2">
+                <Link
+                  href="/?view=mine"
+                  aria-current={view === 'mine' ? 'page' : undefined}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold border transition-colors ${
+                    view === 'mine'
+                      ? 'bg-blue-700 border-blue-700 text-white!'
+                      : 'bg-white border-gray-300 text-gray-700! hover:bg-gray-50'
+                  }`}
+                >
+                  <LayersIcon sx={{ fontSize: 18 }} aria-hidden="true" />
+                  My Software
+                </Link>
+                <Link
+                  href="/?view=discover"
+                  aria-current={view === 'discover' ? 'page' : undefined}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold border transition-colors ${
+                    view === 'discover'
+                      ? 'bg-blue-700 border-blue-700 text-white!'
+                      : 'bg-white border-gray-300 text-gray-700! hover:bg-gray-50'
+                  }`}
+                >
+                  <ExploreIcon sx={{ fontSize: 18 }} aria-hidden="true" />
+                  Discover Software
+                </Link>
+              </nav>
+            )}
           </div>
 
-          {loading ? (
+          {loading || authLoading ? (
             <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
               <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
             </div>
           ) : error ? (
             <div className="p-4 bg-red-50 text-red-800 rounded-lg">
               {error}
+            </div>
+          ) : hasNoSoftware ? (
+            <div className="text-center py-12 px-6 bg-white rounded-xl border border-gray-200 border-dashed">
+              <LayersIcon sx={{ fontSize: 48 }} className="text-gray-300" aria-hidden="true" />
+              <h2 className="mt-2 text-xl font-semibold text-gray-900">Build Your Software Collection</h2>
+              <p className="mt-2 mx-auto max-w-xl text-sm text-gray-600">
+                Add the open-source packages, components and applications you rely on. Ortelius continuously monitors your software for newly disclosed vulnerabilities, even when no new release or deployment has occurred.
+              </p>
+              <Link
+                href="/?view=discover"
+                className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold bg-blue-700 text-white hover:bg-blue-800 transition-colors"
+              >
+                <ExploreIcon sx={{ fontSize: 18 }} aria-hidden="true" />
+                Discover Software
+              </Link>
             </div>
           ) : filteredData.length === 0 ? (
             <div className="text-center py-12 bg-white rounded-xl border border-gray-200 border-dashed">
@@ -556,14 +656,14 @@ export default function ProjectsPage() {
                 <>
                   <h3 className="mt-2 text-sm font-medium text-gray-900">No views selected</h3>
                   <p className="mt-1 text-sm text-gray-500">
-                    Choose My Orgs, Favorites, or Public to see organizations.
+                    Choose My Orgs, My Software, or Public to see software.
                   </p>
                 </>
               ) : (
                 <>
-                  <h3 className="mt-2 text-sm font-medium text-gray-900">No organizations match your filters</h3>
+                  <h3 className="mt-2 text-sm font-medium text-gray-900">No software matches your filters</h3>
                   <p className="mt-1 text-sm text-gray-500">
-                    Try a different name search or enable another view. Add public repos to Favorites from your profile to keep their vulnerability data fresh.
+                    Try a different name search or filter. Use Start Monitoring on a card to add software to My Software and keep its vulnerability data fresh.
                   </p>
                 </>
               )}
@@ -575,8 +675,8 @@ export default function ProjectsPage() {
                   key={idx}
                   org={org}
                   onClick={() => handleOrgClick(org.org_name, org.pending_scan === true || org.import_pending === true)}
-                  isFavorite={favorites.includes(org.org_name)}
-                  onToggleFavorite={handleToggleFavorite}
+                  isMonitoring={favorites.includes(org.org_name)}
+                  onToggleMonitoring={handleToggleMonitoring}
                   onSettingsClick={user?.orgs?.includes(org.org_name) ? (name) => router.push(`/orgs/${name}`) : undefined}
                 />
               ))}
@@ -594,5 +694,13 @@ export default function ProjectsPage() {
         />
       )}
     </div>
+  )
+}
+// useSearchParams requires a Suspense boundary for static rendering.
+export default function ProjectsPage() {
+  return (
+    <Suspense fallback={null}>
+      <ProjectsPageInner />
+    </Suspense>
   )
 }

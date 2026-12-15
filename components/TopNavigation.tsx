@@ -20,6 +20,8 @@ import MenuIcon from '@mui/icons-material/Menu'
 import DownloadIcon from '@mui/icons-material/Download'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import AccountTreeIcon from '@mui/icons-material/AccountTree'
+import LayersIcon from '@mui/icons-material/Layers'
+import ExploreIcon from '@mui/icons-material/Explore'
 import GppMaybeIcon from '@mui/icons-material/GppMaybe'
 import { ThreatIntelligence } from '@/components/icons'
 
@@ -239,15 +241,26 @@ export default function TopNavigation() {
               )
             })}
 
-            {/* Everywhere except the Organizations screen: Organizations link sits with the other menu items */}
-            {pathname !== '/' && (
+            {/* Everywhere except the software list screen: links back to My Software
+                (signed-in users) and the shared Discover Software catalog. */}
+            {pathname !== '/' && user && (
               <Link
-                href="/"
-                title="All Organizations"
+                href="/?view=mine"
+                title="My Software"
                 className="group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap border-transparent text-slate-100! hover:text-white! hover:border-slate-500"
               >
-                <AccountTreeIcon sx={{ fontSize: 20 }} />
-                <span className="font-semibold">All Organizations</span>
+                <LayersIcon sx={{ fontSize: 20 }} />
+                <span className="font-semibold">My Software</span>
+              </Link>
+            )}
+            {pathname !== '/' && (
+              <Link
+                href="/?view=discover"
+                title="Discover Software"
+                className="group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap border-transparent text-slate-100! hover:text-white! hover:border-slate-500"
+              >
+                <ExploreIcon sx={{ fontSize: 20 }} />
+                <span className="font-semibold">Discover Software</span>
               </Link>
             )}
           </div>

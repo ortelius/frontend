@@ -13,12 +13,12 @@ Ortelius provides a production-grade security posture dashboard focused on **pos
 
    ![Create New Account Link](create-account.png)
 2. **Activate Account**: Check your email for the activation link and set your password — this lands you on the **Welcome** page (`/welcome`)
-3. **You already have data**: The Welcome page auto-adds a few popular public repos to your Favorites so there's real vulnerability data to explore immediately — no action needed for this step
+3. **You already have data**: The Welcome page auto-adds a few popular public repos to your 'My Software' so there's real vulnerability data to explore immediately — no action needed for this step
 4. **Connect GitHub** *(recommended, for your own repos)*:
    - On the Welcome page, click **Connect GitHub Account**
    - Authorize the Ortelius GitHub App and choose which repositories (public or private) to grant it access to
    - Back in Ortelius, check the boxes next to the repos you want and click **Import Selected**
-5. **Or favorite a public repo by name** *(optional)*: search by name or `owner/repo` (GitHub or GitLab) and click **Add to Favorites** — useful for public repos you don't have GitHub access to yourself
+5. **Or favorite a public repo by name** *(optional)*: search by name or `owner/repo` (GitHub or GitLab) and click **Add to My Software** — useful for public repos you don't have GitHub access to yourself
 6. **Configure Repository Access later**: to grant the GitHub App access to more repos after the fact, visit [GitHub Settings > Applications > Installed GitHub Apps](https://github.com/settings/installations), click **Configure** next to the Ortelius app, and adjust repository access
 7. **View Your Data**: Click **Go to Organizations** at the bottom of the Welcome page — your tracked repos and their security posture appear in the Organizations and Dashboard views
 
@@ -26,9 +26,9 @@ Ortelius provides a production-grade security posture dashboard focused on **pos
 
 ### What Gets Tracked
 
-Connecting a repo (via GitHub App import or "favorite by name") creates release records — one per GitHub release tag — and, for successful GitHub Actions workflow runs, an endpoint + sync record so the release shows up as deployed. On its own, clicking through this UI flow **does not** give you vulnerability data immediately: no SBOM is attached at connect time, no OpenSSF Scorecard is fetched, and no container image is inspected as part of the click-through.
+Connecting a repo (via GitHub App import or "add by name") creates release records — one per GitHub release tag — and, for successful GitHub Actions workflow runs, an endpoint + sync record so the release shows up as deployed. On its own, clicking through this UI flow **does not** give you vulnerability data immediately: no SBOM is attached at connect time, no OpenSSF Scorecard is fetched, and no container image is inspected as part of the click-through.
 
-SBOM data (needed for vulnerability matching) reaches a release automatically, with no changes to your CI/CD pipeline, no CLI, and no direct API calls required: if your deployment runs the [`relscanner-job`](https://github.com/ortelius/relscanner-job) CronJob, it periodically scans every repo connected via the flows above (GitHub App installs, org-tracked repos, and public favorites) and attaches an SBOM via OCI attestations, Cosign, GitHub Release assets, or Syft/cdxgen generation, plus an OpenSSF Scorecard result. This typically runs on a 15-minute schedule, so give it a little time after connecting a repo. Ask whoever manages your Ortelius deployment whether `relscanner-job` is running.
+SBOM data (needed for vulnerability matching) reaches a release automatically, with no changes to your CI/CD pipeline, no CLI, and no direct API calls required: if your deployment runs the [`relscanner-job`](https://github.com/ortelius/relscanner-job) CronJob, it periodically scans every repo connected via the flows above (GitHub App installs, org-tracked repos, and public My Software) and attaches an SBOM via OCI attestations, Cosign, GitHub Release assets, or Syft/cdxgen generation, plus an OpenSSF Scorecard result. This typically runs on a 15-minute schedule, so give it a little time after connecting a repo. Ask whoever manages your Ortelius deployment whether `relscanner-job` is running.
 
 Once SBOM data is present, Ortelius:
 - Matches components against CVEs from the OSV.dev database (refreshed every 15 minutes)
@@ -78,7 +78,7 @@ Once SBOM data is present, Ortelius:
 - **Vulnerabilities**: CVE database with CVSS scoring
 - **Mitigations**: Actionable remediation view of open vulnerabilities
 - **Profile**: Account details, password change, and GitHub App connection status
-- **Welcome**: First-run onboarding — connect GitHub, import repos, or favorite public repos by name
+- **Welcome**: First-run onboarding — connect GitHub, import repos, or add public repos to My Software by name
 - **Signup / Invitation / Forgot Password**: Self-service account onboarding flows
 
 ### 🛡️ Security Intelligence

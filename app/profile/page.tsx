@@ -119,11 +119,11 @@ export default function ProfilePage() {
     const owner = getRepoOwner(repo)
 
     try {
-      // Favorites drive the user-visible list and org-card stars.
+      // Favorites drive the user-visible list and org-card monitoring state.
       // The tracked-repos backend remains the scanning implementation behind the scenes.
       await removeFavoriteOrg(owner)
       setTrackedRepos(prev => prev.filter(r => r.key !== repo.key))
-      setTrackMsg({ org: 'system', msg: `Removed ${repo.owner}/${repo.name} from favorites`, ok: true })
+      setTrackMsg({ org: 'system', msg: `${repo.owner}/${repo.name} has been removed from My Software.`, ok: true })
 
       try {
         const endpoint = await getEndpoint()
@@ -135,7 +135,7 @@ export default function ProfilePage() {
         console.warn('Favorite removed, but tracked repo cleanup failed', e)
       }
     } catch (e) {
-      setTrackMsg({ org: 'system', msg: 'Could not remove favorite', ok: false })
+      setTrackMsg({ org: 'system', msg: 'Could not remove from My Software', ok: false })
     } finally {
       setUntrackingKey(null)
     }
@@ -451,11 +451,11 @@ export default function ProfilePage() {
       const data = await res.json()
       if (res.ok) {
         await ensureFavoriteOrg(result.owner)
-        setTrackMsg({ org: _orgName, msg: `Added ${key} to favorites`, ok: true })
+        setTrackMsg({ org: _orgName, msg: `${key} has been added to My Software.`, ok: true })
         setSearchResults(prev => prev.filter(r => `${r.owner}/${r.name}` !== key))
         fetchTrackedRepos() // refresh the favorites list
       } else {
-        setTrackMsg({ org: _orgName, msg: data.error || 'Failed to add favorite', ok: false })
+        setTrackMsg({ org: _orgName, msg: data.error || 'Failed to add to My Software', ok: false })
       }
     } catch (e) {
       setTrackMsg({ org: _orgName, msg: 'Network error', ok: false })
@@ -597,7 +597,7 @@ export default function ProfilePage() {
                     Organizations & Access
                   </label>
 
-                  {/* Top-level Favorite Repos panel — above org list */}
+                  {/* Top-level Monitor Public Repos panel — above org list */}
                   {(user.role === 'owner' || user.role === 'admin') && user.orgs && user.orgs.length > 0 && (
                     <div className={`mb-3 rounded-lg border overflow-hidden ${isDark ? 'border-[#30363d]' : 'border-gray-200'}`}>
                       {/* Header row */}
@@ -616,7 +616,7 @@ export default function ProfilePage() {
                       >
                         <div className="flex items-center gap-2">
                           <SettingsIcon sx={{ fontSize: 16 }} className={isDark ? 'text-blue-400' : 'text-blue-600'} />
-                          <span>Favorite Public Repositories</span>
+                          <span>Monitor Public Repositories</span>
                         </div>
                         {expandedOrg ? <KeyboardArrowUpIcon sx={{ fontSize: 18 }} /> : <KeyboardArrowDownIcon sx={{ fontSize: 18 }} />}
                       </button>
@@ -627,7 +627,7 @@ export default function ProfilePage() {
                           {/* Explanation */}
                           <p className={`text-xs ${mutedClass}`}>
                             The repo's native org is preserved — <code className="font-mono">curl/curl</code> releases group under <code className="font-mono">curl</code> in the dashboard.
-                            Favoriting a public repo automatically keeps it watched and scanned behind the scenes. Removing a favorite only removes it from your list; removal may be blocked while the repo is actively deployed to endpoints.
+                            Monitoring a public repo automatically keeps it watched and scanned behind the scenes. Stopping monitoring only removes it from My Software; removal may be blocked while the repo is actively deployed to endpoints.
                           </p>
 
                           {/* Ortelius org selector + provider toggle */}
@@ -696,7 +696,7 @@ export default function ProfilePage() {
                                       disabled={trackingRepo === `${r.owner}/${r.name}`}
                                       className="px-3 py-1 rounded bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
                                     >
-                                      {trackingRepo === `${r.owner}/${r.name}` ? '…' : 'Add to Favorites'}
+                                      {trackingRepo === `${r.owner}/${r.name}` ? '…' : 'Start Monitoring'}
                                     </button>
                                   </div>
                                 </div>
@@ -722,12 +722,12 @@ export default function ProfilePage() {
                           {/* Favorite repos */}
                           <div>
                             <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${isDark ? 'text-[#8b949e]' : 'text-gray-500'}`}>
-                              Favorites
+                              My Software
                             </p>
                             {loadingTracked ? (
                               <p className={`text-xs ${mutedClass}`}>Loading…</p>
                             ) : favoriteTrackedRepos.length === 0 ? (
-                              <p className={`text-xs ${mutedClass}`}>No favorite public repos yet.</p>
+                              <p className={`text-xs ${mutedClass}`}>No public software in My Software yet.</p>
                             ) : (
                               <div className={`rounded-md border divide-y max-h-48 overflow-y-auto ${isDark ? 'border-[#30363d] divide-[#30363d]' : 'border-gray-200 divide-gray-100'}`}>
                                 {favoriteTrackedRepos.map((r, i) => (
@@ -744,7 +744,7 @@ export default function ProfilePage() {
                                     <button
                                       onClick={() => handleUntrackRepo(r)}
                                       disabled={untrackingKey === r.key}
-                                      title={r.active_sync_count > 0 ? `Deployed to ${r.active_sync_count} endpoint(s) — remove syncs first` : 'Remove from favorites'}
+                                      title={r.active_sync_count > 0 ? `Deployed to ${r.active_sync_count} endpoint(s) — remove syncs first` : 'Stop Monitoring'}
                                       className={`ml-3 shrink-0 text-xs px-2 py-1 rounded border transition-colors disabled:opacity-50 ${
                                         isDark
                                           ? 'border-red-800 text-red-400 hover:bg-red-900/30'
@@ -1246,7 +1246,7 @@ export default function ProfilePage() {
                         </div>
                         <p className="opacity-90">
                           To grant Ortelius access to additional repositories, configure the installation on GitHub directly.
-                          To add public repos to Favorites across any org, use <strong>Favorite Public Repositories</strong> on your org card above.
+                          To add public repos to My Software across any org, use <strong>Monitor Public Repositories</strong> on your org card above.
                         </p>
                         <a
                           href="https://github.com/settings/installations"

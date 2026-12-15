@@ -15,7 +15,7 @@ interface ToastProps {
  * Lightweight, self-dismissing toast. Fixed to the bottom-center of the
  * viewport so it works regardless of which page mounts it. Intentionally
  * has no queueing/stacking logic — only one toast is expected on screen
- * at a time for the current use cases (e.g. "sign in to favorite").
+ * at a time for the current use cases (e.g. "sign in to add to My Software").
  */
 export default function Toast({ message, onDismiss, durationMs = 4000, actionLabel, onAction }: ToastProps) {
   useEffect(() => {

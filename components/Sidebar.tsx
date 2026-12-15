@@ -33,9 +33,10 @@ interface SidebarProps {
   setFilters?: (filters: any) => void
   selectedCategory?: string
   isLoggedIn?: boolean
+  hideOrgVisibility?: boolean  // My Software view always shows monitored + owned software
 }
 
-export default function Sidebar({ filters, setFilters, selectedCategory, isLoggedIn }: SidebarProps) {
+export default function Sidebar({ filters, setFilters, selectedCategory, isLoggedIn, hideOrgVisibility }: SidebarProps) {
   const pathname = usePathname()
   const { isExpanded, toggleSidebar } = useSidebar()
   const { isDark } = useTheme()
@@ -278,7 +279,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
 
           {isFiltersOpen && filters && (
             <div className="space-y-6">
-              {selectedCategory === 'orgs' && (
+              {selectedCategory === 'orgs' && !hideOrgVisibility && (
                 <div>
                   <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">View</label>
                   <div className="space-y-1.5">
@@ -301,7 +302,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                           onChange={() => handleCheckboxChange('orgVisibility', 'favorites')}
                           className={checkboxClasses}
                         />
-                        <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">Favorites</span>
+                        <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">My Software</span>
                       </label>
                     )}
                     <label className="flex items-center cursor-pointer group">

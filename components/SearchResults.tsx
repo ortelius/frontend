@@ -454,7 +454,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
 
   // Distinguish "nothing matched the current search/filters" from
   // "there's genuinely nothing here yet" — the latter points people at
-  // Favorites instead of telling them to adjust filters that aren't set.
+  // My Software instead of telling them to adjust filters that aren't set.
   const isFiltered = Boolean(
     query ||
     filters.name ||
@@ -479,17 +479,17 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
       case 'image':
         return {
           title: 'No deployment endpoints yet',
-          subtitle: 'Endpoints appear here once a favorited repo is deployed and scanned. Add public repos to Favorites from your profile to get started.',
+          subtitle: 'Endpoints appear here once software in My Software is deployed and scanned. Use Start Monitoring on public repos to get started.',
         }
       case 'all':
         return {
           title: 'No releases yet',
-          subtitle: 'Releases appear here once a favorited repo has been scanned. Add public repos to Favorites from your profile to get started.',
+          subtitle: 'Releases appear here once software in My Software has been scanned. Use Start Monitoring on public repos to get started.',
         }
       case 'plugin':
         return {
           title: 'No vulnerabilities found',
-          subtitle: 'Favorite a repo from your profile to start tracking its CVEs.',
+          subtitle: 'Add software to My Software to start monitoring its CVEs.',
         }
       default:
         return {

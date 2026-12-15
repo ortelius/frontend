@@ -9,8 +9,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import SearchIcon from '@mui/icons-material/Search'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import GitHubIcon from '@mui/icons-material/GitHub'
-import StarIcon from '@mui/icons-material/Star'
-import StarBorderIcon from '@mui/icons-material/StarBorder'
+import AddIcon from '@mui/icons-material/Add'
 import LockIcon from '@mui/icons-material/Lock'
 import PublicIcon from '@mui/icons-material/Public'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
@@ -58,7 +57,7 @@ export default function WelcomePage() {
   const [trackingKey, setTrackingKey] = useState<string | null>(null)
   // Repos started monitoring this session (stay in the results, shown as Monitoring)
   const [monitoredKeys, setMonitoredKeys] = useState<Set<string>>(new Set())
-  // Owner orgs added to the user's favorites this session, and the one in flight
+  // Owner orgs added to the user's My Software this session, and the one in flight
   const [favoritedOwners, setFavoritedOwners] = useState<Set<string>>(new Set())
   const [favoritingOwner, setFavoritingOwner] = useState<string | null>(null)
   const [searchMsg, setSearchMsg] = useState<{ msg: string; ok: boolean } | null>(null)
@@ -151,7 +150,7 @@ export default function WelcomePage() {
     }
   }
 
-  // Checks the backend directly for at least one favorited repo — this is the
+  // Checks the backend directly for at least one monitored repo — this is the
   // source of truth for whether step 1 is complete, not a flag we set once
   // and remember client-side.
   const fetchFavoritesStatus = async (isInitialLoad = false) => {
@@ -430,8 +429,8 @@ export default function WelcomePage() {
     }
   }
 
-  // Add to My Favorites: records the repo's owner org in the user's
-  // favorite_orgs list, which the Organizations page's Favorites filter reads.
+  // Add to My Software: records the repo's owner org in the user's
+  // favorite_orgs list, which the My Software view reads.
   // toggleFavoriteOrg is a toggle, so only call it when the org isn't already
   // a favorite (mirrors ensureFavoriteOrg in app/profile/page.tsx).
   const handleAddToMyFavorites = async (result: any) => {
@@ -442,14 +441,14 @@ export default function WelcomePage() {
       const currentFavorites = await fetchFavoriteOrgs()
       if (!currentFavorites.includes(owner)) {
         await toggleFavoriteOrgOnServer(owner)
-        setSearchMsg({ msg: `Added ${owner} to your favorites`, ok: true })
+        setSearchMsg({ msg: `${owner} has been added to My Software.`, ok: true })
       } else {
-        setSearchMsg({ msg: `${owner} is already in your favorites`, ok: true })
+        setSearchMsg({ msg: `${owner} is already in My Software.`, ok: true })
       }
       setFavoritedOwners(prev => new Set(prev).add(owner))
     } catch (e) {
       console.error('Saving org to favorites failed', e)
-      setSearchMsg({ msg: 'Failed to add to favorites', ok: false })
+      setSearchMsg({ msg: 'Failed to add to My Software', ok: false })
     } finally {
       setFavoritingOwner(null)
     }
@@ -846,13 +845,13 @@ export default function WelcomePage() {
                     >
                       {favoritedOwners.has(r.owner) ? (
                         <>
-                          <StarIcon sx={{ fontSize: 14 }} className="text-yellow-500" /> Favorited
+                          <CheckCircleIcon sx={{ fontSize: 14 }} className="text-green-600" /> In My Software
                         </>
                       ) : favoritingOwner === r.owner ? (
                         '…'
                       ) : (
                         <>
-                          <StarBorderIcon sx={{ fontSize: 14 }} /> Add to My Favorites
+                          <AddIcon sx={{ fontSize: 14 }} /> Add to My Software
                         </>
                       )}
                     </button>
