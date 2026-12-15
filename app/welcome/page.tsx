@@ -374,22 +374,37 @@ export default function WelcomePage() {
   }
 
   const searchRepos = async () => {
-    if (!repoQuery.trim()) return
+    // Tidy what was typed: pasted GitHub/GitLab URLs, stray leading/trailing
+    // slashes and ".git" suffixes would otherwise match nothing.
+    const query = repoQuery
+      .trim()
+      .replace(/^https?:\/\/(www\.)?(github|gitlab)\.com\//i, '')
+      .replace(/\.git$/i, '')
+      .replace(/^\/+|\/+$/g, '')
+    if (!query) return
+    if (query !== repoQuery) setRepoQuery(query)
     setSearching(true)
     setSearchResults([])
     setSearchMsg(null)
     try {
       const endpoint = await getEndpoint()
       const res = await fetch(
-        `${endpoint}/github/search?q=${encodeURIComponent(repoQuery)}&provider=${repoProvider}`,
+        `${endpoint}/github/search?q=${encodeURIComponent(query)}&provider=${repoProvider}`,
         { credentials: 'include' }
       )
       if (res.ok) {
         const data = await res.json()
-        setSearchResults(data.results || [])
+        const results = data.results || []
+        setSearchResults(results)
+        if (results.length === 0) {
+          setSearchMsg({ msg: `No repositories found for "${query}".`, ok: false })
+        }
+      } else {
+        setSearchMsg({ msg: 'Search failed — please try again.', ok: false })
       }
     } catch (e) {
       console.error('Search failed', e)
+      setSearchMsg({ msg: 'Search failed — please check your connection and try again.', ok: false })
     } finally {
       setSearching(false)
     }
