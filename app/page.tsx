@@ -604,7 +604,7 @@ function ProjectsPageInner() {
               <p className="text-gray-600 mt-1 max-w-3xl">
                 {view === 'mine'
                   ? "Monitor the open-source packages, components and internal applications you rely on for newly disclosed vulnerabilities, even when your software hasn't changed."
-                  : 'Explore open-source packages, software components and applications. Add the software you rely on to My Software to monitor newly disclosed vulnerabilities.'}
+                  : <>Explore the open-source software you rely on and add it to <strong className="font-bold">My Software</strong> by selecting &quot;Start Monitoring&quot; to track newly disclosed vulnerabilities across your entire technology stack.</>}
               </p>
             </div>
             {isLoggedIn && (
@@ -667,7 +667,7 @@ function ProjectsPageInner() {
                 <>
                   <h3 className="mt-2 text-sm font-medium text-gray-900">No views selected</h3>
                   <p className="mt-1 text-sm text-gray-500">
-                    Choose My Orgs, My Software, or Public to see software.
+                    Choose My Private Orgs, My Software, or Public to see software.
                   </p>
                 </>
               ) : (

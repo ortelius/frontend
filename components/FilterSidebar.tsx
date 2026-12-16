@@ -151,7 +151,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     onChange={() => handleCheckboxChange('orgVisibility', 'myOrgs')}
                     className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                   />
-                  <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">My Orgs</span>
+                  <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">My Private Orgs</span>
                 </label>
               )}
               <label className="flex items-center cursor-pointer group">

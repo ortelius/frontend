@@ -51,7 +51,7 @@ Once SBOM data is present, Ortelius:
 - **Endpoint Type**: Kubernetes, Docker, VM, Serverless
 
 ### Org Visibility
-- **My Orgs**: Repos/releases under organizations you belong to
+- **My Private Orgs**: Repos/releases under organizations you belong to
 - **Public**: Publicly tracked repos, regardless of org membership
 
 ---

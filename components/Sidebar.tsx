@@ -291,7 +291,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                           onChange={() => handleCheckboxChange('orgVisibility', 'myOrgs')}
                           className={checkboxClasses}
                         />
-                        <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">My Orgs</span>
+                        <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">My Private Orgs</span>
                       </label>
                     )}
                     {isLoggedIn && (
