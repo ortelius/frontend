@@ -1,4 +1,4 @@
-import { AffectedRelease, ImageData, Vulnerability } from './types'
+import { AffectedRelease, CriticalCve, ImageData, Vulnerability } from './types'
 
 // Helper to count vulnerabilities by severity
 export function countVulnerabilitiesBySeverity (vulnerabilities: Vulnerability[]): { critical: number, high: number, medium: number, low: number } {
@@ -138,6 +138,25 @@ export function transformAffectedReleasesToImageData (
       else if (rating === 'low') vulnCounts.low++
     })
 
+    // Critical CVEs for the card: one per CVE + package, highest score first
+    const seenCritical = new Set<string>()
+    const criticalCves: CriticalCve[] = []
+    latestRows
+      .filter(r => r.severity_rating?.toLowerCase() === 'critical')
+      .sort((a, b) => (b.severity_score ?? 0) - (a.severity_score ?? 0))
+      .forEach(r => {
+        const k = `${r.cve_id}|${r.package}`
+        if (seenCritical.has(k)) return
+        seenCritical.add(k)
+        criticalCves.push({
+          cve_id: r.cve_id,
+          severity_score: r.severity_score,
+          package: r.package,
+          affected_version: r.affected_version,
+          fixed_in: r.fixed_in
+        })
+      })
+
     // Get the most recent modified date, falling back to published date
     const mostRecentDate = latestRows.reduce((latest, r) => {
       // Try modified first, then published
@@ -177,7 +196,8 @@ export function transformAffectedReleasesToImageData (
       version_count: firstRelease.version_count ?? 1,
       total_vulnerabilities: totalVulnerabilities,
       vulnerability_count_delta: vulnerabilityCountDelta,
-      is_latest: firstRelease.is_latest ?? true
+      is_latest: firstRelease.is_latest ?? true,
+      criticalCves
     })
   })
 

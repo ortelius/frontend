@@ -1,6 +1,7 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
+import { AUTH_REQUIRED_EVENT } from '@/lib/graphql'
 
 export interface AuthUser {
   username: string
@@ -103,6 +104,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         window.history.replaceState({}, '', cleanUrl)
       }
     }
+  }, [refresh])
+
+  // Automatic sign-out: when any GraphQL call is answered with "authentication
+  // required" while we think the user is logged in, the session has expired or
+  // been revoked. Re-check it with /auth/me (which sets user to null on a 401)
+  // rather than trusting one failed query, and only run one check at a time even
+  // if several queries fail together.
+  const userRef = useRef(user)
+  userRef.current = user
+  const checkingRef = useRef(false)
+
+  useEffect(() => {
+    const onAuthRequired = () => {
+      if (!userRef.current || checkingRef.current) return
+      checkingRef.current = true
+      refresh().finally(() => { checkingRef.current = false })
+    }
+    window.addEventListener(AUTH_REQUIRED_EVENT, onAuthRequired)
+    return () => window.removeEventListener(AUTH_REQUIRED_EVENT, onAuthRequired)
   }, [refresh])
 
   const login = useCallback(async (username: string, password: string): Promise<boolean> => {

@@ -7,6 +7,7 @@ import { useOrg } from '@/context/OrgContext'
 import Inventory2Icon from '@mui/icons-material/Inventory2'
 import HubIcon from '@mui/icons-material/Hub'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 
 import {
@@ -911,6 +912,41 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                   </div>
                 </div>
 
+                {(result.criticalCves?.length ?? 0) > 0 && (() => {
+                  const top = result.criticalCves![0]
+                  const more = result.criticalCves!.length - 1
+                  const fix = top.fixed_in?.[0]
+                  return (
+                    <div className="mb-2 rounded-md border border-red-200 bg-red-50 px-3 py-2" onClick={e => e.stopPropagation()}>
+                      <div className="flex items-center justify-between gap-2">
+                        <a
+                          href={`https://osv.dev/vulnerability/${encodeURIComponent(top.cve_id)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm font-semibold text-blue-600 hover:underline break-all"
+                        >
+                          {top.cve_id}
+                        </a>
+                        <span className="px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-bold flex-shrink-0">
+                          Critical{top.severity_score != null ? ` ${top.severity_score.toFixed(1)}` : ''}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-xs text-gray-600 break-all">{top.package}</div>
+                      <div className="mt-1 flex items-center justify-between gap-2 text-xs text-gray-600">
+                        <span>{fix ? <>Fixed in <span className="font-semibold text-gray-900">{fix}</span></> : 'No fix available yet'}</span>
+                        {more > 0 && (
+                          <Link
+                            href={`/release/${encodeURIComponent(result.name)}?version=${encodeURIComponent(result.version)}`}
+                            className="font-semibold text-red-700! hover:underline flex-shrink-0"
+                          >
+                            +{more} more critical
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })()}
+
                 {isCombined && (() => {
                   const deployments = [...(endpointsByRelease.get(result.name) ?? [])]
                     .sort((a, b) => a.endpoint.endpoint_name.localeCompare(b.endpoint.endpoint_name))
@@ -989,6 +1025,15 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                     </span>
                   )}
                 </div>
+
+                <Link
+                  href={`/release/${encodeURIComponent(result.name)}?version=${encodeURIComponent(result.version)}`}
+                  onClick={e => e.stopPropagation()}
+                  className="mt-3 flex items-center justify-center gap-1.5 rounded-md bg-gray-900 dark:bg-[#0d1117] px-3 py-2 text-sm font-semibold text-white! hover:bg-gray-800 transition-colors"
+                >
+                  View Details
+                  <ArrowForwardIcon sx={{ fontSize: 16 }} />
+                </Link>
               </div>
             ))}
           </div>

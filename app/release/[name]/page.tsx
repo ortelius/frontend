@@ -78,7 +78,9 @@ export default function ReleaseVersionDetailPage() {
   // --- Filter State ---
   // Empty selection = no filter applied (show everything), consistent with the
   // Project Releases / Synced Endpoints / Vulnerabilities list pages.
-  const [selectedSeverities, setSelectedSeverities] = useState<string[]>([])
+  // Default to the findings that need attention first; the user can widen this
+  // from the sidebar (or Clear, which shows every severity).
+  const [selectedSeverities, setSelectedSeverities] = useState<string[]>(['critical', 'high'])
   const [packageFilter, setPackageFilter] = useState('')
   const [searchCVE, setSearchCVE] = useState('')
 
@@ -146,7 +148,17 @@ export default function ReleaseVersionDetailPage() {
           GET_RELEASE_TIMELINE,
           { name: decodeURIComponent(releaseVersion) }
         )
-        setTimeline(response.releaseTimeline || [])
+        // The backend can return several release documents for the same version
+        // (e.g. a rebuild). The list is keyed and selected by version, so keep one
+        // entry per version: the first seen, unless a later one is marked latest.
+        const byVersion = new Map<string, ReleaseTimelineEntry>()
+        for (const entry of response.releaseTimeline || []) {
+          const existing = byVersion.get(entry.version)
+          if (!existing || (entry.is_latest && !existing.is_latest)) {
+            byVersion.set(entry.version, entry)
+          }
+        }
+        setTimeline(Array.from(byVersion.values()))
       } catch (err) {
         console.error('Failed to fetch release timeline:', err)
       } finally {

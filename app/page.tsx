@@ -41,6 +41,77 @@ const orgInitials = (name: string) => {
   return letters.toUpperCase()
 }
 
+// ── Exposure block (headline number + severity bar + legend) ─────────────────
+
+type ExposureSegment = { key: string; label: string; color: string; count: number }
+
+function ExposureBlock({
+  title,
+  subtitle,
+  count,
+  segments,
+  available,
+  emptyText,
+  unavailableText,
+  labelClass,
+}: {
+  title: string
+  subtitle?: string
+  count: number
+  segments: ExposureSegment[]
+  available: boolean
+  emptyText: string
+  unavailableText: string
+  labelClass: string
+}) {
+  const color = segments[0]?.color ?? '#16a34a'
+  const isEmpty = available && count === 0
+  const headlineColor = !available ? '#9ca3af' : color
+  return (
+    <div>
+      <div className="flex items-center gap-3 mb-3">
+        <span className="text-5xl font-light leading-none tabular-nums" style={{ color: headlineColor }}>
+          {available ? formatCount(count) : '–'}
+        </span>
+        <div>
+          <p className="text-base font-semibold text-gray-900 dark:text-[#f0f6fc] leading-tight">{title}</p>
+          {subtitle && <p className={labelClass}>{subtitle}</p>}
+        </div>
+      </div>
+      {!available ? (
+        <div className="text-[12px] text-gray-500">{unavailableText}</div>
+      ) : isEmpty ? (
+        <div className="flex items-center gap-1.5 text-[13px] font-medium text-green-600">
+          <TaskAltIcon sx={{ fontSize: 18 }} />
+          {emptyText}
+        </div>
+      ) : segments.length > 0 ? (
+        <>
+          <div
+            className="flex h-2 gap-0.5 rounded-full overflow-hidden"
+            role="img"
+            aria-label={segments.map(s => `${s.count} ${s.label}`).join(', ')}
+          >
+            {segments.map(seg => (
+              <div key={seg.key} style={{ flexGrow: seg.count, flexBasis: 0, minWidth: 6, backgroundColor: seg.color }} />
+            ))}
+          </div>
+          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 mt-2 text-[12px] text-gray-600 dark:text-[#c9d1d9] tabular-nums">
+            {segments.map(seg => (
+              <span key={seg.key} className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: seg.color }} aria-hidden="true" />
+                {formatCount(seg.count)} {seg.label}
+              </span>
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="text-[12px] text-gray-500">Severity breakdown unavailable</div>
+      )}
+    </div>
+  )
+}
+
 // ── Org card ─────────────────────────────────────────────────────────────────
 
 function OrgCard({
@@ -62,28 +133,40 @@ function OrgCard({
   const [logoFailed, setLogoFailed] = useState(false)
   const logoUrl = org.org_name ? `https://github.com/${encodeURIComponent(org.org_name)}.png?size=80` : null
 
-  // Post-deployment figures come from the backend (org.post_deployment). Until
-  // it supplies them, the headline falls back to the org's open totals and the
-  // figures it doesn't have yet show as "–".
+  // Post-deployment figures (org.post_deployment) need synced endpoints, so
+  // they are missing for open-source projects; those rows show "–" or fall back
+  // to the since-publish figures, which only need the release's build date.
   const pd = org.post_deployment
   const hasPD = pd != null
-  const headlineCount = hasPD ? pd.new_total : org.total_vulnerabilities
-  const severitySegments = (hasPD
+  const deployCount = pd?.new_total ?? 0
+  const deploySegments = hasPD
     ? [
         { key: 'critical', label: 'Critical', color: '#E24B4A', count: pd.new_critical },
         { key: 'high', label: 'High', color: '#D85A30', count: pd.new_high },
         { key: 'medium', label: 'Medium', color: '#EF9F27', count: pd.new_medium },
         { key: 'low', label: 'Low', color: '#378ADD', count: pd.new_low },
-      ]
-    : [
-        { key: 'critical', label: 'Critical', color: '#E24B4A', count: org.critical_count },
-        { key: 'high', label: 'High', color: '#D85A30', count: org.high_count },
-        { key: 'medium', label: 'Medium', color: '#EF9F27', count: org.medium_count },
-        { key: 'low', label: 'Low', color: '#378ADD', count: org.low_count },
-      ]
-  ).filter(seg => seg.count > 0)
-  // Headline number takes the color of the worst severity present
-  const headlineColor = severitySegments[0]?.color ?? '#16a34a'
+      ].filter(seg => seg.count > 0)
+    : []
+  const sp = org.since_publish
+  const hasSince = sp != null
+  const lastPublished = pd?.last_deployment ?? sp?.last_published
+  const oldestUnresolvedDays = pd?.oldest_unresolved_days ?? sp?.oldest_unresolved_days
+  const sinceCount = sp?.new_total ?? 0
+  const sinceSegments = hasSince
+    ? [
+        { key: 'critical', label: 'Critical', color: '#E24B4A', count: sp.new_critical },
+        { key: 'high', label: 'High', color: '#D85A30', count: sp.new_high },
+        { key: 'medium', label: 'Medium', color: '#EF9F27', count: sp.new_medium },
+        { key: 'low', label: 'Low', color: '#378ADD', count: sp.new_low },
+      ].filter(seg => seg.count > 0)
+    : []
+  const allCount = org.total_vulnerabilities
+  const allSegments = [
+    { key: 'critical', label: 'Critical', color: '#E24B4A', count: org.critical_count },
+    { key: 'high', label: 'High', color: '#D85A30', count: org.high_count },
+    { key: 'medium', label: 'Medium', color: '#EF9F27', count: org.medium_count },
+    { key: 'low', label: 'Low', color: '#378ADD', count: org.low_count },
+  ].filter(seg => seg.count > 0)
 
   const dash = '–'
   const numberOrDash = (n: number | null | undefined) => (n == null ? dash : formatCount(n))
@@ -228,64 +311,43 @@ function OrgCard({
         </div>
       ) : (
         <div className="flex flex-col flex-1">
-          {/* ── Headline: newly reported vulnerabilities since deployment ── */}
+          {/* ── Exposure: new since last publish, then across all releases ── */}
           <div className={`pt-4 pb-4 ${dividerClass}`}>
             <p className="text-xs font-semibold tracking-wide uppercase text-gray-500 dark:text-[#8b949e] mb-3">
-              {hasPD ? 'Post-Deployment Exposure' : 'Vulnerability Exposure'}
+              Vulnerability Exposure
             </p>
-            {headlineCount === 0 ? (
-              <div className="flex items-center gap-1.5 text-[13px] font-medium text-green-600">
-                <TaskAltIcon sx={{ fontSize: 18 }} />
-                {hasPD ? 'No newly reported vulnerabilities' : 'No known vulnerabilities'}
-              </div>
-            ) : (
-              <>
-                <div className="flex items-center gap-3 mb-3">
-                  <span
-                    className="text-5xl font-light leading-none tabular-nums"
-                    style={{ color: headlineColor }}
-                  >
-                    {formatCount(headlineCount)}
-                  </span>
-                  <div>
-                    <p className="text-base font-semibold text-gray-900 dark:text-[#f0f6fc] leading-tight">
-                      {hasPD ? 'Newly reported vulnerabilities' : 'Open vulnerabilities'}
-                    </p>
-                    <p className={labelClass}>{hasPD ? 'Since deployment' : 'Across all published releases'}</p>
-                  </div>
-                </div>
-                {severitySegments.length > 0 ? (
-                  <>
-                    <div
-                      className="flex h-2 gap-0.5 rounded-full overflow-hidden"
-                      role="img"
-                      aria-label={severitySegments.map(s => `${s.count} ${s.label}`).join(', ')}
-                    >
-                      {severitySegments.map(seg => (
-                        <div
-                          key={seg.key}
-                          style={{ flexGrow: seg.count, flexBasis: 0, minWidth: 6, backgroundColor: seg.color }}
-                        />
-                      ))}
-                    </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 mt-2 text-[12px] text-gray-600 dark:text-[#c9d1d9] tabular-nums">
-                      {severitySegments.map(seg => (
-                        <span key={seg.key} className="inline-flex items-center gap-1.5">
-                          <span
-                            className="inline-block h-2 w-2 rounded-full"
-                            style={{ backgroundColor: seg.color }}
-                            aria-hidden="true"
-                          />
-                          {formatCount(seg.count)} {seg.label}
-                        </span>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-[12px] text-gray-500">Severity breakdown unavailable</div>
-                )}
-              </>
-            )}
+            <ExposureBlock
+              title="Post-Deployment Vulnerabilities"
+              count={deployCount}
+              segments={deploySegments}
+              available={hasPD}
+              emptyText="No new vulnerabilities since deployment"
+              unavailableText="No deployments synced yet"
+              labelClass={labelClass}
+            />
+            <div className="mt-5">
+              <ExposureBlock
+                title="Post-Published Release Vulnerabilities"
+                count={sinceCount}
+                segments={sinceSegments}
+                available={hasSince}
+                emptyText="No new vulnerabilities since publish"
+                unavailableText="No build date for this release"
+                labelClass={labelClass}
+              />
+            </div>
+            <div className="mt-5">
+              <ExposureBlock
+                title="Open vulnerabilities"
+                subtitle="Across all published releases"
+                count={allCount}
+                segments={allSegments}
+                available
+                emptyText="No known vulnerabilities"
+                unavailableText=""
+                labelClass={labelClass}
+              />
+            </div>
           </div>
 
           {/* ── Exploited / impacted / fixable ── */}
@@ -316,19 +378,15 @@ function OrgCard({
           <div className={`py-3 space-y-3 ${dividerClass}`}>
             <div className="flex items-center justify-between gap-3">
               <span className={labelClass}>Last Deployment or Publish</span>
-              <span className={valueClass}>{pd?.last_deployment ? getRelativeTime(pd.last_deployment) : dash}</span>
+              <span className={valueClass}>{lastPublished ? getRelativeTime(lastPublished) : dash}</span>
             </div>
             <div className="flex items-center justify-between gap-3">
               <span className={labelClass}>Oldest unresolved new CVE</span>
               <span className={valueClass}>
-                {pd?.oldest_unresolved_days == null
+                {oldestUnresolvedDays == null
                   ? dash
-                  : `${formatCount(pd.oldest_unresolved_days)} ${pluralize(pd.oldest_unresolved_days, 'day', 'days')}`}
+                  : `${formatCount(oldestUnresolvedDays)} ${pluralize(oldestUnresolvedDays, 'day', 'days')}`}
               </span>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <span className={labelClass}>Total open vulnerabilities</span>
-              <span className={valueClass}>{formatCount(org.total_vulnerabilities)}</span>
             </div>
             <div className="flex items-center justify-between gap-3">
               <span className={labelClass}>Tracked dependencies</span>

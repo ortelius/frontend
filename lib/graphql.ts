@@ -1,5 +1,8 @@
 // lib/graphql.ts
 
+/** Fired on window when the backend answers "authentication required". */
+export const AUTH_REQUIRED_EVENT = 'ortelius:auth-required'
+
 // We use a variable instead of a const so we can update it dynamically
 let activeGraphqlEndpoint: string | null = null
 
@@ -69,7 +72,13 @@ export async function graphqlQuery<T> (query: string, variables?: Record<string,
   const json = await response.json()
 
   if ((json.errors != null) && json.errors.length > 0) {
-    throw new Error((json.errors[0]?.message != null) ? json.errors[0].message : 'GraphQL query failed')
+    const message = (json.errors[0]?.message != null) ? json.errors[0].message : 'GraphQL query failed'
+    // The server rejected the session. Tell the auth layer so it can confirm the
+    // session is gone and sign the user out instead of leaving a stale login.
+    if (typeof window !== 'undefined' && /authentication required/i.test(message)) {
+      window.dispatchEvent(new CustomEvent(AUTH_REQUIRED_EVENT))
+    }
+    throw new Error(message)
   }
 
   return json.data
@@ -215,6 +224,15 @@ export const GET_ORG_AGGREGATED_RELEASES = `
         impacted_endpoints
         fixes_available
         last_deployment
+        oldest_unresolved_days
+      }
+      since_publish {
+        new_total
+        new_critical
+        new_high
+        new_medium
+        new_low
+        last_published
         oldest_unresolved_days
       }
     }

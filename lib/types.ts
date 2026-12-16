@@ -299,6 +299,16 @@ export interface ImageData {
   total_vulnerabilities: number
   vulnerability_count_delta: number
   is_latest: boolean
+  /** Critical CVEs on the latest version, highest score first (deduplicated by CVE + package) */
+  criticalCves?: CriticalCve[]
+}
+
+export interface CriticalCve {
+  cve_id: string
+  severity_score?: number
+  package: string
+  affected_version?: string
+  fixed_in?: string[]
 }
 
 // --- Org Aggregation Types ---
@@ -334,6 +344,22 @@ export interface OrgAggregatedRelease {
   /** Post-deployment exposure figures for the org card. Supplied by the
    *  backend; the card shows "–" for anything missing. */
   post_deployment?: OrgPostDeployment | null
+  /** Open vulnerabilities published after the latest release was built.
+   *  Needs no endpoint data, so it works for open-source projects. Null when
+   *  no release has a usable build date. */
+  since_publish?: OrgSincePublish | null
+}
+
+export interface OrgSincePublish {
+  new_total: number
+  new_critical: number
+  new_high: number
+  new_medium: number
+  new_low: number
+  /** ISO timestamp of the most recently published release */
+  last_published?: string | null
+  /** Age in days of the oldest new vulnerability */
+  oldest_unresolved_days?: number | null
 }
 
 export interface OrgPostDeployment {

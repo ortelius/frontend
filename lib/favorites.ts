@@ -60,7 +60,14 @@ export async function fetchFavoriteOrgs(): Promise<string[]> {
     const response = await graphqlQuery<GetMyFavoriteOrgsResponse>(GET_MY_FAVORITE_ORGS)
     return Array.isArray(response.myFavoriteOrgs) ? response.myFavoriteOrgs : []
   } catch (error) {
-    console.error('Failed to fetch favorite orgs:', error)
+    // "authentication required" is an expected outcome, not a fault: the
+    // session expired or the user is signed out, and there is simply no list to
+    // show. Log it quietly so it does not raise the dev error overlay.
+    if (error instanceof Error && /authentication required/i.test(error.message)) {
+      console.warn('Favorite orgs not loaded: authentication required')
+    } else {
+      console.error('Failed to fetch favorite orgs:', error)
+    }
     return []
   }
 }

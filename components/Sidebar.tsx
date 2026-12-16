@@ -63,6 +63,9 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
       if (!savedFilters) return
 
       const parsedFilters = JSON.parse(savedFilters)
+      // The release detail page opens on Critical + High every time, so a
+      // previously saved severity selection must not override that default.
+      if (selectedCategory === 'release-detail') delete parsedFilters.vulnerabilityScore
       setFilters((prev: any) => ({
         ...prev,
         ...parsedFilters,
