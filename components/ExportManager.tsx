@@ -73,7 +73,19 @@ export default function ExportManager() {
             cacheBust: true,
             filter: (node: any) => {
                 // Exclude scripts and the export banner itself
-                return node.tagName !== 'SCRIPT' && node.id !== 'export-banner'
+                if (node.tagName === 'SCRIPT' || node.id === 'export-banner') return false
+                // Skip images served from other sites (e.g. GitHub avatars).
+                // dom-to-image can only inline an image by fetching it, and those
+                // hosts send no CORS headers, so the fetch always fails (status 0),
+                // logs "cannot fetch resource" and leaves the image blank anyway.
+                if (node.tagName === 'IMG' && node.src) {
+                    try {
+                        if (new URL(node.src, window.location.href).origin !== window.location.origin) return false
+                    } catch {
+                        return false
+                    }
+                }
+                return true
             }
         })
         
