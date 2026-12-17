@@ -1,5 +1,6 @@
 'use client'
 
+import { useWaitCursor } from '@/context/WaitCursorContext'
 import React, { Suspense, useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -419,6 +420,7 @@ function ProjectsPageInner() {
   // rendered as "Waiting on import..." placeholders. See lib/pendingImports.ts.
   const [pendingOrgNames, setPendingOrgNames] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
+  useWaitCursor(loading)
   const [error, setError] = useState<string | null>(null)
   const [favorites, setFavorites] = useState<string[]>([])
   const [toastMessage, setToastMessage] = useState<string | null>(null)
@@ -697,8 +699,7 @@ function ProjectsPageInner() {
 
           {loading || authLoading ? (
             <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-            </div>
+             </div>
           ) : error ? (
             <div className="p-4 bg-red-50 text-red-800 rounded-lg">
               {error}

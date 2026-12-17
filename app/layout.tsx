@@ -5,6 +5,7 @@ import { ThemeProvider } from '@/context/ThemeContext'
 import { ExportProvider } from '@/context/ExportContext'
 import { OrgProvider } from '@/context/OrgContext'
 import { AuthProvider } from '@/context/AuthContext' 
+import { WaitCursorProvider } from '@/context/WaitCursorContext'
 import ExportManager from '@/components/ExportManager'
 import TopNavigation from '@/components/TopNavigation'
 import './globals.css'
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ThemeProvider>
           <AuthProvider>
+            <WaitCursorProvider>
             <ExportProvider>
               <OrgProvider>
                 <SidebarProvider>
@@ -73,6 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </SidebarProvider>
               </OrgProvider>
             </ExportProvider>
+            </WaitCursorProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

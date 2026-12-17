@@ -1,5 +1,6 @@
 'use client'
 
+import { useWaitCursor } from '@/context/WaitCursorContext'
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useOrg } from '@/context/OrgContext'
@@ -57,6 +58,7 @@ export default function PostDeploymentExposurePage() {
   const [endpoints, setEndpoints] = useState<SyncedEndpoint[]>([])
   const [changes, setChanges] = useState<ReleaseChange[]>([])
   const [loading, setLoading] = useState(true)
+  useWaitCursor(loading)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -177,7 +179,6 @@ export default function PostDeploymentExposurePage() {
 
       {loading ? (
         <div className="flex items-center gap-3 py-12 text-sm text-gray-600">
-          <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
           Loading post-deployment exposure...
         </div>
       ) : error ? (

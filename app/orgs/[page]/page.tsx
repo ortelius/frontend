@@ -1,5 +1,6 @@
 'use client'
 
+import { useWaitCursor } from '@/context/WaitCursorContext'
 import React, { useState, useEffect, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import OrgMembers from '@/components/OrgMembers'
@@ -60,6 +61,7 @@ export default function OrgSettingsPage() {
 
   const [orgStatus, setOrgStatus] = useState<OrgStatus | null>(null)
   const [loading, setLoading] = useState(true)
+  useWaitCursor(loading)
   const [error, setError] = useState<string | null>(null)
 
   const isOwner = hasRole(['owner', 'admin'])
@@ -99,7 +101,6 @@ export default function OrgSettingsPage() {
     <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0f172a' : '#dbeafe' }}>
       <div className="flex-1 flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
           <p className="mt-4" style={{ color: textSecondary }}>Loading org settings...</p>
         </div>
       </div>

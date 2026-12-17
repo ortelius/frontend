@@ -1,5 +1,6 @@
 'use client'
 
+import { useWaitCursor } from '@/context/WaitCursorContext'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
@@ -27,6 +28,7 @@ export default function VulnerabilitiesPage() {
   const [vulnerabilities, setVulnerabilities] = useState<Mitigation[]>([])
   const [filteredVulnerabilities, setFilteredVulnerabilities] = useState<Mitigation[]>([])
   const [loading, setLoading] = useState(true)
+  useWaitCursor(loading)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -103,7 +105,6 @@ export default function VulnerabilitiesPage() {
         <Sidebar filters={filters} setFilters={setFilters} selectedCategory="plugin" />
         <div className="flex-1 flex items-center justify-center p-6 bg-white">
           <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
             <p className="mt-4 text-gray-600">Loading vulnerabilities...</p>
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useWaitCursor } from '@/context/WaitCursorContext'
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -123,6 +124,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
   const [vulnerabilityResults, setVulnerabilityResults] = useState<Mitigation[]>([])
   const [mockMitigationList, setMockMitigationList] = useState<Mitigation[]>([])
   const [loading, setLoading] = useState(false)
+  useWaitCursor(loading)
   const [error, setError] = useState<string | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(12)
@@ -505,7 +507,6 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
       <div className="px-6 py-6 flex-1 bg-[#dbeafe] dark:bg-[#0f172a]">
         <div className="flex-1 flex items-center justify-center py-12">
           <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
             <p className="mt-4 text-gray-600">Loading {getCategoryTitle().toLowerCase()}...</p>
           </div>
         </div>

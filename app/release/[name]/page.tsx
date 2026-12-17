@@ -1,5 +1,6 @@
 'use client'
 
+import { useWaitCursor } from '@/context/WaitCursorContext'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 
@@ -63,6 +64,7 @@ export default function ReleaseVersionDetailPage() {
 
   const [release, setRelease] = useState<Release | null>(null)
   const [loading, setLoading] = useState(true)
+  useWaitCursor(loading)
   const [error, setError] = useState<string | null>(null)
   const [isEndpointsModalOpen, setIsEndpointsModalOpen] = useState(false)
   const [timeline, setTimeline] = useState<ReleaseTimelineEntry[]>([])
@@ -230,7 +232,6 @@ export default function ReleaseVersionDetailPage() {
   if (loading) return renderLayout(
     <div className="flex items-center justify-center h-full">
       <div className="text-center">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
         <p className="mt-4 text-gray-600">Loading release details...</p>
       </div>
     </div>

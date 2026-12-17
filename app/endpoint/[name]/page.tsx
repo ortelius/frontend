@@ -1,5 +1,6 @@
 'use client'
 
+import { useWaitCursor } from '@/context/WaitCursorContext'
 import { useParams, useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 
@@ -63,6 +64,7 @@ export default function EndpointDetailPage() {
   const router = useRouter()
   const [endpoint, setEndpoint] = useState<EndpointDetails | null>(null)
   const [loading, setLoading] = useState(true)
+  useWaitCursor(loading)
   const [error, setError] = useState<string | null>(null)
   const [exportingPdf, setExportingPdf] = useState(false)
 
@@ -155,7 +157,6 @@ export default function EndpointDetailPage() {
         <div className="flex-1 px-6 py-12">
           <div className="flex items-center justify-center py-12">
             <div className="text-center">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
               <p className="mt-4 text-gray-600">Loading endpoint details...</p>
             </div>
           </div>
