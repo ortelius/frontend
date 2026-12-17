@@ -82,7 +82,7 @@ export default function ReleaseVersionDetailPage() {
   // Project Releases / Synced Endpoints / Vulnerabilities list pages.
   // Default to the findings that need attention first; the user can widen this
   // from the sidebar (or Clear, which shows every severity).
-  const [selectedSeverities, setSelectedSeverities] = useState<string[]>(['critical', 'high'])
+  const [selectedSeverities, setSelectedSeverities] = useState<string[]>(['critical', 'high', 'medium', 'low', 'clean'])
   const [packageFilter, setPackageFilter] = useState('')
   const [searchCVE, setSearchCVE] = useState('')
 
