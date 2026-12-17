@@ -843,13 +843,13 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                       <span className="text-sm text-gray-500 font-normal">{result.version}</span>
                       {result.name && result.name.includes('/') && (
                         <a
-                          href={`https://github.com/${result.name.split('/').map(encodeURIComponent).join('/')}/blob/HEAD/README.md`}
+                          href={`https://github.com/${result.name.split('/').map(encodeURIComponent).join('/')}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
                           className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline flex-shrink-0"
                         >
-                          README
+                          Git Repo
                         </a>
                       )}
                     </div>
