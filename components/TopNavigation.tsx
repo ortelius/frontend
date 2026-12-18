@@ -143,7 +143,7 @@ export default function TopNavigation() {
       <nav
         className="flex-shrink-0"
         style={{
-          backgroundColor: isDark ? '#1e293b' : '#1e40af',
+          backgroundColor: isDark ? '#2d1c69' : '#2d1c69',
           borderBottom: '3px solid #22c55e',
         }}
       >
@@ -328,7 +328,7 @@ export default function TopNavigation() {
     {showBreadcrumbs && (
       <div
         className="order-last flex-shrink-0 z-50 flex items-center gap-2 h-9 px-4 overflow-x-auto border-t border-white/10"
-        style={{ backgroundColor: isDark ? '#1e293b' : '#1e40af' }}
+        style={{ backgroundColor: isDark ? '#2d1c69' : '#2d1c69' }}
       >
         {breadcrumbs.slice(1).map((crumb, index) => {
           const isLast = index === breadcrumbs.length - 2

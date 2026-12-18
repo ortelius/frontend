@@ -699,7 +699,11 @@ function ProjectsPageInner() {
 
           {loading || authLoading ? (
             <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
-             </div>
+                <p role="status" className="fixed left-1/2 text-center text-base font-medium text-gray-700 dark:text-[#e2e8f0] pointer-events-none"
+                style={{ top: 'calc(50% + 52px)', transform: 'translateX(-50%)', zIndex: 99999 }}
+              > Give us a minute, we are beaming up Public Organizations
+              </p>
+            </div>
           ) : error ? (
             <div className="p-4 bg-red-50 text-red-800 rounded-lg">
               {error}
