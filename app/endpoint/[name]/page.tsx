@@ -231,7 +231,7 @@ export default function EndpointDetailPage() {
     endpoint.total_vulnerabilities.low
 
   return (
-    <div className="flex overflow-hidden bg-[#dbeafe] dark:bg-[#0f172a] w-full">
+    <div className="flex overflow-hidden bg-brand-bg w-full">
       <Sidebar 
         filters={{
           vulnerabilityScore: filters.selectedSeverities,
@@ -265,7 +265,7 @@ export default function EndpointDetailPage() {
         }}
         selectedCategory="endpoint-detail"
       />
-      <div className="flex-1 px-6 py-6 overflow-y-auto bg-[#dbeafe] dark:bg-[#0f172a]">
+      <div className="flex-1 px-6 py-6 overflow-y-auto bg-brand-bg">
         <h1 className="text-2xl font-bold text-gray-900 mb-4">Deployment Endpoint Details</h1>
 
         {/* ── Header row: back + compliance link + PDF export button ── */}
@@ -284,7 +284,7 @@ export default function EndpointDetailPage() {
             href="https://www.gsa.gov/technology/government-it-initiatives/cybersecurity/executive-order-14028"
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-auto inline-flex items-center px-3 py-1.5 rounded border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-colors text-xs font-semibold shadow-sm"
+            className="ml-auto inline-flex items-center px-3 py-1.5 rounded border border-brand-border bg-brand-banner text-blue-700 hover:bg-brand-banner hover:border-blue-300 transition-colors text-xs font-semibold shadow-sm"
             title="View official CISA documentation regarding Executive Order 14028 supply chain requirements"
           >
             EO 14028 Compliance
@@ -302,7 +302,7 @@ export default function EndpointDetailPage() {
           </button>
         </div>
         
-        <div className="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+        <div className="bg-brand-card border border-brand-border rounded-lg p-6 mb-6">
           <div className="mb-6">
             <p className="text-sm text-gray-500">
               <span>Endpoint:</span>{' '}
@@ -338,7 +338,7 @@ export default function EndpointDetailPage() {
         
         <h3 className="text-lg font-semibold mt-6 mb-3 flex items-center gap-2">CVEs on Endpoint</h3>
 
-        <div className="overflow-auto border rounded-lg max-h-96 bg-white">
+        <div className="overflow-auto border rounded-lg max-h-96 bg-brand-card">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-100 sticky top-0 z-10">
               <tr>
@@ -352,7 +352,7 @@ export default function EndpointDetailPage() {
                 <th className="px-4 py-2 text-left text-xs font-bold text-white bg-green-600 uppercase tracking-wider">Fixed In</th>
               </tr>
             </thead>
-            <tbody className="bg-white">
+            <tbody className="bg-brand-card">
               {combinedData.map((row, index) => (
                 <tr key={index} className="border-b hover:bg-gray-50">
                   <td className="px-4 py-2 text-sm text-gray-700">{row.cve_id}</td>
@@ -369,7 +369,7 @@ export default function EndpointDetailPage() {
                           ? 'bg-orange-100 text-orange-800'
                           : row.severity === 'medium'
                           ? 'bg-yellow-100 text-yellow-800'
-                          : 'bg-blue-100 text-blue-800'
+                          : 'bg-brand-banner text-blue-800'
                       } flex items-center gap-1 w-fit`}>
                         {row.severity === 'critical' ? (
                             <Bomb size={12} color="rgb(185, 28, 28)" />
@@ -394,7 +394,7 @@ export default function EndpointDetailPage() {
 
         <h3 className="text-lg font-semibold mt-6 mb-3 flex items-center gap-2">Release Versions ({endpoint.releases?.length || 0})</h3>
 
-        <div className="overflow-auto border rounded-lg max-h-96 bg-white">
+        <div className="overflow-auto border rounded-lg max-h-96 bg-brand-card">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-100 sticky top-0 z-10">
               <tr>
@@ -406,7 +406,7 @@ export default function EndpointDetailPage() {
                 <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Last Sync</th>
               </tr>
             </thead>
-            <tbody className="bg-white">
+            <tbody className="bg-brand-card">
               {endpoint.releases?.map((release, idx) => (
                 <tr key={idx} onClick={() => router.push(`/release/${encodeURIComponent(release.release_name)}?version=${encodeURIComponent(release.release_version)}`)} className="hover:bg-gray-50 cursor-pointer">
                   <td className="px-4 py-2 text-sm text-blue-600">{release.release_name}</td>

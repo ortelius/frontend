@@ -33,12 +33,12 @@ export default function NoReposOnboarding({ orgs, ctaHref }: Props) {
 
   const destination = ctaHref ?? (orgs.length > 0 ? `/orgs/${orgs[0]}` : null)
 
-  const border = isDark ? 'border-[#30363d]' : 'border-gray-200'
-  const bg = isDark ? 'bg-[#161b22]' : 'bg-white'
+  const border = isDark ? 'border-[#30363d]' : 'border-brand-border'
+  const bg = isDark ? 'bg-[#161b22]' : 'bg-brand-card'
   const text = isDark ? 'text-[#e6edf3]' : 'text-gray-900'
   const muted = isDark ? 'text-[#8b949e]' : 'text-gray-500'
-  const accentBg = isDark ? 'bg-blue-900/20' : 'bg-blue-50'
-  const accentBorder = isDark ? 'border-blue-800/50' : 'border-blue-200'
+  const accentBg = isDark ? 'bg-blue-900/20' : 'bg-brand-banner'
+  const accentBorder = isDark ? 'border-blue-800/50' : 'border-brand-border'
   const accentText = isDark ? 'text-blue-300' : 'text-blue-700'
 
   return (

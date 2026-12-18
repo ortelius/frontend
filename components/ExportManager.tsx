@@ -20,7 +20,7 @@ export default function ExportManager() {
       
       const target = e.target as HTMLElement
       // Enhanced selector to include explicit .export-card class
-      const selector = '.export-card, .bg-white:not(tbody):not(tr):not(td), .bg-gray-50, .shadow-sm, .rounded-lg, .rounded-xl'
+      const selector = '.export-card, .bg-brand-card:not(tbody):not(tr):not(td), .bg-gray-50, .shadow-sm, .rounded-lg, .rounded-xl'
       
       const exportTarget = target.closest(selector) as HTMLElement || target
       
@@ -123,7 +123,7 @@ export default function ExportManager() {
         }
         /* Highlight hoverable areas based on our selector logic */
         .export-card:hover,
-        .bg-white:not(tbody):not(tr):not(td):hover, 
+        .bg-brand-card:not(tbody):not(tr):not(td):hover, 
         .bg-gray-50:hover, 
         .shadow-sm:hover, 
         .rounded-lg:hover, 
@@ -156,7 +156,7 @@ export default function ExportManager() {
           </div>
           <button
             onClick={() => setExportMode(false)}
-            className="px-4 py-2 bg-white text-blue-700! rounded-lg hover:bg-blue-50 transition-colors font-semibold"
+            className="px-4 py-2 bg-brand-card text-blue-700! rounded-lg hover:bg-brand-banner transition-colors font-semibold"
           >
             Cancel (ESC)
           </button>

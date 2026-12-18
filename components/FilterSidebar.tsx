@@ -125,7 +125,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
 
   return (
     <aside className="w-64 flex-shrink-0">
-      <div className="bg-white border border-gray-200 rounded-lg p-4 sticky top-20">
+      <div className="bg-brand-sidebar border border-brand-border rounded-lg p-4 sticky top-20">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-semibold text-gray-900">Filters</h3>
           {hasActiveFilters && (

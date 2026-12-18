@@ -73,7 +73,7 @@ export default function SignupPage() {
         style={{ backgroundColor: isDark ? '#0f172a' : '#f9fafb' }}
       >
         <div 
-          className="max-w-md w-full space-y-8 p-8 rounded-lg shadow-sm border border-gray-200 dark:border-[#30363d]"
+          className="max-w-md w-full space-y-8 p-8 rounded-lg shadow-sm border border-brand-border dark:border-[#30363d]"
           style={{ backgroundColor: isDark ? '#161b22' : '#ffffff' }}
         >
           <div className="text-center">

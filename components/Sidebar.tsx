@@ -85,13 +85,13 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
   const inputClasses = `w-full px-2 py-1.5 text-sm border rounded-md focus:outline-none focus:ring-1 ${
     isDark 
       ? 'bg-[#0f172a] border-[#475569] text-[#e6edf3] focus:ring-[#58a6ff] placeholder-gray-600' 
-      : 'bg-white border-gray-300 text-gray-900 focus:ring-blue-500 placeholder-gray-400'
+      : 'bg-brand-card border-gray-300 text-gray-900 focus:ring-blue-500 placeholder-gray-400'
   }`
 
   const checkboxClasses = `w-3.5 h-3.5 border rounded focus:ring-blue-500 ${
     isDark
       ? 'bg-[#0f172a] border-[#64748b] text-[#58a6ff] checked:bg-[#58a6ff] checked:border-[#58a6ff]'
-      : 'bg-white border-gray-300 text-blue-600 checked:bg-blue-600 checked:border-blue-600'
+      : 'bg-brand-card border-gray-300 text-blue-600 checked:bg-blue-600 checked:border-blue-600'
   }`
 
   const NavItem = ({ label, subLabel, icon: Icon, path }: any) => {
@@ -102,7 +102,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
         title={!isExpanded ? label : ''}
         className={`
           group flex items-center px-3 py-2 text-base font-medium transition-colors relative rounded-md mx-2
-          ${active ? 'bg-blue-50 dark:bg-blue-600/10 text-blue-600 dark:text-blue-500' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/50 hover:text-gray-900 dark:hover:text-white'}
+          ${active ? 'bg-brand-banner dark:bg-blue-600/10 text-blue-600 dark:text-blue-500' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/50 hover:text-gray-900 dark:hover:text-white'}
           ${!isExpanded ? 'justify-center' : ''}
         `}
       >
@@ -181,7 +181,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
     const someSelected = currentValues.length > 0 && !allSelected
 
     return (
-      <label className="flex items-center cursor-pointer group pb-1 mb-1 border-b border-gray-100 dark:border-[#334155]">
+      <label className="flex items-center cursor-pointer group pb-1 mb-1 border-b border-brand-border dark:border-[#334155]">
         <input
           type="checkbox"
           checked={allSelected}
@@ -228,14 +228,14 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
     <aside 
       className={`${!isExpanded ? 'w-20' : 'w-64'} border-r flex flex-col flex-shrink-0 overflow-y-auto transition-all duration-300 ease-in-out`}
       style={{ 
-        backgroundColor: isDark ? '#1e293b' : '#f8fafc',
+        backgroundColor: 'var(--color-brand-sidebar)',
         borderColor: isDark ? '#334155' : '#cbd5e1'
       }}
     >
 
       {/* Admin Section */}
       {hasRole(['admin']) && (
-        <nav className="py-4 space-y-1" style={{ backgroundColor: isDark ? '#1e293b' : '#f8fafc' }}>
+        <nav className="py-4 space-y-1" style={{ backgroundColor: 'var(--color-brand-sidebar)' }}>
           <div className={!isExpanded ? "hidden" : "px-4 mb-2 text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"}>
             Administration
           </div>
@@ -259,7 +259,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
       {showFilters && isExpanded && (
         <div 
           className="p-4 animate-fadeIn" 
-          style={{ backgroundColor: isDark ? '#1e293b' : '#f8fafc' }}
+          style={{ backgroundColor: 'var(--color-brand-sidebar)' }}
         >
           <div className="flex items-center justify-between mb-4">
             <button

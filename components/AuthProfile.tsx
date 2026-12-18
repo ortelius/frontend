@@ -84,7 +84,7 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
   if (!isExpanded) {
     return (
       <div 
-        className="p-4 flex flex-col items-center gap-4 border-t border-gray-100 dark:border-gray-800"
+        className="p-4 flex flex-col items-center gap-4 border-t border-brand-border dark:border-gray-800"
         style={{ backgroundColor: isDark ? '#161b22' : '#f8fafc' }}
       >
         <button 
@@ -100,7 +100,7 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
 
   return (
     <div 
-      className="p-4 border-t border-gray-100 dark:border-gray-800"
+      className="p-4 border-t border-brand-border dark:border-gray-800"
       style={{ backgroundColor: isDark ? '#161b22' : '#f8fafc' }}
     >
       {ssoError && (

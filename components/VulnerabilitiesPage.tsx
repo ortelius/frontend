@@ -93,9 +93,9 @@ export default function VulnerabilitiesPage() {
       case 'medium':
         return 'bg-yellow-100 text-yellow-800 border-yellow-200'
       case 'low':
-        return 'bg-blue-100 text-blue-800 border-blue-200'
+        return 'bg-brand-banner text-blue-800 border-brand-border'
       default:
-        return 'bg-gray-100 text-gray-800 border-gray-200'
+        return 'bg-gray-100 text-gray-800 border-brand-border'
     }
   }
 
@@ -103,7 +103,7 @@ export default function VulnerabilitiesPage() {
     return (
       <>
         <Sidebar filters={filters} setFilters={setFilters} selectedCategory="plugin" />
-        <div className="flex-1 flex items-center justify-center p-6 bg-white">
+        <div className="flex-1 flex items-center justify-center p-6 bg-brand-card">
           <div className="text-center">
             <p className="mt-4 text-gray-600">Loading vulnerabilities...</p>
           </div>
@@ -116,7 +116,7 @@ export default function VulnerabilitiesPage() {
     return (
       <>
         <Sidebar filters={filters} setFilters={setFilters} selectedCategory="plugin" />
-        <div className="flex-1 p-6 bg-white">
+        <div className="flex-1 p-6 bg-brand-card">
           <div className="max-w-7xl mx-auto py-12">
             <h1 className="text-2xl font-bold text-red-600">Error loading vulnerabilities</h1>
             <p className="mt-2 text-gray-600">{error}</p>
@@ -141,7 +141,7 @@ export default function VulnerabilitiesPage() {
       />
 
       {/* Removed 'container mx-auto max-w-7xl' to remove the large left gap */}
-      <div className="flex-1 px-6 py-6 overflow-y-auto bg-white">
+      <div className="flex-1 px-6 py-6 overflow-y-auto bg-brand-card">
         
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-900">Vulnerabilities</h1>
@@ -165,7 +165,7 @@ export default function VulnerabilitiesPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredVulnerabilities.map((vuln) => (
-              <div key={`${vuln.cve_id}-${vuln.package}`} className="border border-gray-200 rounded-lg p-4 bg-white hover:border-gray-400 transition-colors">
+              <div key={`${vuln.cve_id}-${vuln.package}`} className="border border-brand-border rounded-lg p-4 bg-brand-card hover:border-gray-400 transition-colors">
                   <div className="flex items-start justify-between mb-3">
                     <h3 className="text-base font-semibold text-blue-600 hover:underline cursor-pointer">
                       {vuln.cve_id}

@@ -98,7 +98,7 @@ export default function OrgSettingsPage() {
   if (!user) return null
 
   if (loading) return (
-    <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0f172a' : '#dbeafe' }}>
+    <div className="flex overflow-hidden w-full" style={{ backgroundColor: 'var(--color-brand-bg)' }}>
       <div className="flex-1 flex items-center justify-center">
         <div className="text-center">
           <p className="mt-4" style={{ color: textSecondary }}>Loading org settings...</p>
@@ -108,7 +108,7 @@ export default function OrgSettingsPage() {
   )
 
   if (error) return (
-    <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0f172a' : '#dbeafe' }}>
+    <div className="flex overflow-hidden w-full" style={{ backgroundColor: 'var(--color-brand-bg)' }}>
       <div className="flex-1 p-8">
         <p className="text-red-600">{error}</p>
         <button onClick={() => router.back()} className="mt-4 text-blue-600 hover:underline">← Back</button>
@@ -117,7 +117,7 @@ export default function OrgSettingsPage() {
   )
 
   return (
-    <div className="flex overflow-hidden w-full" style={{ backgroundColor: isDark ? '#0f172a' : '#dbeafe' }}>
+    <div className="flex overflow-hidden w-full" style={{ backgroundColor: 'var(--color-brand-bg)' }}>
       <div className="flex-1 overflow-y-auto px-8 py-8">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
@@ -161,7 +161,7 @@ export default function OrgSettingsPage() {
                     <div className="flex items-center gap-2">
                       <CloudIcon sx={{ fontSize: 14 }} className="text-blue-500" />
                       <span className="font-mono text-xs" style={{ color: textPrimary }}>{ep.name}</span>
-                      <span className="text-xs px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">{ep.endpoint_type || 'cluster'}</span>
+                      <span className="text-xs px-1.5 py-0.5 rounded bg-brand-banner dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">{ep.endpoint_type || 'cluster'}</span>
                     </div>
                     {ep.last_sync && (
                       <span className="text-xs" style={{ color: textSecondary }}>

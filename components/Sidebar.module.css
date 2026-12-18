@@ -1,6 +1,6 @@
 .sidebar {
   height: 100vh;
-  background-color: #2c3e50;
+  background-color: var(--color-brand-nav);
   color: white;
   display: flex;
   flex-direction: column;
@@ -32,7 +32,7 @@
   text-decoration: none;
 }
 
-.link:hover { background-color: #34495e; }
+.link:hover { background-color: color-mix(in srgb, var(--color-brand-nav) 80%, white); }
 
 .icon {
   font-size: 1.2rem;

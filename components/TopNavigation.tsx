@@ -143,8 +143,8 @@ export default function TopNavigation() {
       <nav
         className="flex-shrink-0"
         style={{
-          backgroundColor: isDark ? '#2d1c69' : '#2d1c69',
-          borderBottom: '3px solid #22c55e',
+          backgroundColor: 'var(--color-brand-nav)',
+          borderBottom: '3px solid var(--color-brand-accent)',
         }}
       >
         {/* Single header row: brand | tabs | actions */}
@@ -230,7 +230,7 @@ export default function TopNavigation() {
                   className={`
                     group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap
                     ${active
-                      ? 'border-[#22c55e] text-sky-300!'
+                      ? 'border-brand-accent text-sky-300!'
                       : 'border-transparent text-slate-100! hover:text-white! hover:border-slate-500'
                     }
                   `}
@@ -298,7 +298,7 @@ export default function TopNavigation() {
             w-full py-2 px-4 text-center text-sm font-medium transition-colors border-t
             ${isDark
               ? 'bg-blue-900/30 text-blue-200 border-blue-800'
-              : 'bg-blue-50 text-blue-800 border-blue-100'
+              : 'bg-brand-banner text-brand-nav border-brand-border'
             }
           `}
           role="alert"
@@ -328,7 +328,7 @@ export default function TopNavigation() {
     {showBreadcrumbs && (
       <div
         className="order-last flex-shrink-0 z-50 flex items-center gap-2 h-9 px-4 overflow-x-auto border-t border-white/10"
-        style={{ backgroundColor: isDark ? '#2d1c69' : '#2d1c69' }}
+        style={{ backgroundColor: 'var(--color-brand-nav)' }}
       >
         {breadcrumbs.slice(1).map((crumb, index) => {
           const isLast = index === breadcrumbs.length - 2

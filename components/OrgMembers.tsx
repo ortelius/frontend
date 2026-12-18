@@ -233,7 +233,7 @@ export default function OrgMembers({ orgName, isOwner, currentUsername }: OrgMem
       case 'owner':
         return 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'
       case 'admin':
-        return 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+        return 'bg-brand-banner dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
       case 'editor':
         return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
       default:

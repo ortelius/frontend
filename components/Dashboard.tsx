@@ -399,7 +399,7 @@ export default function Dashboard() {
   }
 
   const ExecutiveCard = ({ title, value, subValue, icon: Icon, colorClass, tooltip, compliance }: any) => (
-    <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
+    <div className="bg-brand-card p-5 rounded-xl border border-brand-border shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
       <div className="flex justify-between items-start mb-2">
         <div className={`p-2 rounded-lg ${colorClass} bg-opacity-10`}>
           <Icon className={colorClass} />
@@ -416,7 +416,7 @@ export default function Dashboard() {
         {subValue && <span className="text-xs text-gray-500">{subValue}</span>}
       </div>
       {tooltip && (
-        <div className="mt-auto pt-3 border-t border-gray-100 text-xs text-gray-400 leading-relaxed">
+        <div className="mt-auto pt-3 border-t border-brand-border text-xs text-gray-400 leading-relaxed">
           {tooltip}
         </div>
       )}
@@ -425,7 +425,7 @@ export default function Dashboard() {
 
   if (loadingMttr || loadingGlobalStatus) {
     return (
-      <div className="flex-1 p-6 bg-[#dbeafe] dark:bg-[#0f172a] h-full flex items-center justify-center font-sans">
+      <div className="flex-1 p-6 bg-brand-bg h-full flex items-center justify-center font-sans">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           <p className="mt-4 text-gray-600">Loading dashboard...</p>
@@ -455,7 +455,7 @@ export default function Dashboard() {
 
   return (
     <div className="flex h-full relative">
-      <div className="flex-1 p-6 bg-[#dbeafe] dark:bg-[#0f172a] h-full space-y-8 font-sans overflow-y-auto">
+      <div className="flex-1 p-6 bg-brand-bg h-full space-y-8 font-sans overflow-y-auto">
         
         <div>
           <div className="flex items-start justify-between">
@@ -471,24 +471,24 @@ export default function Dashboard() {
           </div>
 
           <div className="flex items-center gap-3 mt-2">
-            <div className="inline-flex items-center gap-1 bg-gray-100 border border-gray-200 rounded-lg p-1">
+            <div className="inline-flex items-center gap-1 bg-gray-100 border border-brand-border rounded-lg p-1">
               <button
                 onClick={() => handleViewModeChange('deployed')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${viewMode === 'deployed' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${viewMode === 'deployed' ? 'bg-brand-card text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
               >
                 <RouterIcon style={{ fontSize: 14 }} />
                 Deployed
               </button>
               <button
                 onClick={() => handleViewModeChange('released')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${viewMode === 'released' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${viewMode === 'released' ? 'bg-brand-card text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
               >
                 <TimerIcon style={{ fontSize: 14 }} />
                 Published
               </button>
             </div>
 
-            <span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded text-xs font-semibold border border-blue-200">Rolling 180 Days</span>
+            <span className="px-2 py-0.5 bg-brand-banner text-blue-800 rounded text-xs font-semibold border border-brand-border">Rolling 180 Days</span>
             
             <div className="relative group">
               <span className="px-2 py-0.5 bg-purple-100 text-purple-800 rounded text-xs font-semibold border border-purple-200 cursor-help flex items-center gap-1">
@@ -497,8 +497,8 @@ export default function Dashboard() {
                 <span className="font-normal opacity-80">Crit 15d • High 30d • Med 90d • Low 365d</span>
               </span>
               
-              <div className="absolute left-0 top-full mt-2 w-72 bg-white border border-gray-200 shadow-xl rounded-lg p-4 z-50 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200">
-                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-gray-100">
+              <div className="absolute left-0 top-full mt-2 w-72 bg-brand-card border border-brand-border shadow-xl rounded-lg p-4 z-50 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200">
+                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-brand-border">
                   <ScheduleIcon fontSize="small" className="text-purple-600" />
                   <h4 className="font-bold text-gray-900 text-sm">NIST Recommended Remediation Targets</h4>
                 </div>
@@ -528,7 +528,7 @@ export default function Dashboard() {
                   <div className="col-span-1 text-right text-gray-600">365 days</div>
                 </div>
                 
-                <div className="mt-3 pt-2 border-t border-gray-100 text-[10px] text-gray-400 italic">
+                <div className="mt-3 pt-2 border-t border-brand-border text-[10px] text-gray-400 italic">
                   Per NIST SP 800-40 Rev. 4. Clock starts at first detection on a deployed endpoint.
                 </div>
               </div>
@@ -537,7 +537,7 @@ export default function Dashboard() {
         </div>
 
         {noDeployedEndpoints && (
-          <div className="flex items-center gap-2 -mt-4 text-xs text-gray-500 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2">
+          <div className="flex items-center gap-2 -mt-4 text-xs text-gray-500 bg-brand-banner border border-brand-border rounded-lg px-3 py-2">
             <WarningAmberIcon style={{ fontSize: 14 }} className="text-blue-500" />
             <span>
               {mttrData.release_impact ? (
@@ -666,8 +666,8 @@ export default function Dashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
-          <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col" style={{ minHeight: '400px' }}>
-            <div className="px-6 py-4 border-b border-gray-100 bg-gray-50">
+          <div className="lg:col-span-2 bg-brand-card rounded-xl border border-brand-border shadow-sm overflow-hidden flex flex-col" style={{ minHeight: '400px' }}>
+            <div className="px-6 py-4 border-b border-brand-border bg-gray-50">
               <div className="flex justify-between items-center">
                 <h2 className="text-lg font-bold text-gray-900">Severity Breakdown & SLA Compliance</h2>
                 <a href="#nist-800-218-rv2" className="text-xs text-blue-600 underline hover:text-blue-800">NIST 800-218 RV.2</a>
@@ -675,7 +675,7 @@ export default function Dashboard() {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-white text-gray-500 font-medium border-b border-gray-200">
+                <thead className="bg-brand-card text-gray-500 font-medium border-b border-brand-border">
                   <tr>
                     <th className="px-6 py-3">Severity</th>
                     <th className="px-6 py-3 text-center">
@@ -734,7 +734,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col" style={{ minHeight: '400px' }}>
+          <div className="bg-brand-card rounded-xl border border-brand-border shadow-sm p-6 flex flex-col" style={{ minHeight: '400px' }}>
             <div className="flex justify-between items-start mb-4">
               <h2 className="text-lg font-bold text-gray-900">Volume & Flow</h2>
               <span className="text-xs text-gray-400">
@@ -743,7 +743,7 @@ export default function Dashboard() {
               </span>
             </div>
             
-            <div className="flex items-center justify-between mb-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
+            <div className="flex items-center justify-between mb-6 p-4 bg-brand-banner rounded-lg border border-brand-border">
               <div>
                 <p className="text-sm text-blue-800 font-bold">Backlog Delta</p>
                 <p className="text-xs text-blue-600">New - Fixed</p>
@@ -777,7 +777,7 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
           <div
-            className="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col"
+            className="lg:col-span-2 bg-brand-card rounded-xl border border-brand-border shadow-sm p-6 flex flex-col"
             style={{ minHeight: '420px' }}
           >
             {/* Header */}
@@ -819,7 +819,7 @@ export default function Dashboard() {
             </div>
 
             {/* Legend */}
-            <div className="flex items-center gap-5 mt-4 pt-4 border-t border-gray-100 flex-wrap">
+            <div className="flex items-center gap-5 mt-4 pt-4 border-t border-brand-border flex-wrap">
               {SM_PANELS.map(panel => (
                 <div key={panel.key as string} className="flex items-center gap-1.5">
                   <div style={{
@@ -853,7 +853,7 @@ export default function Dashboard() {
           </div>
 
           {/* Security Velocity — unchanged */}
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col" style={{ minHeight: '420px' }}>
+          <div className="bg-brand-card rounded-xl border border-brand-border shadow-sm p-6 flex flex-col" style={{ minHeight: '420px' }}>
             <div className="mb-4 flex justify-between items-start">
               <div>
                 <h2 className="text-lg font-bold text-gray-900">Security Velocity & Impact Metrics</h2>
@@ -980,7 +980,7 @@ export default function Dashboard() {
               />
             </div>
 
-            <div className="mt-6 pt-6 border-t border-gray-200">
+            <div className="mt-6 pt-6 border-t border-brand-border">
               <div className="grid grid-cols-3 gap-6 text-center">
                 <div className="flex flex-col">
                   <div className="text-2xl font-bold text-gray-900 mb-1">
@@ -1015,8 +1015,8 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 mt-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6 pb-4 border-b border-gray-200">
+        <div className="bg-brand-card rounded-xl border border-brand-border shadow-sm p-8 mt-8">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6 pb-4 border-b border-brand-border">
                 📋 Compliance Framework Documentation
             </h2>
             <div className="space-y-8">
@@ -1059,7 +1059,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div id="nist-800-40" className="pt-6 border-t border-gray-200">
+            <div id="nist-800-40" className="pt-6 border-t border-brand-border">
               <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                 <span className="px-3 py-1 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-100 rounded text-sm font-semibold">NIST SP 800-40 Rev. 4</span>
                 Guide to Enterprise Patch Management Planning
@@ -1105,7 +1105,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div id="nist-800-137" className="pt-6 border-t border-gray-200">
+            <div id="nist-800-137" className="pt-6 border-t border-brand-border">
               <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                 <span className="px-3 py-1 bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-100 rounded text-sm font-semibold">NIST SP 800-137</span>
                 Information Security Continuous Monitoring (ISCM)
@@ -1147,7 +1147,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div id="nist-800-190" className="pt-6 border-t border-gray-200">
+            <div id="nist-800-190" className="pt-6 border-t border-brand-border">
               <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                 <span className="px-3 py-1 bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-100 rounded text-sm font-semibold">NIST SP 800-190</span>
                 Application Container Security Guide
@@ -1187,9 +1187,9 @@ export default function Dashboard() {
               </div>
             </div>
             
-            <div id="nist-800-218" className="pt-6 border-t border-gray-200">
+            <div id="nist-800-218" className="pt-6 border-t border-brand-border">
               <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="px-3 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100 rounded text-sm font-semibold">NIST SP 800-218</span>
+                <span className="px-3 py-1 bg-brand-banner text-blue-800 dark:bg-blue-900 dark:text-blue-100 rounded text-sm font-semibold">NIST SP 800-218</span>
                 Secure Software Development Framework (SSDF)
               </h3>
               <p className="text-sm text-gray-600 mb-4 italic">
@@ -1271,9 +1271,9 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="pt-6 border-t border-gray-200">
+            <div className="pt-6 border-t border-brand-border">
               <h3 className="text-lg font-bold text-gray-800 mb-3">Additional Compliance Context</h3>
-              <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+              <div className="bg-brand-banner p-4 rounded-lg border-l-4 border-blue-500">
                 <p className="text-sm text-gray-700 leading-relaxed mb-3">
                   <strong>Executive Order 14028:</strong> This dashboard supports compliance with <a href="https://www.govinfo.gov/app/details/DCPD-202100401" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">EO 14028 "Improving the Nation's Cybersecurity"</a> (May 2021), which mandates federal agencies to implement secure software development practices aligned with <a href="#nist-800-218" className="text-blue-600 hover:underline">NIST SP 800-218</a>.
                 </p>

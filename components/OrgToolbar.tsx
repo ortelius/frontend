@@ -128,7 +128,7 @@ export default function OrgToolbar({
               aria-pressed={active}
               className={`h-9 px-3 rounded-full border text-[13px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                 active
-                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                  ? 'bg-brand-banner text-blue-700 border-brand-border'
                   : 'bg-[#ffffff] dark:bg-[#161b22] text-gray-600 border-gray-300 hover:bg-gray-50'
               }`}
             >

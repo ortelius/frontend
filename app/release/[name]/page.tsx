@@ -211,7 +211,7 @@ export default function ReleaseVersionDetailPage() {
   }
 
   const renderLayout = (content: React.ReactNode) => (
-    <div className="flex overflow-hidden bg-white dark:bg-[#0f172a] w-full">
+    <div className="flex overflow-hidden bg-brand-card dark:bg-[#0f172a] w-full">
       <Sidebar 
         filters={{
           vulnerabilityScore: selectedSeverities,
@@ -414,7 +414,7 @@ export default function ReleaseVersionDetailPage() {
   const dependencyCount = release.dependency_count ?? 0
 
   return (
-    <div className="flex overflow-hidden bg-white dark:bg-[#0f172a] w-full">
+    <div className="flex overflow-hidden bg-brand-card dark:bg-[#0f172a] w-full">
       <Sidebar 
         filters={{
           vulnerabilityScore: selectedSeverities,
@@ -478,7 +478,7 @@ export default function ReleaseVersionDetailPage() {
                       el.style.display = 'block'
                     }
                   }}
-                  className="flex items-center gap-1.5 text-sm px-3 py-1.5 border border-gray-200 rounded-md bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 text-sm px-3 py-1.5 border border-brand-border rounded-md bg-brand-card text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors cursor-pointer"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                   {timeline.length} versions
@@ -487,9 +487,9 @@ export default function ReleaseVersionDetailPage() {
                 <div
                   id="version-popover"
                   style={{ display: 'none', position: 'fixed', zIndex: 9999, width: '480px' }}
-                  className="bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden"
+                  className="bg-brand-card border border-brand-border rounded-lg shadow-lg overflow-hidden"
                 >
-                  <div className="grid text-xs font-medium text-gray-500 bg-gray-50 border-b border-gray-100 px-3 py-2" style={{ gridTemplateColumns: '1fr 72px 36px 36px 36px 36px 52px' }}>
+                  <div className="grid text-xs font-medium text-gray-500 bg-gray-50 border-b border-brand-border px-3 py-2" style={{ gridTemplateColumns: '1fr 72px 36px 36px 36px 36px 52px' }}>
                     <span>Version</span>
                     <span>Built</span>
                     <span className="text-red-600 text-center">Crit</span>
@@ -509,7 +509,7 @@ export default function ReleaseVersionDetailPage() {
                             const el = document.getElementById('version-popover')
                             if (el) el.style.display = 'none'
                           }}
-                          className={`grid items-center px-3 py-2 cursor-pointer text-xs border-b border-gray-50 transition-colors ${isSelected ? 'bg-blue-50' : 'hover:bg-gray-50'}`}
+                          className={`grid items-center px-3 py-2 cursor-pointer text-xs border-b border-gray-50 transition-colors ${isSelected ? 'bg-brand-banner' : 'hover:bg-gray-50'}`}
                           style={{ gridTemplateColumns: '1fr 72px 36px 36px 36px 36px 52px' }}
                         >
                           <span className="flex items-center gap-1.5 font-medium truncate pr-2" style={{ color: isSelected ? '#185FA5' : 'inherit' }}>
@@ -547,7 +547,7 @@ export default function ReleaseVersionDetailPage() {
 
 
           {/* SUMMARY GRID - ADDED export-card */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-center bg-white p-4 rounded-lg border border-gray-200 shadow-sm export-card">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-center bg-brand-card p-4 rounded-lg border border-brand-border shadow-sm export-card">
             <div>
               <p className="text-xs text-gray-600 flex justify-center items-center gap-1">
                 <ThreatIntelligence size={16} color="rgb(185, 28, 28)" />
@@ -584,12 +584,12 @@ export default function ReleaseVersionDetailPage() {
           </div>
 
           {/* SYNCED ENDPOINTS SECTION - ADDED export-card */}
-          <section className="mt-6 p-4 border rounded-lg bg-white shadow-sm export-card">
+          <section className="mt-6 p-4 border rounded-lg bg-brand-card shadow-sm export-card">
             <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
               <LinkIcon sx={{ width: 20, height: 20, color: 'rgb(37, 99, 235)' }} /> 
               Deployment Endpoints ({syncedEndpointsList.length})
             </h3>
-            <div className="overflow-x-auto border rounded-lg bg-white">
+            <div className="overflow-x-auto border rounded-lg bg-brand-card">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-100">
                   <tr>
@@ -625,7 +625,7 @@ export default function ReleaseVersionDetailPage() {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={4} className="px-4 py-8 text-center bg-white">
+                      <td colSpan={4} className="px-4 py-8 text-center bg-brand-card">
                         <p className="text-gray-500 font-medium text-lg">No deployment endpoints found for this release.</p>
                       </td>
                     </tr>
@@ -636,7 +636,7 @@ export default function ReleaseVersionDetailPage() {
           </section>
 
           {/* VULNERABILITY TABLE - ADDED export-card */}
-          <div className="overflow-auto border rounded-lg max-h-96 bg-white export-card"> 
+          <div className="overflow-auto border rounded-lg max-h-96 bg-brand-card export-card"> 
             {combinedData.length > 0 ? (
               <table className="w-full table-auto min-w-[700px]">
                 <thead className="bg-gray-100 sticky top-0 z-10">
@@ -678,7 +678,7 @@ export default function ReleaseVersionDetailPage() {
                               ? 'bg-orange-100 text-orange-800'
                               : row.severity === 'medium'
                               ? 'bg-yellow-100 text-yellow-800'
-                              : 'bg-blue-100 text-blue-800'
+                              : 'bg-brand-banner text-blue-800'
                           } flex items-center gap-1 w-fit`}>
                             {row.severity === 'critical' ? (
                                 <Bomb size={12} color="rgb(185, 28, 28)" />
@@ -720,7 +720,7 @@ export default function ReleaseVersionDetailPage() {
                 </thead>
                 <tbody>
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center bg-white">
+                    <td colSpan={7} className="px-4 py-8 text-center bg-brand-card">
                       <p className="text-gray-500 font-medium text-lg">No data found matching current filters.</p>
                     </td>
                   </tr>
@@ -730,7 +730,7 @@ export default function ReleaseVersionDetailPage() {
           </div>
 
           {/* SOURCE & BUILD SECTION - ADDED export-card */}
-          <section className="mt-6 p-4 border rounded-lg bg-white shadow-sm export-card">
+          <section className="mt-6 p-4 border rounded-lg bg-brand-card shadow-sm export-card">
             <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
                 <BuildIcon sx={{ width: 20, height: 20, color: 'rgb(100, 116, 139)' }} />
                 Source & Build Details
@@ -804,7 +804,7 @@ export default function ReleaseVersionDetailPage() {
           </section>
 
           {/* OPENSSF SCORECARD SECTION - ADDED export-card */}
-          <section className="mt-6 p-4 border rounded-lg bg-white shadow-sm export-card">
+          <section className="mt-6 p-4 border rounded-lg bg-brand-card shadow-sm export-card">
             <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
               <SecurityIcon sx={{ width: 20, height: 20, color: 'rgb(22, 163, 74)' }} />
               OpenSSF Scorecard
@@ -825,7 +825,7 @@ export default function ReleaseVersionDetailPage() {
                         <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Reason</th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
+                    <tbody className="bg-brand-card divide-y divide-gray-200">
                       {release.scorecard_result.Checks.map((check, idx) => (
                         <tr key={idx} className="hover:bg-gray-50">
                           <td className="px-4 py-2 align-top whitespace-normal text-sm text-gray-900">

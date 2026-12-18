@@ -153,7 +153,7 @@ export default function PostDeploymentExposurePage() {
   const netChange = changes.reduce((s, c) => s + (c.delta ?? 0), 0)
 
   const Card = ({ title, value, note, icon: Icon, colorClass }: any) => (
-    <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col h-full">
+    <div className="bg-brand-card p-5 rounded-xl border border-brand-border shadow-sm flex flex-col h-full">
       <div className={`p-2 rounded-lg w-fit mb-2 bg-gray-50 ${colorClass}`}>
         <Icon />
       </div>
@@ -166,7 +166,7 @@ export default function PostDeploymentExposurePage() {
   const thClass = 'px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider'
 
   return (
-    <div className="flex-1 px-6 py-6 overflow-y-auto bg-[#dbeafe] dark:bg-[#0f172a] space-y-6">
+    <div className="flex-1 px-6 py-6 overflow-y-auto bg-brand-bg space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
           <GppMaybeIcon sx={{ fontSize: 32 }} className="text-blue-800" />
@@ -221,7 +221,7 @@ export default function PostDeploymentExposurePage() {
           <CriticalHighEndpointTable />
 
           {/* Change since the previous release */}
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+          <div className="bg-brand-card rounded-xl border border-brand-border shadow-sm p-5">
             <h2 className="text-lg font-bold text-gray-900 mb-1">Change Since the Previous Release</h2>
             <p className="text-sm text-gray-500 mb-3">
               For each deployed release: critical + high findings on the deployed version compared with the version built before it.
@@ -242,7 +242,7 @@ export default function PostDeploymentExposurePage() {
                       <th className={`${thClass} text-right`}>Endpoints</th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white">
+                  <tbody className="bg-brand-card">
                     {changes.map(c => (
                       <tr key={c.name} className="border-b hover:bg-gray-50">
                         <td className="px-4 py-2 text-sm">

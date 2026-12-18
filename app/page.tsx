@@ -172,7 +172,7 @@ function OrgCard({
   const dash = '–'
   const numberOrDash = (n: number | null | undefined) => (n == null ? dash : formatCount(n))
 
-  const dividerClass = 'border-t border-gray-100 dark:border-[#30363d]'
+  const dividerClass = 'border-t border-brand-border dark:border-[#30363d]'
   const labelClass = 'text-sm text-gray-500 dark:text-[#8b949e]'
   const valueClass = 'text-sm font-semibold text-gray-900 dark:text-[#f0f6fc] tabular-nums'
 
@@ -192,10 +192,10 @@ function OrgCard({
       onKeyDown={isPending ? undefined : handleKeyDown}
       role={isPending ? undefined : 'link'}
       tabIndex={isPending ? undefined : 0}
-      className={`bg-white dark:bg-[#161b22] rounded-xl border shadow-sm p-5 transition flex flex-col ${
+      className={`bg-brand-card rounded-xl border shadow-sm p-5 transition flex flex-col ${
         isPending
-          ? 'border-blue-200 dark:border-blue-900/50 opacity-75 cursor-default'
-          : 'border-gray-200 dark:border-[#30363d] hover:border-gray-300 dark:hover:border-[#484f58] hover:shadow-md cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
+          ? 'border-brand-border dark:border-blue-900/50 opacity-75 cursor-default'
+          : 'border-brand-border dark:border-[#30363d] hover:border-gray-300 dark:hover:border-[#484f58] hover:shadow-md cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
       }`}
     >
       {/* ── Card header ── */}
@@ -203,7 +203,7 @@ function OrgCard({
         <div className="flex items-center gap-3 min-w-0">
           <div
             className={`h-11 w-11 rounded-lg flex items-center justify-center flex-shrink-0 text-[14px] font-semibold ${
-              isPending ? 'bg-blue-50 text-blue-400' : 'bg-blue-50 text-blue-600'
+              isPending ? 'bg-brand-banner text-blue-400' : 'bg-brand-banner text-blue-600'
             }`}
             aria-hidden="true"
           >
@@ -274,7 +274,7 @@ function OrgCard({
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-semibold whitespace-nowrap transition-colors ${
                 isMonitoring
                   ? 'border-red-400 text-red-700 bg-transparent hover:bg-red-50 dark:border-red-500/60 dark:text-red-400 dark:hover:bg-red-950/30'
-                  : 'border-blue-600 text-blue-700 bg-transparent hover:bg-blue-50 dark:border-[#58a6ff] dark:text-[#58a6ff] dark:hover:bg-[#21262d]'
+                  : 'border-blue-600 text-blue-700 bg-transparent hover:bg-brand-banner dark:border-[#58a6ff] dark:text-[#58a6ff] dark:hover:bg-[#21262d]'
               }`}
             >
               {isMonitoring ? (
@@ -290,7 +290,7 @@ function OrgCard({
 
       {isImportPending ? (
         <div className={`space-y-3 pt-4 ${dividerClass}`}>
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 w-fit">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-brand-banner border border-brand-border w-fit">
             <HourglassEmptyIcon sx={{ fontSize: 14 }} className="text-blue-500 animate-pulse" />
             <span className="text-xs font-medium text-blue-700">Waiting on import…</span>
           </div>
@@ -301,7 +301,7 @@ function OrgCard({
         </div>
       ) : isPending ? (
         <div className={`space-y-3 pt-4 ${dividerClass}`}>
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 w-fit">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-brand-banner border border-brand-border w-fit">
             <HourglassEmptyIcon sx={{ fontSize: 14 }} className="text-blue-500 animate-pulse" />
             <span className="text-xs font-medium text-blue-700">Awaiting first scan</span>
           </div>
@@ -651,7 +651,7 @@ function ProjectsPageInner() {
         isLoggedIn={isLoggedIn}
         hideOrgVisibility={view === 'mine'}
       />
-      <MainLayoutWrapper backgroundClassName="bg-[#dbeafe] dark:bg-[#0f172a]">
+      <MainLayoutWrapper backgroundClassName="bg-brand-bg">
         <div className="px-6 py-6 min-h-full">
           <div className="mb-6">
             <div>
@@ -675,7 +675,7 @@ function ProjectsPageInner() {
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold border transition-colors ${
                     view === 'mine'
                       ? 'bg-blue-700 border-blue-700 text-white!'
-                      : 'bg-white border-gray-300 text-gray-700! hover:bg-gray-50'
+                      : 'bg-brand-card border-gray-300 text-gray-700! hover:bg-gray-50'
                   }`}
                 >
                   <LayersIcon sx={{ fontSize: 18 }} aria-hidden="true" />
@@ -687,7 +687,7 @@ function ProjectsPageInner() {
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold border transition-colors ${
                     view === 'discover'
                       ? 'bg-blue-700 border-blue-700 text-white!'
-                      : 'bg-white border-gray-300 text-gray-700! hover:bg-gray-50'
+                      : 'bg-brand-card border-gray-300 text-gray-700! hover:bg-gray-50'
                   }`}
                 >
                   <ExploreIcon sx={{ fontSize: 18 }} aria-hidden="true" />
@@ -709,7 +709,7 @@ function ProjectsPageInner() {
               {error}
             </div>
           ) : hasNoSoftware ? (
-            <div className="text-center py-12 px-6 bg-white rounded-xl border border-gray-200 border-dashed">
+            <div className="text-center py-12 px-6 bg-brand-card rounded-xl border border-brand-border border-dashed">
               <LayersIcon sx={{ fontSize: 48 }} className="text-gray-300" aria-hidden="true" />
               <h2 className="mt-2 text-xl font-semibold text-gray-900">Build Your Software Collection</h2>
               <p className="mt-2 mx-auto max-w-xl text-sm text-gray-600">
@@ -724,7 +724,7 @@ function ProjectsPageInner() {
               </Link>
             </div>
           ) : filteredData.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-xl border border-gray-200 border-dashed">
+            <div className="text-center py-12 bg-brand-card rounded-xl border border-brand-border border-dashed">
               <BusinessIcon className="mx-auto h-12 w-12 text-gray-300" />
               {noViewsSelected ? (
                 <>
@@ -770,7 +770,7 @@ function ProjectsPageInner() {
             aria-modal="true"
             aria-labelledby="remove-software-title"
             aria-describedby="remove-software-desc"
-            className="w-full max-w-md rounded-xl bg-white dark:bg-[#161b22] border border-gray-200 dark:border-[#30363d] p-6 shadow-xl"
+            className="w-full max-w-md rounded-xl bg-brand-card dark:bg-[#161b22] border border-brand-border dark:border-[#30363d] p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="remove-software-title" className="text-lg font-semibold text-gray-900 dark:text-[#e6edf3]">
@@ -784,7 +784,7 @@ function ProjectsPageInner() {
               <button
                 type="button"
                 onClick={() => setConfirmRemoveOrg(null)}
-                className="px-4 py-2 rounded-md text-sm font-semibold border border-gray-300 text-gray-700! bg-white hover:bg-gray-50 dark:bg-transparent dark:border-[#30363d] dark:text-[#e6edf3]! dark:hover:bg-[#21262d]"
+                className="px-4 py-2 rounded-md text-sm font-semibold border border-gray-300 text-gray-700! bg-brand-card hover:bg-gray-50 dark:bg-transparent dark:border-[#30363d] dark:text-[#e6edf3]! dark:hover:bg-[#21262d]"
               >
                 Cancel
               </button>

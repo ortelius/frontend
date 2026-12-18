@@ -135,7 +135,7 @@ export default function CriticalHighEndpointTable() {
   const thClass = 'px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider'
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+    <div className="bg-brand-card rounded-xl border border-brand-border shadow-sm p-5">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-lg font-bold text-gray-900">Critical &amp; High Risk Vulnerabilities by Endpoint</h2>
         {!loading && !error && (
@@ -166,14 +166,14 @@ export default function CriticalHighEndpointTable() {
               </tr>
             </thead>
             {groups.map(group => (
-              <tbody key={group.name} className="bg-white">
+              <tbody key={group.name} className="bg-brand-card">
                 {/* Endpoint header: name, counts, last sync, link */}
-                <tr className="bg-blue-50 border-t-2 border-blue-200">
+                <tr className="bg-brand-banner border-t-2 border-brand-border">
                   <td colSpan={4} className="px-4 py-2">
                     <div className="flex items-center gap-3 flex-wrap">
                       <span className="text-sm font-bold text-gray-900">{group.name}</span>
                       {group.type && (
-                        <span className="text-xs px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">{group.type}</span>
+                        <span className="text-xs px-1.5 py-0.5 rounded bg-brand-banner text-blue-700">{group.type}</span>
                       )}
                       <span className="text-xs font-semibold text-red-600">{group.critical} critical</span>
                       <span className="text-xs font-semibold text-orange-600">{group.high} high</span>

@@ -82,7 +82,7 @@ export default function EndpointsModal({ isOpen, onClose, releaseName, releaseVe
     if (statusLower === 'inactive' || statusLower === 'stopped') return 'text-gray-800 bg-gray-100'
     if (statusLower === 'error' || statusLower === 'failed') return 'text-red-800 bg-red-100'
     if (statusLower === 'warning') return 'text-yellow-800 bg-yellow-100'
-    return 'text-blue-800 bg-blue-100'
+    return 'text-blue-800 bg-brand-banner'
   }
 
   return (
@@ -92,8 +92,8 @@ export default function EndpointsModal({ isOpen, onClose, releaseName, releaseVe
 
         <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
-        <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
-          <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <div className="inline-block align-bottom bg-brand-card rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
+          <div className="bg-brand-card px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="text-2xl font-bold text-gray-900" id="modal-title">
@@ -142,7 +142,7 @@ export default function EndpointsModal({ isOpen, onClose, releaseName, releaseVe
                   {endpoints.map((endpoint, index) => (
                     <div 
                       key={index} 
-                      className="border border-gray-200 rounded-lg p-4 hover:border-gray-400 hover:shadow-md transition-all cursor-pointer bg-white flex flex-col h-full"
+                      className="border border-brand-border rounded-lg p-4 hover:border-gray-400 hover:shadow-md transition-all cursor-pointer bg-brand-card flex flex-col h-full"
                     >
                       {/* Top Section: Name and URL */}
                       <div className="flex items-start justify-between mb-2">
@@ -179,7 +179,7 @@ export default function EndpointsModal({ isOpen, onClose, releaseName, releaseVe
                               </span>
                             )}
                             {endpoint.total_vulnerabilities?.low > 0 && (
-                              <span className="flex items-center gap-1.5 px-2 py-0.5 bg-blue-100 text-blue-800 rounded text-xs font-bold">
+                              <span className="flex items-center gap-1.5 px-2 py-0.5 bg-brand-banner text-blue-800 rounded text-xs font-bold">
                                 <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
                                 {endpoint.total_vulnerabilities.low} L
                               </span>
@@ -197,7 +197,7 @@ export default function EndpointsModal({ isOpen, onClose, releaseName, releaseVe
                       </div>
 
                       {/* Footer Section: Status */}
-                      <div className="flex items-center gap-4 text-xs text-gray-600 pt-2 border-t border-gray-100 mt-auto">
+                      <div className="flex items-center gap-4 text-xs text-gray-600 pt-2 border-t border-brand-border mt-auto">
                         <div className="flex items-center gap-1">
                           <span className={`px-2 py-0.5 rounded text-xs font-medium ${getStatusColor(endpoint.status)}`}>
                             {endpoint.status}
@@ -220,7 +220,7 @@ export default function EndpointsModal({ isOpen, onClose, releaseName, releaseVe
             <button
               type="button"
               onClick={onClose}
-              className="w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
+              className="w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-brand-card text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
             >
               Close
             </button>

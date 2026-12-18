@@ -54,9 +54,9 @@ export default function UserMenu() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-2 w-64 rounded-lg border border-gray-200 bg-[#ffffff] dark:bg-[#161b22] shadow-lg z-50 overflow-hidden"
+          className="absolute right-0 top-full mt-2 w-64 rounded-lg border border-brand-border bg-[#ffffff] dark:bg-[#161b22] shadow-lg z-50 overflow-hidden"
         >
-          <div className="px-4 py-3 border-b border-gray-100">
+          <div className="px-4 py-3 border-b border-brand-border">
             <div className="text-[14px] font-medium text-gray-900 truncate">{displayName}</div>
             {user.email && user.email !== displayName && (
               <div className="text-[12px] text-gray-500 truncate">{user.email}</div>

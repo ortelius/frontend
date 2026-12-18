@@ -471,7 +471,7 @@ export default function WelcomePage() {
 
   if (!user) return null
 
-  const pageBg = isDark ? 'bg-[#0f172a]' : 'bg-[#dbeafe]'
+  const pageBg = isDark ? 'bg-[#0f172a]' : 'bg-brand-bg'
   const cardStyle = {
     backgroundColor: isDark ? '#161b22' : '#ffffff',
     borderColor: isDark ? '#30363d' : '#e5e7eb',
@@ -523,8 +523,8 @@ export default function WelcomePage() {
         {/* Private repos — connect the GitHub App, pick repos, map GitOps repos to runtime endpoints */}
         {(() => {
           const stepCircle = 'flex items-center justify-center shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white! text-sm font-bold'
-          const dividerClass = isDark ? 'border-[#30363d]' : 'border-gray-200'
-          const panelClass = `rounded-lg border ${isDark ? 'border-[#30363d] bg-[#0d1117]' : 'border-gray-200 bg-white'}`
+          const dividerClass = isDark ? 'border-[#30363d]' : 'border-brand-border'
+          const panelClass = `rounded-lg border ${isDark ? 'border-[#30363d] bg-[#0d1117]' : 'border-brand-border bg-brand-card'}`
           const pillGreen = isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
           // Repos that get a mapping row: ones about to be imported, plus ones already imported.
           const mappableRepos = githubRepos.filter(
@@ -665,7 +665,7 @@ export default function WelcomePage() {
 
                     {selectedRepos.size > 0 && (
                       <span className={`inline-block mt-3 px-3 py-1.5 rounded-md text-sm font-semibold ${
-                        isDark ? 'bg-blue-900/30 text-blue-300' : 'bg-blue-100 text-blue-700'
+                        isDark ? 'bg-blue-900/30 text-blue-300' : 'bg-brand-banner text-blue-700'
                       }`}>
                         {selectedRepos.size} {selectedRepos.size === 1 ? 'repository' : 'repositories'} selected to add
                       </span>
@@ -780,7 +780,7 @@ export default function WelcomePage() {
             {!checkingFavorites && (
               <div className="flex items-center gap-2 flex-wrap">
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
-                  isDark ? 'bg-blue-900/20 text-blue-300 border-blue-900/50' : 'bg-blue-100 text-blue-800 border-blue-200'
+                  isDark ? 'bg-blue-900/20 text-blue-300 border-blue-900/50' : 'bg-brand-banner text-blue-800 border-brand-border'
                 }`}>
                   <CheckCircleIcon sx={{ fontSize: 14 }} /> {totalPublicRepoCount} public {totalPublicRepoCount === 1 ? 'repo' : 'repos'} under vulnerability monitoring
                 </span>
@@ -826,9 +826,9 @@ export default function WelcomePage() {
           </div>
 
           {searchResults.length > 0 && (
-            <div className={`rounded-md border divide-y max-h-56 overflow-y-auto mb-3 ${isDark ? 'border-[#30363d] divide-[#30363d]' : 'border-gray-200 divide-gray-100'}`}>
+            <div className={`rounded-md border divide-y max-h-56 overflow-y-auto mb-3 ${isDark ? 'border-[#30363d] divide-[#30363d]' : 'border-brand-border divide-gray-100'}`}>
               {searchResults.map((r, i) => (
-                <div key={i} className={`flex items-center justify-between px-3 py-2 text-sm ${isDark ? 'bg-[#161b22]' : 'bg-white'}`}>
+                <div key={i} className={`flex items-center justify-between px-3 py-2 text-sm ${isDark ? 'bg-[#161b22]' : 'bg-brand-card'}`}>
                   <div className="min-w-0">
                     <span className={`font-semibold ${textClass}`}>{r.owner}/{r.name}</span>
                     {r.description && <p className={`text-xs truncate mt-0.5 ${mutedClass}`}>{r.description}</p>}
