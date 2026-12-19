@@ -623,7 +623,7 @@ export default function WelcomePage() {
                               checked={selectedRepos.has(repo.full_name)}
                               disabled={alreadyImported}
                               onChange={() => toggleRepoSelection(repo.full_name)}
-                              className="shrink-0 w-4 h-4"
+                              className="shrink-0 w-4 h-4 accent-brand-nav"
                             />
                             {repo.private ? (
                               <LockIcon sx={{ fontSize: 18 }} className={mutedClass} />

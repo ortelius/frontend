@@ -88,10 +88,10 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
       : 'bg-brand-card border-gray-300 text-gray-900 focus:ring-blue-500 placeholder-gray-400'
   }`
 
-  const checkboxClasses = `w-3.5 h-3.5 border rounded focus:ring-blue-500 ${
+  const checkboxClasses = `w-3.5 h-3.5 border rounded accent-brand-nav focus:ring-brand-nav ${
     isDark
-      ? 'bg-[#0f172a] border-[#64748b] text-[#58a6ff] checked:bg-[#58a6ff] checked:border-[#58a6ff]'
-      : 'bg-brand-card border-gray-300 text-blue-600 checked:bg-blue-600 checked:border-blue-600'
+      ? 'bg-[#0f172a] border-[#64748b] text-brand-nav checked:bg-brand-nav checked:border-brand-nav'
+      : 'bg-brand-card border-gray-300 text-brand-nav checked:bg-brand-nav checked:border-brand-nav'
   }`
 
   const NavItem = ({ label, subLabel, icon: Icon, path }: any) => {
