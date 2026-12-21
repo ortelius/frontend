@@ -17,7 +17,7 @@ interface Props {
   customReady: boolean
 }
 
-// Filter sidebar for the Open-Source Vulnerability Exposure Index. It follows the look
+// Filter sidebar for the New Open Source CVE Exposure. It follows the look
 // and behavior of the shared Sidebar: same width, colors, "Filters" header with a Clear
 // link, and it hides when the sidebar is collapsed from the header.
 export default function ExposureFilterSidebar ({ filters, setFilters, options, customReady }: Props) {
