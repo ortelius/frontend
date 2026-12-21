@@ -82,17 +82,17 @@ export default function OrgMembers({ orgName, isOwner, currentUsername }: OrgMem
   const [actionMessage, setActionMessage] = useState('')
 
   const card = {
-    backgroundColor: isDark ? '#161b22' : '#ffffff',
-    borderColor: isDark ? '#30363d' : '#e5e7eb',
+    backgroundColor: isDark ? 'var(--color-brand-card)' : 'var(--color-brand-card)',
+    borderColor: isDark ? 'var(--color-brand-border)' : 'var(--color-brand-border)',
   }
   const textPrimary = isDark ? '#f0f6fc' : '#111827'
-  const textSecondary = isDark ? '#8b949e' : '#6b7280'
+  const textSecondary = isDark ? 'var(--color-brand-muted)' : '#6b7280'
   const inputStyle = {
-    backgroundColor: isDark ? '#0d1117' : '#ffffff',
-    borderColor: isDark ? '#30363d' : '#d1d5db',
-    color: isDark ? '#e6edf3' : '#111827',
+    backgroundColor: isDark ? 'var(--color-brand-inset)' : 'var(--color-brand-card)',
+    borderColor: isDark ? 'var(--color-brand-border)' : 'var(--color-brand-border)',
+    color: isDark ? 'var(--color-brand-text)' : '#111827',
   }
-  const rowBg = { backgroundColor: isDark ? '#0d1117' : '#f9fafb' }
+  const rowBg = { backgroundColor: isDark ? 'var(--color-brand-inset)' : 'var(--color-brand-bg)' }
 
   const fetchMembers = useCallback(async () => {
     if (!orgName) return
@@ -233,11 +233,11 @@ export default function OrgMembers({ orgName, isOwner, currentUsername }: OrgMem
       case 'owner':
         return 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'
       case 'admin':
-        return 'bg-brand-banner dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+        return 'bg-brand-banner dark:bg-blue-900/30 text-brand-link-hover dark:text-blue-300'
       case 'editor':
         return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
       default:
-        return 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300'
+        return 'bg-brand-bg dark:bg-gray-800 text-gray-600 dark:text-gray-300'
     }
   }
 
@@ -264,7 +264,7 @@ export default function OrgMembers({ orgName, isOwner, currentUsername }: OrgMem
 
       {loading ? (
         <div className="flex items-center gap-2 text-sm py-4" style={{ color: textSecondary }}>
-          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600" />
+          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-brand-link" />
           Loading members...
         </div>
       ) : (
@@ -337,7 +337,7 @@ export default function OrgMembers({ orgName, isOwner, currentUsername }: OrgMem
                         onClick={() => handleResend(pending.token!, pending.email)}
                         disabled={actionLoading === `resend:${pending.token}`}
                         title="Resend invitation email"
-                        className="p-1.5 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 text-blue-600 dark:text-blue-400 disabled:opacity-50"
+                        className="p-1.5 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 text-brand-link dark:text-brand-link disabled:opacity-50"
                       >
                         <MailOutlineIcon sx={{ fontSize: 16 }} />
                       </button>
@@ -435,7 +435,7 @@ export default function OrgMembers({ orgName, isOwner, currentUsername }: OrgMem
                 <button
                   type="submit"
                   disabled={inviteStatus === 'saving' || !inviteUsername.trim()}
-                  className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-brand-link hover:bg-blue-700 text-white text-sm font-medium disabled:opacity-50"
                 >
                   {inviteStatus === 'saving' ? 'Sending...' : 'Send Invite'}
                 </button>

@@ -105,7 +105,7 @@ export default function OrgToolbar({
           onChange={e => updateFilters(prev => ({ ...prev, name: e.target.value }))}
           placeholder="Search organizations"
           aria-label="Search organizations"
-          className="w-full h-9 pl-9 pr-8 text-[13px] rounded-md border border-gray-300 bg-[#ffffff] dark:bg-[#0d1117] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full h-9 pl-9 pr-8 text-[13px] rounded-md border border-brand-border bg-brand-card dark:bg-brand-inset text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-link"
         />
         {filters.name !== '' && (
           <button
@@ -126,10 +126,10 @@ export default function OrgToolbar({
               key={opt.key}
               onClick={() => toggleView(opt.key)}
               aria-pressed={active}
-              className={`h-9 px-3 rounded-full border text-[13px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+              className={`h-9 px-3 rounded-full border text-[13px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-link ${
                 active
-                  ? 'bg-brand-banner text-blue-700 border-brand-border'
-                  : 'bg-[#ffffff] dark:bg-[#161b22] text-gray-600 border-gray-300 hover:bg-gray-50'
+                  ? 'bg-brand-banner text-brand-link-hover border-brand-border'
+                  : 'bg-brand-card dark:bg-brand-card text-gray-600 border-brand-border hover:bg-brand-bg'
               }`}
             >
               {opt.label}
@@ -139,7 +139,7 @@ export default function OrgToolbar({
         {hasActiveFilters && (
           <button
             onClick={clearAll}
-            className="h-9 px-2 text-[13px] font-medium text-blue-600 hover:text-blue-700 hover:underline"
+            className="h-9 px-2 text-[13px] font-medium text-brand-link hover:text-brand-link-hover hover:underline"
           >
             Clear
           </button>
@@ -155,7 +155,7 @@ export default function OrgToolbar({
           <select
             value={sortBy}
             onChange={e => onSortChange(e.target.value as OrgSortKey)}
-            className="h-9 pl-3 pr-8 text-[13px] rounded-md border border-gray-300 bg-[#ffffff] dark:bg-[#0d1117] text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-9 pl-3 pr-8 text-[13px] rounded-md border border-brand-border bg-brand-card dark:bg-brand-inset text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-link"
           >
             {ORG_SORT_OPTIONS.map(opt => (
               <option key={opt.value} value={opt.value}>

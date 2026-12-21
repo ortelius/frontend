@@ -10,7 +10,7 @@ interface MainLayoutWrapperProps {
 
 export default function MainLayoutWrapper({
   children,
-  backgroundClassName = 'bg-brand-card dark:bg-[#0f172a]',
+  backgroundClassName = 'bg-brand-bg',
 }: MainLayoutWrapperProps) {
   return (
     <main 

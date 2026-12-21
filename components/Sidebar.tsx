@@ -84,14 +84,14 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
 
   const inputClasses = `w-full px-2 py-1.5 text-sm border rounded-md focus:outline-none focus:ring-1 ${
     isDark 
-      ? 'bg-[#0f172a] border-[#475569] text-[#e6edf3] focus:ring-[#58a6ff] placeholder-gray-600' 
-      : 'bg-brand-card border-gray-300 text-gray-900 focus:ring-blue-500 placeholder-gray-400'
+      ? 'bg-brand-bg border-[#475569] text-brand-text focus:ring-brand-link placeholder-gray-600' 
+      : 'bg-brand-card border-brand-border text-gray-900 focus:ring-brand-link placeholder-gray-400'
   }`
 
   const checkboxClasses = `w-3.5 h-3.5 border rounded accent-brand-nav focus:ring-brand-nav ${
     isDark
-      ? 'bg-[#0f172a] border-[#64748b] text-brand-nav checked:bg-brand-nav checked:border-brand-nav'
-      : 'bg-brand-card border-gray-300 text-brand-nav checked:bg-brand-nav checked:border-brand-nav'
+      ? 'bg-brand-bg border-[#64748b] text-brand-nav checked:bg-brand-nav checked:border-brand-nav'
+      : 'bg-brand-card border-brand-border text-brand-nav checked:bg-brand-nav checked:border-brand-nav'
   }`
 
   const NavItem = ({ label, subLabel, icon: Icon, path }: any) => {
@@ -102,16 +102,16 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
         title={!isExpanded ? label : ''}
         className={`
           group flex items-center px-3 py-2 text-base font-medium transition-colors relative rounded-md mx-2
-          ${active ? 'bg-brand-banner dark:bg-blue-600/10 text-blue-600 dark:text-blue-500' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/50 hover:text-gray-900 dark:hover:text-white'}
+          ${active ? 'bg-brand-banner dark:bg-brand-link/10 text-brand-link dark:text-brand-link' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/50 hover:text-gray-900 dark:hover:text-white'}
           ${!isExpanded ? 'justify-center' : ''}
         `}
       >
-        {active && <div className="absolute left-0 top-0 bottom-0 w-1 bg-blue-600 rounded-r-sm" />}
-        <Icon className={`w-6 h-6 flex-shrink-0 ${active ? 'text-blue-600 dark:text-blue-500' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200'} ${isExpanded ? 'mr-3' : ''}`} style={{ fontSize: '1.5rem' }} />
+        {active && <div className="absolute left-0 top-0 bottom-0 w-1 bg-brand-link rounded-r-sm" />}
+        <Icon className={`w-6 h-6 flex-shrink-0 ${active ? 'text-brand-link dark:text-brand-link' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200'} ${isExpanded ? 'mr-3' : ''}`} style={{ fontSize: '1.5rem' }} />
         {isExpanded && (
           <div className="flex flex-col min-w-0 overflow-hidden">
             <span className="truncate leading-tight">{label}</span>
-            {subLabel && <span className={`text-sm font-normal truncate mt-0.5 ${active ? 'text-blue-500 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'}`}>{subLabel}</span>}
+            {subLabel && <span className={`text-sm font-normal truncate mt-0.5 ${active ? 'text-brand-link dark:text-brand-link' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'}`}>{subLabel}</span>}
           </div>
         )}
       </Link>
@@ -189,7 +189,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
           onChange={() => toggleAllInGroup(category, allValues)}
           className={checkboxClasses}
         />
-        <span className="ml-2 text-sm font-medium text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">
+        <span className="ml-2 text-sm font-medium text-gray-700 dark:text-brand-text group-hover:text-gray-900 dark:group-hover:text-brand-text">
           All
         </span>
       </label>
@@ -267,13 +267,13 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
               className="flex items-center gap-2 hover:bg-white/60 dark:hover:bg-[#273449] p-1 -ml-1 rounded transition-colors"
             >
               <SettingsIcon sx={{ width: 18, height: 18, color: 'rgb(88, 166, 255)' }} />
-              <h3 className="font-semibold text-gray-900 dark:text-[#e6edf3] text-base">Filters</h3>
+              <h3 className="font-semibold text-gray-900 dark:text-brand-text text-base">Filters</h3>
               {isFiltersOpen ? <ExpandLessIcon sx={{ width: 18, height: 18 }} className="text-gray-500 dark:text-gray-400" /> : <ExpandMoreIcon sx={{ width: 18, height: 18 }} className="text-gray-500 dark:text-gray-400" />}
             </button>
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
-                className="text-sm text-blue-600 dark:text-[#58a6ff] hover:text-blue-700 dark:hover:text-[#79c0ff] font-medium"
+                className="text-sm text-brand-link dark:text-brand-link hover:text-brand-link-hover dark:hover:text-brand-link-hover font-medium"
               >
                 Clear
               </button>
@@ -284,7 +284,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
             <div className="space-y-6">
               {selectedCategory === 'orgs' && !hideOrgVisibility && (
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">View</label>
+                  <label className="text-sm font-semibold text-gray-700 dark:text-brand-text mb-2 block">View</label>
                   <div className="space-y-1.5">
                     {isLoggedIn && (
                       <label className="flex items-center cursor-pointer group">
@@ -294,7 +294,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                           onChange={() => handleCheckboxChange('orgVisibility', 'myOrgs')}
                           className={checkboxClasses}
                         />
-                        <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">My Private Orgs</span>
+                        <span className="ml-2 text-sm text-gray-700 dark:text-brand-text group-hover:text-gray-900 dark:group-hover:text-brand-text">My Private Orgs</span>
                       </label>
                     )}
                     {isLoggedIn && (
@@ -305,7 +305,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                           onChange={() => handleCheckboxChange('orgVisibility', 'favorites')}
                           className={checkboxClasses}
                         />
-                        <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">My Software</span>
+                        <span className="ml-2 text-sm text-gray-700 dark:text-brand-text group-hover:text-gray-900 dark:group-hover:text-brand-text">My Software</span>
                       </label>
                     )}
                     <label className="flex items-center cursor-pointer group">
@@ -315,14 +315,14 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                         onChange={() => handleCheckboxChange('orgVisibility', 'public')}
                         className={checkboxClasses}
                       />
-                      <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">Public</span>
+                      <span className="ml-2 text-sm text-gray-700 dark:text-brand-text group-hover:text-gray-900 dark:group-hover:text-brand-text">Public</span>
                     </label>
                   </div>
                 </div>
               )}
               {showNameFilter && (
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">Name</label>
+                  <label className="text-sm font-semibold text-gray-700 dark:text-brand-text mb-2 block">Name</label>
                   <input
                     type="text"
                     value={filters.name}
@@ -334,7 +334,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
               )}
               {showStatusFilters && (
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">Status</label>
+                  <label className="text-sm font-semibold text-gray-700 dark:text-brand-text mb-2 block">Status</label>
                   <div className="space-y-1.5">
                     {['active', 'inactive', 'error'].map(status => (
                       <label key={status} className="flex items-center cursor-pointer group">
@@ -344,7 +344,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                           onChange={() => handleCheckboxChange('status', status)}
                           className={checkboxClasses}
                         />
-                        <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3] capitalize">{status}</span>
+                        <span className="ml-2 text-sm text-gray-700 dark:text-brand-text group-hover:text-gray-900 dark:group-hover:text-brand-text capitalize">{status}</span>
                       </label>
                     ))}
                   </div>
@@ -353,7 +353,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
 
               {showVulnScoreFilter && (
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">Vulnerability Score</label>
+                  <label className="text-sm font-semibold text-gray-700 dark:text-brand-text mb-2 block">Vulnerability Score</label>
                   <div className="space-y-1.5">
                     <SelectAllRow category="vulnerabilityScore" allValues={['critical', 'high', 'medium', 'low', 'clean']} />
                     {['critical', 'high', 'medium', 'low', 'clean'].map(severity => (
@@ -364,7 +364,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                           onChange={() => handleCheckboxChange('vulnerabilityScore', severity)}
                           className={checkboxClasses}
                         />
-                        <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3] capitalize">{severity}</span>
+                        <span className="ml-2 text-sm text-gray-700 dark:text-brand-text group-hover:text-gray-900 dark:group-hover:text-brand-text capitalize">{severity}</span>
                       </label>
                     ))}
                   </div>
@@ -373,7 +373,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
 
               {showOpenSSFScoreFilter && (
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">OpenSSF Score</label>
+                  <label className="text-sm font-semibold text-gray-700 dark:text-brand-text mb-2 block">OpenSSF Score</label>
                   <div className="space-y-1.5">
                     <SelectAllRow category="openssfScore" allValues={['high', 'medium', 'low']} />
                     <label className="flex items-center cursor-pointer group">
@@ -383,7 +383,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                         onChange={() => handleCheckboxChange('openssfScore', 'high')}
                         className={checkboxClasses}
                       />
-                      <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">High (8.0+)</span>
+                      <span className="ml-2 text-sm text-gray-700 dark:text-brand-text group-hover:text-gray-900 dark:group-hover:text-brand-text">High (8.0+)</span>
                     </label>
                     <label className="flex items-center cursor-pointer group">
                       <input
@@ -392,7 +392,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                         onChange={() => handleCheckboxChange('openssfScore', 'medium')}
                         className={checkboxClasses}
                       />
-                      <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">Medium (6.0-7.9)</span>
+                      <span className="ml-2 text-sm text-gray-700 dark:text-brand-text group-hover:text-gray-900 dark:group-hover:text-brand-text">Medium (6.0-7.9)</span>
                     </label>
                     <label className="flex items-center cursor-pointer group">
                       <input
@@ -401,7 +401,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                         onChange={() => handleCheckboxChange('openssfScore', 'low')}
                         className={checkboxClasses}
                       />
-                      <span className="ml-2 text-sm text-gray-700 dark:text-[#e2e8f0] group-hover:text-gray-900 dark:group-hover:text-[#e6edf3]">Low (&lt;6.0)</span>
+                      <span className="ml-2 text-sm text-gray-700 dark:text-brand-text group-hover:text-gray-900 dark:group-hover:text-brand-text">Low (&lt;6.0)</span>
                     </label>
                   </div>
                 </div>
@@ -410,7 +410,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
               {showDetailFilters && (
                 <>
                   <div>
-                    <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">Package</label>
+                    <label className="text-sm font-semibold text-gray-700 dark:text-brand-text mb-2 block">Package</label>
                     <input
                       type="text"
                       value={filters.packageFilter || ''}
@@ -420,7 +420,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-semibold text-gray-700 dark:text-[#e2e8f0] mb-2 block">CVE ID</label>
+                    <label className="text-sm font-semibold text-gray-700 dark:text-brand-text mb-2 block">CVE ID</label>
                     <input
                       type="text"
                       value={filters.searchCVE || ''}

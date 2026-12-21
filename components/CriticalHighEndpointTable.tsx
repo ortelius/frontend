@@ -147,7 +147,7 @@ export default function CriticalHighEndpointTable() {
 
       {loading ? (
         <div className="flex items-center gap-3 py-6 text-sm text-gray-500">
-          <div className="inline-block animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+          <div className="inline-block animate-spin rounded-full h-5 w-5 border-b-2 border-brand-link"></div>
           Loading critical and high risk vulnerabilities...
         </div>
       ) : error ? (
@@ -157,7 +157,7 @@ export default function CriticalHighEndpointTable() {
       ) : (
         <div className="overflow-auto border rounded-lg max-h-[32rem]">
           <table className="min-w-full">
-            <thead className="bg-gray-100 sticky top-0 z-10">
+            <thead className="bg-brand-bg sticky top-0 z-10">
               <tr>
                 <th className={thClass}>Severity</th>
                 <th className={thClass}>CVE</th>
@@ -173,7 +173,7 @@ export default function CriticalHighEndpointTable() {
                     <div className="flex items-center gap-3 flex-wrap">
                       <span className="text-sm font-bold text-gray-900">{group.name}</span>
                       {group.type && (
-                        <span className="text-xs px-1.5 py-0.5 rounded bg-brand-banner text-blue-700">{group.type}</span>
+                        <span className="text-xs px-1.5 py-0.5 rounded bg-brand-banner text-brand-link-hover">{group.type}</span>
                       )}
                       <span className="text-xs font-semibold text-red-600">{group.critical} critical</span>
                       <span className="text-xs font-semibold text-orange-600">{group.high} high</span>
@@ -189,7 +189,7 @@ export default function CriticalHighEndpointTable() {
                       </span>
                       <Link
                         href={`/endpoint/${encodeURIComponent(group.name)}`}
-                        className="ml-auto text-sm text-blue-600 hover:text-blue-700 hover:underline"
+                        className="ml-auto text-sm text-brand-link hover:text-brand-link-hover hover:underline"
                       >
                         View endpoint
                       </Link>
@@ -204,7 +204,7 @@ export default function CriticalHighEndpointTable() {
                   </tr>
                 ) : (
                   group.findings.map((f, index) => (
-                    <tr key={`${f.cve_id}-${f.package}-${index}`} className="border-b hover:bg-gray-50">
+                    <tr key={`${f.cve_id}-${f.package}-${index}`} className="border-b hover:bg-brand-bg">
                       <td className="px-4 py-2 text-sm">
                         <span className={`px-2 py-1 rounded text-xs font-medium flex items-center gap-1 w-fit ${
                           f.severity === 'critical' ? 'bg-red-100 text-red-800' : 'bg-orange-100 text-orange-800'

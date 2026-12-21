@@ -15,7 +15,7 @@
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
     "dom-to-image": "^2.6.0",
-    "next": "^16.5.1",
+    "next": "^16.5.3",
     "pdfkit": "^0.21.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -25,13 +25,13 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/dom-to-image": "^2.6.7",
-    "@types/node": "26.6.11",
-    "@types/react": "19.3.3",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.7.1",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "overrides": {
     "react-is": "^19.0.0"

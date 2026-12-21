@@ -97,7 +97,7 @@ function ExposureBlock({
               <div key={seg.key} style={{ flexGrow: seg.count, flexBasis: 0, minWidth: 6, backgroundColor: seg.color }} />
             ))}
           </div>
-          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 mt-2 text-[12px] text-gray-600 dark:text-[#c9d1d9] tabular-nums">
+          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 mt-2 text-[12px] text-gray-600 dark:text-brand-text-soft tabular-nums">
             {segments.map(seg => (
               <span key={seg.key} className="inline-flex items-center gap-1.5">
                 <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: seg.color }} aria-hidden="true" />
@@ -172,8 +172,8 @@ function OrgCard({
   const dash = '–'
   const numberOrDash = (n: number | null | undefined) => (n == null ? dash : formatCount(n))
 
-  const dividerClass = 'border-t border-brand-border dark:border-[#30363d]'
-  const labelClass = 'text-sm text-gray-500 dark:text-[#8b949e]'
+  const dividerClass = 'border-t border-brand-border dark:border-brand-border'
+  const labelClass = 'text-sm text-gray-500 dark:text-brand-muted'
   const valueClass = 'text-sm font-semibold text-gray-900 dark:text-[#f0f6fc] tabular-nums'
 
   // The whole card is the click target; nested buttons (monitoring, settings)
@@ -195,7 +195,7 @@ function OrgCard({
       className={`bg-brand-card rounded-xl border shadow-sm p-5 transition flex flex-col ${
         isPending
           ? 'border-brand-border dark:border-blue-900/50 opacity-75 cursor-default'
-          : 'border-brand-border dark:border-[#30363d] hover:border-gray-300 dark:hover:border-[#484f58] hover:shadow-md cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
+          : 'border-brand-border dark:border-brand-border hover:border-gray-300 dark:hover:border-[#484f58] hover:shadow-md cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-link'
       }`}
     >
       {/* ── Card header ── */}
@@ -203,7 +203,7 @@ function OrgCard({
         <div className="flex items-center gap-3 min-w-0">
           <div
             className={`h-11 w-11 rounded-lg flex items-center justify-center flex-shrink-0 text-[14px] font-semibold ${
-              isPending ? 'bg-brand-banner text-blue-400' : 'bg-brand-banner text-blue-600'
+              isPending ? 'bg-brand-banner text-brand-link' : 'bg-brand-banner text-brand-link'
             }`}
             aria-hidden="true"
           >
@@ -230,7 +230,7 @@ function OrgCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline flex-shrink-0"
+                  className="text-xs font-medium text-brand-link hover:text-brand-link-hover hover:underline flex-shrink-0"
                 >
                   Git Repo
                 </a>
@@ -252,7 +252,7 @@ function OrgCard({
               onClick={(e) => { e.stopPropagation(); onSettingsClick(org.org_name) }}
               title="Org settings"
               aria-label="Org settings"
-              className="p-1 rounded hover:bg-gray-100 dark:hover:bg-[#21262d] transition-colors text-gray-400 hover:text-gray-600"
+              className="p-1 rounded hover:bg-gray-100 dark:hover:bg-brand-raised transition-colors text-gray-400 hover:text-gray-600"
             >
               <SettingsIcon sx={{ fontSize: 18 }} />
             </button>
@@ -274,7 +274,7 @@ function OrgCard({
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-semibold whitespace-nowrap transition-colors ${
                 isMonitoring
                   ? 'border-red-400 text-red-700 bg-transparent hover:bg-red-50 dark:border-red-500/60 dark:text-red-400 dark:hover:bg-red-950/30'
-                  : 'border-blue-600 text-blue-700 bg-transparent hover:bg-brand-banner dark:border-[#58a6ff] dark:text-[#58a6ff] dark:hover:bg-[#21262d]'
+                  : 'border-brand-link text-brand-link-hover bg-transparent hover:bg-brand-banner dark:border-brand-link dark:text-brand-link dark:hover:bg-brand-raised'
               }`}
             >
               {isMonitoring ? (
@@ -291,8 +291,8 @@ function OrgCard({
       {isImportPending ? (
         <div className={`space-y-3 pt-4 ${dividerClass}`}>
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-brand-banner border border-brand-border w-fit">
-            <HourglassEmptyIcon sx={{ fontSize: 14 }} className="text-blue-500 animate-pulse" />
-            <span className="text-xs font-medium text-blue-700">Waiting on import…</span>
+            <HourglassEmptyIcon sx={{ fontSize: 14 }} className="text-brand-link animate-pulse" />
+            <span className="text-xs font-medium text-brand-link-hover">Waiting on import…</span>
           </div>
           <p className="text-xs text-gray-400">
             Imports run about every 15 minutes. This card will fill in with real data automatically
@@ -302,8 +302,8 @@ function OrgCard({
       ) : isPending ? (
         <div className={`space-y-3 pt-4 ${dividerClass}`}>
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-brand-banner border border-brand-border w-fit">
-            <HourglassEmptyIcon sx={{ fontSize: 14 }} className="text-blue-500 animate-pulse" />
-            <span className="text-xs font-medium text-blue-700">Awaiting first scan</span>
+            <HourglassEmptyIcon sx={{ fontSize: 14 }} className="text-brand-link animate-pulse" />
+            <span className="text-xs font-medium text-brand-link-hover">Awaiting first scan</span>
           </div>
           <p className="text-xs text-gray-400">
             The scanner will pick up this repository within the next scan cycle (~10 min).
@@ -314,7 +314,7 @@ function OrgCard({
         <div className="flex flex-col flex-1">
           {/* ── Exposure: new since last publish, then across all releases ── */}
           <div className={`pt-4 pb-4 ${dividerClass}`}>
-            <p className="text-xs font-semibold tracking-wide uppercase text-gray-500 dark:text-[#8b949e] mb-3">
+            <p className="text-xs font-semibold tracking-wide uppercase text-gray-500 dark:text-brand-muted mb-3">
               Vulnerability Exposure
             </p>
             <ExposureBlock
@@ -397,7 +397,7 @@ function OrgCard({
 
           {/* ── Call to action (the whole card is also clickable) ── */}
           <div className="mt-auto pt-2">
-            <div className="flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold bg-gray-900 dark:bg-[#0d1117] text-white!">
+            <div className="flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold bg-gray-900 dark:bg-brand-inset text-white!">
               View vulnerability exposure
               <ArrowForwardIcon sx={{ fontSize: 16 }} />
             </div>
@@ -657,8 +657,8 @@ function ProjectsPageInner() {
             <div>
               <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
                 {view === 'mine'
-                  ? <LayersIcon sx={{ fontSize: 36 }} className="text-blue-800" aria-hidden="true" />
-                  : <ExploreIcon sx={{ fontSize: 36 }} className="text-blue-800" aria-hidden="true" />}
+                  ? <LayersIcon sx={{ fontSize: 36 }} className="text-brand-link-hover" aria-hidden="true" />
+                  : <ExploreIcon sx={{ fontSize: 36 }} className="text-brand-link-hover" aria-hidden="true" />}
                 <span>{view === 'mine' ? 'My Software' : 'Discover Software'}</span>
               </h1>
               <p className="text-gray-600 mt-1 max-w-3xl">
@@ -675,7 +675,7 @@ function ProjectsPageInner() {
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold border transition-colors ${
                     view === 'mine'
                       ? 'bg-blue-700 border-blue-700 text-white!'
-                      : 'bg-brand-card border-gray-300 text-gray-700! hover:bg-gray-50'
+                      : 'bg-brand-card border-brand-border text-gray-700! hover:bg-brand-bg'
                   }`}
                 >
                   <LayersIcon sx={{ fontSize: 18 }} aria-hidden="true" />
@@ -687,7 +687,7 @@ function ProjectsPageInner() {
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold border transition-colors ${
                     view === 'discover'
                       ? 'bg-blue-700 border-blue-700 text-white!'
-                      : 'bg-brand-card border-gray-300 text-gray-700! hover:bg-gray-50'
+                      : 'bg-brand-card border-brand-border text-gray-700! hover:bg-brand-bg'
                   }`}
                 >
                   <ExploreIcon sx={{ fontSize: 18 }} aria-hidden="true" />
@@ -699,7 +699,7 @@ function ProjectsPageInner() {
 
           {loading || authLoading ? (
             <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
-                <p role="status" className="fixed left-1/2 text-center text-base font-medium text-gray-700 dark:text-[#e2e8f0] pointer-events-none"
+                <p role="status" className="fixed left-1/2 text-center text-base font-medium text-gray-700 dark:text-brand-text pointer-events-none"
                 style={{ top: 'calc(50% + 52px)', transform: 'translateX(-50%)', zIndex: 99999 }}
               > Give us a minute, we are beaming up Public Organizations
               </p>
@@ -770,21 +770,21 @@ function ProjectsPageInner() {
             aria-modal="true"
             aria-labelledby="remove-software-title"
             aria-describedby="remove-software-desc"
-            className="w-full max-w-md rounded-xl bg-brand-card dark:bg-[#161b22] border border-brand-border dark:border-[#30363d] p-6 shadow-xl"
+            className="w-full max-w-md rounded-xl bg-brand-card dark:bg-brand-card border border-brand-border dark:border-brand-border p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="remove-software-title" className="text-lg font-semibold text-gray-900 dark:text-[#e6edf3]">
+            <h2 id="remove-software-title" className="text-lg font-semibold text-gray-900 dark:text-brand-text">
               Remove from My Software
             </h2>
-            <p id="remove-software-desc" className="mt-2 text-sm text-gray-600 dark:text-[#8b949e]">
+            <p id="remove-software-desc" className="mt-2 text-sm text-gray-600 dark:text-brand-muted">
               You are requesting to remove this Organization from My Software.
             </p>
-            <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-[#e6edf3] break-all">{confirmRemoveOrg}</p>
+            <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-brand-text break-all">{confirmRemoveOrg}</p>
             <div className="mt-5 flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setConfirmRemoveOrg(null)}
-                className="px-4 py-2 rounded-md text-sm font-semibold border border-gray-300 text-gray-700! bg-brand-card hover:bg-gray-50 dark:bg-transparent dark:border-[#30363d] dark:text-[#e6edf3]! dark:hover:bg-[#21262d]"
+                className="px-4 py-2 rounded-md text-sm font-semibold border border-brand-border text-gray-700! bg-brand-card hover:bg-brand-bg dark:bg-transparent dark:border-brand-border dark:text-brand-text! dark:hover:bg-brand-raised"
               >
                 Cancel
               </button>

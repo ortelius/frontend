@@ -154,7 +154,7 @@ export default function PostDeploymentExposurePage() {
 
   const Card = ({ title, value, note, icon: Icon, colorClass }: any) => (
     <div className="bg-brand-card p-5 rounded-xl border border-brand-border shadow-sm flex flex-col h-full">
-      <div className={`p-2 rounded-lg w-fit mb-2 bg-gray-50 ${colorClass}`}>
+      <div className={`p-2 rounded-lg w-fit mb-2 bg-brand-bg ${colorClass}`}>
         <Icon />
       </div>
       <h3 className="text-sm font-medium text-gray-500 mb-1">{title}</h3>
@@ -169,7 +169,7 @@ export default function PostDeploymentExposurePage() {
     <div className="flex-1 px-6 py-6 overflow-y-auto bg-brand-bg space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-          <GppMaybeIcon sx={{ fontSize: 32 }} className="text-blue-800" />
+          <GppMaybeIcon sx={{ fontSize: 32 }} className="text-brand-link-hover" />
           <span>Post-Deployment CVE Exposure For{selectedOrg ? ` ${selectedOrg}` : ''}</span>
         </h1>
         <p className="text-sm text-gray-600 mt-1">
@@ -231,7 +231,7 @@ export default function PostDeploymentExposurePage() {
             ) : (
               <div className="overflow-auto border rounded-lg max-h-96">
                 <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-100 sticky top-0 z-10">
+                  <thead className="bg-brand-bg sticky top-0 z-10">
                     <tr>
                       <th className={thClass}>Release</th>
                       <th className={thClass}>Deployed Version</th>
@@ -244,11 +244,11 @@ export default function PostDeploymentExposurePage() {
                   </thead>
                   <tbody className="bg-brand-card">
                     {changes.map(c => (
-                      <tr key={c.name} className="border-b hover:bg-gray-50">
+                      <tr key={c.name} className="border-b hover:bg-brand-bg">
                         <td className="px-4 py-2 text-sm">
                           <Link
                             href={`/release/${encodeURIComponent(c.name)}?version=${encodeURIComponent(c.currentVersion)}`}
-                            className="text-blue-600 hover:text-blue-700 hover:underline"
+                            className="text-brand-link hover:text-brand-link-hover hover:underline"
                           >
                             {c.name}
                           </Link>

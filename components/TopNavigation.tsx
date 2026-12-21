@@ -308,7 +308,7 @@ export default function TopNavigation() {
               <span className="text-lg">🌍</span>
               <span>You are viewing public open source repositories.</span>
             </span>
-            <span className="hidden sm:inline text-blue-400/50">|</span>
+            <span className="hidden sm:inline text-brand-link/50">|</span>
             <span className="whitespace-nowrap">
               <Link href="/" className="font-bold underline hover:no-underline decoration-2 underline-offset-2">
                 Sign In

@@ -174,7 +174,7 @@ export default function EndpointDetailPage() {
           <p className="mt-2 text-gray-600">{error || 'The requested endpoint could not be found.'}</p>
           <button
             onClick={() => router.back()}
-            className="mt-4 text-blue-600 hover:text-blue-700"
+            className="mt-4 text-brand-link hover:text-brand-link-hover"
           >
             ← Back to search
           </button>
@@ -272,7 +272,7 @@ export default function EndpointDetailPage() {
         <div className="flex items-center gap-3 mb-6 flex-wrap">
           <button
             onClick={() => router.back()}
-            className="flex items-center text-blue-600 hover:text-blue-700 transition-colors text-sm font-medium"
+            className="flex items-center text-brand-link hover:text-brand-link-hover transition-colors text-sm font-medium"
             aria-label="Go back to previous page"
           >
             <ArrowBackIcon sx={{ width: 16, height: 16 }} />
@@ -284,7 +284,7 @@ export default function EndpointDetailPage() {
             href="https://www.gsa.gov/technology/government-it-initiatives/cybersecurity/executive-order-14028"
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-auto inline-flex items-center px-3 py-1.5 rounded border border-brand-border bg-brand-banner text-blue-700 hover:bg-brand-banner hover:border-blue-300 transition-colors text-xs font-semibold shadow-sm"
+            className="ml-auto inline-flex items-center px-3 py-1.5 rounded border border-brand-border bg-brand-banner text-brand-link-hover hover:bg-brand-banner hover:border-blue-300 transition-colors text-xs font-semibold shadow-sm"
             title="View official CISA documentation regarding Executive Order 14028 supply chain requirements"
           >
             EO 14028 Compliance
@@ -312,7 +312,7 @@ export default function EndpointDetailPage() {
             <p className="text-gray-500">Last Synced: {getRelativeTime(endpoint.last_sync)}</p>
           </div>
           
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-center bg-gray-50 p-4 rounded-lg">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-center bg-brand-bg p-4 rounded-lg">
             <div>
               <p className="text-xs text-gray-600 flex justify-center items-center gap-1">Critical</p>
               <p className="font-medium text-lg text-red-600">{endpoint.total_vulnerabilities.critical}</p>
@@ -327,7 +327,7 @@ export default function EndpointDetailPage() {
             </div>
             <div>
               <p className="text-xs text-gray-600 flex justify-center items-center gap-1">Low</p>
-              <p className="font-medium text-lg text-blue-600">{endpoint.total_vulnerabilities.low}</p>
+              <p className="font-medium text-lg text-brand-link">{endpoint.total_vulnerabilities.low}</p>
             </div>
             <div>
               <p className="text-xs text-gray-600 flex justify-center items-center gap-1">Total CVEs</p>
@@ -340,7 +340,7 @@ export default function EndpointDetailPage() {
 
         <div className="overflow-auto border rounded-lg max-h-96 bg-brand-card">
           <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-100 sticky top-0 z-10">
+            <thead className="bg-brand-bg sticky top-0 z-10">
               <tr>
                 <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">CVE ID</th>
                 <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Severity</th>
@@ -354,7 +354,7 @@ export default function EndpointDetailPage() {
             </thead>
             <tbody className="bg-brand-card">
               {combinedData.map((row, index) => (
-                <tr key={index} className="border-b hover:bg-gray-50">
+                <tr key={index} className="border-b hover:bg-brand-bg">
                   <td className="px-4 py-2 text-sm text-gray-700">{row.cve_id}</td>
                   <td className="px-4 py-2 text-sm">
                     {row.severity === 'clean' ? (
@@ -369,7 +369,7 @@ export default function EndpointDetailPage() {
                           ? 'bg-orange-100 text-orange-800'
                           : row.severity === 'medium'
                           ? 'bg-yellow-100 text-yellow-800'
-                          : 'bg-brand-banner text-blue-800'
+                          : 'bg-brand-banner text-brand-link-hover'
                       } flex items-center gap-1 w-fit`}>
                         {row.severity === 'critical' ? (
                             <Bomb size={12} color="rgb(185, 28, 28)" />
@@ -385,7 +385,7 @@ export default function EndpointDetailPage() {
                   <td className="px-4 py-2 text-sm text-gray-700">{row.release_version}</td>
                   <td className="px-4 py-2 text-sm text-gray-700">{row.package}</td>
                   <td className="px-4 py-2 text-sm text-gray-700">{row.version}</td>
-                  <td className={`px-4 py-2 text-sm ${row.fixed_in === '—' ? 'bg-gray-50 text-gray-400' : 'bg-green-100 text-green-900 font-bold border-l-2 border-green-500'}`}>{row.fixed_in}</td>
+                  <td className={`px-4 py-2 text-sm ${row.fixed_in === '—' ? 'bg-brand-bg text-gray-400' : 'bg-green-100 text-green-900 font-bold border-l-2 border-green-500'}`}>{row.fixed_in}</td>
                 </tr>
               ))}
             </tbody>
@@ -396,7 +396,7 @@ export default function EndpointDetailPage() {
 
         <div className="overflow-auto border rounded-lg max-h-96 bg-brand-card">
           <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-100 sticky top-0 z-10">
+            <thead className="bg-brand-bg sticky top-0 z-10">
               <tr>
                 <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Release Name</th>
                 <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Version</th>
@@ -408,8 +408,8 @@ export default function EndpointDetailPage() {
             </thead>
             <tbody className="bg-brand-card">
               {endpoint.releases?.map((release, idx) => (
-                <tr key={idx} onClick={() => router.push(`/release/${encodeURIComponent(release.release_name)}?version=${encodeURIComponent(release.release_version)}`)} className="hover:bg-gray-50 cursor-pointer">
-                  <td className="px-4 py-2 text-sm text-blue-600">{release.release_name}</td>
+                <tr key={idx} onClick={() => router.push(`/release/${encodeURIComponent(release.release_name)}?version=${encodeURIComponent(release.release_version)}`)} className="hover:bg-brand-bg cursor-pointer">
+                  <td className="px-4 py-2 text-sm text-brand-link">{release.release_name}</td>
                   <td className="px-4 py-2 text-sm text-gray-700">{release.release_version}</td>
                   <td className="px-4 py-2 text-sm text-right">{release.openssf_scorecard_score ?? 'N/A'}</td>
                   <td className="px-4 py-2 text-sm text-right">{release.vulnerability_count}</td>

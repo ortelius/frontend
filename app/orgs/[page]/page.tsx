@@ -88,11 +88,11 @@ export default function OrgSettingsPage() {
   }, [user, authLoading, fetchOrgStatus, router])
 
   const card = {
-    backgroundColor: isDark ? '#161b22' : '#ffffff',
-    borderColor: isDark ? '#30363d' : '#e5e7eb',
+    backgroundColor: isDark ? 'var(--color-brand-card)' : 'var(--color-brand-card)',
+    borderColor: isDark ? 'var(--color-brand-border)' : 'var(--color-brand-border)',
   }
   const textPrimary = isDark ? '#f0f6fc' : '#111827'
-  const textSecondary = isDark ? '#8b949e' : '#6b7280'
+  const textSecondary = isDark ? 'var(--color-brand-muted)' : '#6b7280'
 
   if (authLoading) return null
   if (!user) return null
@@ -111,7 +111,7 @@ export default function OrgSettingsPage() {
     <div className="flex overflow-hidden w-full" style={{ backgroundColor: 'var(--color-brand-bg)' }}>
       <div className="flex-1 p-8">
         <p className="text-red-600">{error}</p>
-        <button onClick={() => router.back()} className="mt-4 text-blue-600 hover:underline">← Back</button>
+        <button onClick={() => router.back()} className="mt-4 text-brand-link hover:underline">← Back</button>
       </div>
     </div>
   )
@@ -123,7 +123,7 @@ export default function OrgSettingsPage() {
         <div className="flex items-center gap-4 mb-8">
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700"
+            className="flex items-center gap-1 text-sm font-medium text-brand-link hover:text-brand-link-hover"
           >
             <ArrowBackIcon sx={{ fontSize: 16 }} />
             Back
@@ -157,11 +157,11 @@ export default function OrgSettingsPage() {
               </p>
               <div className="space-y-1.5">
                 {orgStatus.gke_endpoints.map(ep => (
-                  <div key={ep.name} className="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm" style={{ backgroundColor: isDark ? '#0d1117' : '#f9fafb' }}>
+                  <div key={ep.name} className="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm" style={{ backgroundColor: isDark ? 'var(--color-brand-inset)' : 'var(--color-brand-bg)' }}>
                     <div className="flex items-center gap-2">
-                      <CloudIcon sx={{ fontSize: 14 }} className="text-blue-500" />
+                      <CloudIcon sx={{ fontSize: 14 }} className="text-brand-link" />
                       <span className="font-mono text-xs" style={{ color: textPrimary }}>{ep.name}</span>
-                      <span className="text-xs px-1.5 py-0.5 rounded bg-brand-banner dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">{ep.endpoint_type || 'cluster'}</span>
+                      <span className="text-xs px-1.5 py-0.5 rounded bg-brand-banner dark:bg-blue-900/30 text-brand-link-hover dark:text-blue-300">{ep.endpoint_type || 'cluster'}</span>
                     </div>
                     {ep.last_sync && (
                       <span className="text-xs" style={{ color: textSecondary }}>

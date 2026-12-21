@@ -20,7 +20,7 @@ export default function ExportManager() {
       
       const target = e.target as HTMLElement
       // Enhanced selector to include explicit .export-card class
-      const selector = '.export-card, .bg-brand-card:not(tbody):not(tr):not(td), .bg-gray-50, .shadow-sm, .rounded-lg, .rounded-xl'
+      const selector = '.export-card, .bg-brand-card:not(tbody):not(tr):not(td), .bg-brand-bg, .shadow-sm, .rounded-lg, .rounded-xl'
       
       const exportTarget = target.closest(selector) as HTMLElement || target
       
@@ -61,7 +61,7 @@ export default function ExportManager() {
         const svgDataUrl = await domtoimage.toSvg(element, {
             quality: 1,
             // Dynamically set background color based on theme
-            bgcolor: isDark ? '#0d1117' : '#ffffff', 
+            bgcolor: isDark ? 'var(--color-brand-inset)' : '#ffffff', 
             width: width + 2, 
             height: height + 2,
             style: {
@@ -124,7 +124,7 @@ export default function ExportManager() {
         /* Highlight hoverable areas based on our selector logic */
         .export-card:hover,
         .bg-brand-card:not(tbody):not(tr):not(td):hover, 
-        .bg-gray-50:hover, 
+        .bg-brand-bg:hover, 
         .shadow-sm:hover, 
         .rounded-lg:hover, 
         .rounded-xl:hover {
@@ -139,7 +139,7 @@ export default function ExportManager() {
       `}</style>
 
       {/* Selection Banner */}
-      <div id="export-banner" className="fixed top-0 left-0 right-0 z-[9999] bg-blue-600 text-white px-6 py-3 shadow-lg">
+      <div id="export-banner" className="fixed top-0 left-0 right-0 z-[9999] bg-brand-link text-white px-6 py-3 shadow-lg">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <DownloadIcon sx={{ fontSize: 24 }} />
@@ -156,7 +156,7 @@ export default function ExportManager() {
           </div>
           <button
             onClick={() => setExportMode(false)}
-            className="px-4 py-2 bg-brand-card text-blue-700! rounded-lg hover:bg-brand-banner transition-colors font-semibold"
+            className="px-4 py-2 bg-brand-card text-brand-link-hover! rounded-lg hover:bg-brand-banner transition-colors font-semibold"
           >
             Cancel (ESC)
           </button>

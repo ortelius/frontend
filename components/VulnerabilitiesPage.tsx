@@ -93,9 +93,9 @@ export default function VulnerabilitiesPage() {
       case 'medium':
         return 'bg-yellow-100 text-yellow-800 border-yellow-200'
       case 'low':
-        return 'bg-brand-banner text-blue-800 border-brand-border'
+        return 'bg-brand-banner text-brand-link-hover border-brand-border'
       default:
-        return 'bg-gray-100 text-gray-800 border-brand-border'
+        return 'bg-brand-bg text-gray-800 border-brand-border'
     }
   }
 
@@ -122,7 +122,7 @@ export default function VulnerabilitiesPage() {
             <p className="mt-2 text-gray-600">{error}</p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-4 text-blue-600 hover:text-blue-700 font-medium"
+              className="mt-4 text-brand-link hover:text-brand-link-hover font-medium"
             >
               Retry
             </button>
@@ -152,7 +152,7 @@ export default function VulnerabilitiesPage() {
         </div>
         
         {filteredVulnerabilities.length === 0 ? (
-          <div className="text-center py-12 border rounded-lg bg-gray-50">
+          <div className="text-center py-12 border rounded-lg bg-brand-bg">
             <h3 className="text-sm font-medium text-gray-900">
               {isFiltered ? 'No vulnerabilities match your filters' : 'No vulnerabilities yet'}
             </h3>
@@ -167,7 +167,7 @@ export default function VulnerabilitiesPage() {
             {filteredVulnerabilities.map((vuln) => (
               <div key={`${vuln.cve_id}-${vuln.package}`} className="border border-brand-border rounded-lg p-4 bg-brand-card hover:border-gray-400 transition-colors">
                   <div className="flex items-start justify-between mb-3">
-                    <h3 className="text-base font-semibold text-blue-600 hover:underline cursor-pointer">
+                    <h3 className="text-base font-semibold text-brand-link hover:underline cursor-pointer">
                       {vuln.cve_id}
                     </h3>
                     <span className={`px-2 py-1 rounded text-xs font-bold border ${getSeverityColor(vuln.severity_rating)}`}>

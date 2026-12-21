@@ -106,11 +106,11 @@ export default function InvitationPage() {
     }
   }
 
-  const pageBg = isDark ? 'bg-[#0f172a]' : 'bg-gray-50'
-  const cardStyle = { backgroundColor: isDark ? '#161b22' : '#ffffff', borderColor: isDark ? '#30363d' : '#e5e7eb' }
-  const inputStyle = { backgroundColor: isDark ? '#0d1117' : '#ffffff', borderColor: isDark ? '#30363d' : '#d1d5db', color: isDark ? '#e6edf3' : '#111827' }
+  const pageBg = isDark ? 'bg-brand-bg' : 'bg-brand-bg'
+  const cardStyle = { backgroundColor: isDark ? 'var(--color-brand-card)' : 'var(--color-brand-card)', borderColor: isDark ? 'var(--color-brand-border)' : 'var(--color-brand-border)' }
+  const inputStyle = { backgroundColor: isDark ? 'var(--color-brand-inset)' : 'var(--color-brand-card)', borderColor: isDark ? 'var(--color-brand-border)' : 'var(--color-brand-border)', color: isDark ? 'var(--color-brand-text)' : '#111827' }
   const headingClass = isDark ? 'text-[#f0f6fc]' : 'text-gray-900'
-  const mutedClass = isDark ? 'text-[#8b949e]' : 'text-gray-500'
+  const mutedClass = isDark ? 'text-brand-muted' : 'text-gray-500'
 
   if (user) return null // redirecting
 
@@ -120,7 +120,7 @@ export default function InvitationPage() {
 
         {status === 'loading' && (
           <div className="text-center py-8">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-brand-link" />
             <p className={`mt-4 text-sm ${mutedClass}`}>Checking your invitation…</p>
           </div>
         )}
@@ -132,7 +132,7 @@ export default function InvitationPage() {
             <p className={`text-sm mt-2 ${mutedClass}`}>{errorMsg}</p>
             <p className={`text-sm mt-4 ${mutedClass}`}>
               Ask your administrator to resend the invitation, or{' '}
-              <a href="/" className="text-blue-600 hover:underline">sign in</a> if you already have an account.
+              <a href="/" className="text-brand-link hover:underline">sign in</a> if you already have an account.
             </p>
           </div>
         )}
@@ -173,7 +173,7 @@ export default function InvitationPage() {
               )}
 
               <button type="submit" disabled={status === 'submitting'}
-                className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md transition-colors disabled:opacity-50">
+                className="w-full py-2.5 px-4 bg-brand-link hover:bg-blue-700 text-white font-medium rounded-md transition-colors disabled:opacity-50">
                 {status === 'submitting' ? 'Activating…' : 'Activate Account & Sign In'}
               </button>
             </form>

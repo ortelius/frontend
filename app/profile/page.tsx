@@ -536,20 +536,20 @@ export default function ProfilePage() {
   const canManageOrgCredentials = hasRole(['owner'])
   const canHideOrgRepos = hasRole(['owner', 'admin'])
 
-  const pageBackground = isDark ? 'bg-[#0f172a]' : 'bg-brand-bg'
+  const pageBackground = isDark ? 'bg-brand-bg' : 'bg-brand-bg'
   const cardStyle = {
-    backgroundColor: isDark ? '#161b22' : '#ffffff',
-    borderColor: isDark ? '#30363d' : '#e5e7eb',
+    backgroundColor: isDark ? 'var(--color-brand-card)' : 'var(--color-brand-card)',
+    borderColor: isDark ? 'var(--color-brand-border)' : 'var(--color-brand-border)',
   }
   const inputStyle = {
-    backgroundColor: isDark ? '#0d1117' : '#ffffff',
-    borderColor: isDark ? '#30363d' : '#d1d5db',
-    color: isDark ? '#e6edf3' : '#111827'
+    backgroundColor: isDark ? 'var(--color-brand-inset)' : 'var(--color-brand-card)',
+    borderColor: isDark ? 'var(--color-brand-border)' : 'var(--color-brand-border)',
+    color: isDark ? 'var(--color-brand-text)' : '#111827'
   }
-  const textClass = isDark ? "text-[#e6edf3]" : "text-gray-900"
-  const labelClass = isDark ? "text-[#8b949e]" : "text-gray-600"
+  const textClass = isDark ? "text-brand-text" : "text-gray-900"
+  const labelClass = isDark ? "text-brand-muted" : "text-gray-600"
   const headingClass = isDark ? "text-[#f0f6fc]" : "text-gray-900"
-  const mutedClass = isDark ? "text-[#8b949e]" : "text-gray-500"
+  const mutedClass = isDark ? "text-brand-muted" : "text-gray-500"
 
   return (
     <div className="flex overflow-hidden w-full" style={{ backgroundColor: 'var(--color-brand-bg)' }}>
@@ -564,7 +564,7 @@ export default function ProfilePage() {
               <h2 className={`text-xl font-semibold mb-6 ${headingClass}`}>Account Details</h2>
               
               <div className="flex items-center gap-4 mb-8">
-                <div className="w-16 h-16 rounded-full bg-blue-600 flex items-center justify-center text-white text-2xl font-bold uppercase shadow-sm">
+                <div className="w-16 h-16 rounded-full bg-brand-link flex items-center justify-center text-white text-2xl font-bold uppercase shadow-sm">
                   {user.username.charAt(0)}
                 </div>
                 <div>
@@ -590,7 +590,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
-                <div className={`border-t my-4 ${isDark ? 'border-[#30363d]' : 'border-brand-border'}`}></div>
+                <div className={`border-t my-4 ${isDark ? 'border-brand-border' : 'border-brand-border'}`}></div>
 
                 <div>
                   <label className={`text-xs uppercase font-semibold tracking-wider block mb-3 ${labelClass}`}>
@@ -599,7 +599,7 @@ export default function ProfilePage() {
 
                   {/* Top-level Monitor Public Repos panel — above org list */}
                   {(user.role === 'owner' || user.role === 'admin') && user.orgs && user.orgs.length > 0 && (
-                    <div className={`mb-3 rounded-lg border overflow-hidden ${isDark ? 'border-[#30363d]' : 'border-brand-border'}`}>
+                    <div className={`mb-3 rounded-lg border overflow-hidden ${isDark ? 'border-brand-border' : 'border-brand-border'}`}>
                       {/* Header row */}
                       <button
                         onClick={() => {
@@ -611,18 +611,18 @@ export default function ProfilePage() {
                           if (opening) fetchTrackedRepos()
                         }}
                         className={`w-full flex items-center justify-between px-4 py-3 text-sm font-medium transition-colors ${
-                          isDark ? 'bg-[#161b22] hover:bg-[#1c2128] text-[#e6edf3]' : 'bg-gray-50 hover:bg-gray-100 text-gray-800'
+                          isDark ? 'bg-brand-card hover:bg-[#1c2128] text-brand-text' : 'bg-brand-bg hover:bg-gray-100 text-gray-800'
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <SettingsIcon sx={{ fontSize: 16 }} className={isDark ? 'text-blue-400' : 'text-blue-600'} />
+                          <SettingsIcon sx={{ fontSize: 16 }} className={isDark ? 'text-brand-link' : 'text-brand-link'} />
                           <span>Monitor Public Repositories</span>
                         </div>
                         {expandedOrg ? <KeyboardArrowUpIcon sx={{ fontSize: 18 }} /> : <KeyboardArrowDownIcon sx={{ fontSize: 18 }} />}
                       </button>
 
                       {expandedOrg && (
-                        <div className={`border-t p-4 space-y-3 ${isDark ? 'border-[#30363d] bg-[#0d1117]/60' : 'border-brand-border bg-brand-card'}`}>
+                        <div className={`border-t p-4 space-y-3 ${isDark ? 'border-brand-border bg-brand-inset/60' : 'border-brand-border bg-brand-card'}`}>
 
                           {/* Explanation */}
                           <p className={`text-xs ${mutedClass}`}>
@@ -633,15 +633,15 @@ export default function ProfilePage() {
                           {/* Ortelius org selector + provider toggle */}
                           <div className="flex gap-2 flex-wrap">
                             {/* Provider toggle */}
-                            <div className={`flex rounded-md border overflow-hidden text-xs font-medium ${isDark ? 'border-[#30363d]' : 'border-brand-border'}`}>
+                            <div className={`flex rounded-md border overflow-hidden text-xs font-medium ${isDark ? 'border-brand-border' : 'border-brand-border'}`}>
                               {(['github', 'gitlab'] as const).map(p => (
                                 <button
                                   key={p}
                                   onClick={() => { setRepoProvider(p); setSearchResults([]) }}
                                   className={`px-3 py-1.5 capitalize transition-colors ${
                                     repoProvider === p
-                                      ? isDark ? 'bg-blue-700 text-white' : 'bg-blue-600 text-white'
-                                      : isDark ? 'bg-[#161b22] text-[#8b949e] hover:text-white' : 'bg-gray-50 text-gray-500 hover:text-gray-800'
+                                      ? isDark ? 'bg-blue-700 text-white' : 'bg-brand-link text-white'
+                                      : isDark ? 'bg-brand-card text-brand-muted hover:text-white' : 'bg-brand-bg text-gray-500 hover:text-gray-800'
                                   }`}
                                 >
                                   {p}
@@ -658,14 +658,14 @@ export default function ProfilePage() {
                               placeholder="Search name or paste URL — e.g. curl/curl"
                               className={`flex-1 min-w-0 text-sm px-3 py-1.5 rounded-md border outline-none transition-colors ${
                                 isDark
-                                  ? 'bg-[#0d1117] border-[#30363d] text-[#e6edf3] placeholder-[#484f58] focus:border-blue-600'
-                                  : 'bg-brand-card border-gray-300 text-gray-900 placeholder-gray-400 focus:border-blue-500'
+                                  ? 'bg-brand-inset border-brand-border text-brand-text placeholder-[#484f58] focus:border-brand-link'
+                                  : 'bg-brand-card border-brand-border text-gray-900 placeholder-gray-400 focus:border-brand-link'
                               }`}
                             />
                             <button
                               onClick={searchRepos}
                               disabled={searching || !repoQuery.trim()}
-                              className="px-4 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                              className="px-4 py-1.5 rounded-md bg-brand-link hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
                             >
                               {searching ? '…' : 'Search'}
                             </button>
@@ -674,10 +674,10 @@ export default function ProfilePage() {
                           {/* Results */}
                           {searchResults.length > 0 && (
                             <div className={`rounded-md border divide-y max-h-56 overflow-y-auto ${
-                              isDark ? 'border-[#30363d] divide-[#30363d]' : 'border-brand-border divide-gray-100'
+                              isDark ? 'border-brand-border divide-brand-border' : 'border-brand-border divide-gray-100'
                             }`}>
                               {searchResults.map((r, i) => (
-                                <div key={i} className={`flex items-center justify-between px-3 py-2 text-sm ${isDark ? 'bg-[#161b22]' : 'bg-brand-card'}`}>
+                                <div key={i} className={`flex items-center justify-between px-3 py-2 text-sm ${isDark ? 'bg-brand-card' : 'bg-brand-card'}`}>
                                   <div className="min-w-0">
                                     <span className={`font-semibold ${textClass}`}>{r.owner}/{r.name}</span>
                                     {r.description && (
@@ -721,7 +721,7 @@ export default function ProfilePage() {
 
                           {/* Favorite repos */}
                           <div>
-                            <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${isDark ? 'text-[#8b949e]' : 'text-gray-500'}`}>
+                            <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${isDark ? 'text-brand-muted' : 'text-gray-500'}`}>
                               My Software
                             </p>
                             {loadingTracked ? (
@@ -729,9 +729,9 @@ export default function ProfilePage() {
                             ) : favoriteTrackedRepos.length === 0 ? (
                               <p className={`text-xs ${mutedClass}`}>No public software in My Software yet.</p>
                             ) : (
-                              <div className={`rounded-md border divide-y max-h-48 overflow-y-auto ${isDark ? 'border-[#30363d] divide-[#30363d]' : 'border-brand-border divide-gray-100'}`}>
+                              <div className={`rounded-md border divide-y max-h-48 overflow-y-auto ${isDark ? 'border-brand-border divide-brand-border' : 'border-brand-border divide-gray-100'}`}>
                                 {favoriteTrackedRepos.map((r, i) => (
-                                  <div key={i} className={`flex items-center justify-between px-3 py-2 text-sm ${isDark ? 'bg-[#161b22]' : 'bg-brand-card'}`}>
+                                  <div key={i} className={`flex items-center justify-between px-3 py-2 text-sm ${isDark ? 'bg-brand-card' : 'bg-brand-card'}`}>
                                     <div className="min-w-0">
                                       <span className={`font-semibold ${textClass}`}>{r.owner}/{r.name}</span>
                                       <span className={`ml-2 text-xs ${mutedClass}`}>{r.provider}</span>
@@ -786,17 +786,17 @@ export default function ProfilePage() {
                           <div
                             key={idx}
                             className={`rounded-lg border overflow-hidden ${
-                              isDark ? 'bg-[#0d1117] border-[#30363d]' : 'bg-gray-50 border-brand-border'
+                              isDark ? 'bg-brand-inset border-brand-border' : 'bg-brand-bg border-brand-border'
                             }`}
                           >
                             <button
                               onClick={() => handleToggleOrgRow(org)}
                               className={`w-full flex items-center justify-between p-3 text-left transition-colors ${
-                                isDark ? 'hover:bg-[#161b22]' : 'hover:bg-gray-100'
+                                isDark ? 'hover:bg-brand-card' : 'hover:bg-gray-100'
                               }`}
                             >
                               <div className="flex items-center gap-3 min-w-0">
-                                <BusinessIcon className={isDark ? 'text-blue-400' : 'text-blue-600'} sx={{ fontSize: 20 }} />
+                                <BusinessIcon className={isDark ? 'text-brand-link' : 'text-brand-link'} sx={{ fontSize: 20 }} />
                                 <span className={`font-medium ${textClass}`}>{org}</span>
                                 {/* At-a-glance status badges — avoids needing to expand every row to check setup */}
                                 {orgStatus?.gke_endpoints?.length > 0 && (
@@ -806,7 +806,7 @@ export default function ProfilePage() {
                                   </span>
                                 )}
                                 {orgStatus?.github_app_connected ? (
-                                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${isDark ? 'bg-blue-900/30 text-blue-400 border border-blue-900/50' : 'bg-brand-banner text-blue-700 border border-brand-border'}`}>
+                                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${isDark ? 'bg-blue-900/30 text-brand-link border border-blue-900/50' : 'bg-brand-banner text-brand-link-hover border border-brand-border'}`}>
                                     App Connected
                                   </span>
                                 ) : (orgStatus?.github_pat_present || orgStatus?.gitlab_pat_present) ? (
@@ -814,7 +814,7 @@ export default function ProfilePage() {
                                     PAT Configured
                                   </span>
                                 ) : orgStatus && !orgStatus?.gke_endpoints?.length ? (
-                                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${isDark ? 'bg-gray-800 text-gray-400 border border-gray-700' : 'bg-gray-100 text-gray-500 border border-brand-border'}`}>
+                                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${isDark ? 'bg-gray-800 text-gray-400 border border-gray-700' : 'bg-brand-bg text-gray-500 border border-brand-border'}`}>
                                     Not Connected
                                   </span>
                                 ) : null}
@@ -835,13 +835,13 @@ export default function ProfilePage() {
                             </button>
 
                             {isRowOpen && (
-                              <div className={`border-t p-4 space-y-3 ${isDark ? 'border-[#30363d] bg-[#0d1117]/60' : 'border-brand-border bg-brand-card'}`}>
+                              <div className={`border-t p-4 space-y-3 ${isDark ? 'border-brand-border bg-brand-inset/60' : 'border-brand-border bg-brand-card'}`}>
 
                                 {/* GKE Audit Log status — informs scanner setup whether deployments already sync via GKE, independent of PAT/App connection */}
                                 {!loadingOrgStatus[org] && !orgStatusError[org] && orgStatus?.gke_endpoints?.length > 0 && (
-                                  <div className={`p-3 rounded-lg border border-l-4 text-xs ${isDark ? 'bg-[#161b22] border-[#30363d] border-l-green-600' : 'bg-gray-50 border-brand-border border-l-green-500'}`}>
+                                  <div className={`p-3 rounded-lg border border-l-4 text-xs ${isDark ? 'bg-brand-card border-brand-border border-l-green-600' : 'bg-brand-bg border-brand-border border-l-green-500'}`}>
                                     <div className="flex items-center gap-2 mb-1.5">
-                                      <CloudIcon sx={{ fontSize: 16 }} className={isDark ? 'text-blue-400' : 'text-blue-600'} />
+                                      <CloudIcon sx={{ fontSize: 16 }} className={isDark ? 'text-brand-link' : 'text-brand-link'} />
                                       <span className={`font-semibold ${textClass}`}>GKE Audit Log Integration</span>
                                       <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${isDark ? 'bg-green-900/30 text-green-400 border border-green-900/50' : 'bg-green-100 text-green-700 border border-green-200'}`}>
                                         <SyncIcon sx={{ fontSize: 10 }} />
@@ -853,11 +853,11 @@ export default function ProfilePage() {
                                     </p>
                                     <div className="space-y-1">
                                       {orgStatus.gke_endpoints.map((ep: any) => (
-                                        <div key={ep.name} className={`flex items-center justify-between px-2 py-1.5 rounded text-[11px] ${isDark ? 'bg-[#0d1117]' : 'bg-brand-card'}`}>
+                                        <div key={ep.name} className={`flex items-center justify-between px-2 py-1.5 rounded text-[11px] ${isDark ? 'bg-brand-inset' : 'bg-brand-card'}`}>
                                           <div className="flex items-center gap-1.5 min-w-0">
-                                            <CloudIcon sx={{ fontSize: 12 }} className={isDark ? 'text-blue-400' : 'text-blue-500'} />
+                                            <CloudIcon sx={{ fontSize: 12 }} className={isDark ? 'text-brand-link' : 'text-brand-link'} />
                                             <span className={`font-mono truncate ${textClass}`}>{ep.name}</span>
-                                            <span className={`px-1.5 py-0.5 rounded text-[10px] ${isDark ? 'bg-blue-900/30 text-blue-300' : 'bg-brand-banner text-blue-700'}`}>
+                                            <span className={`px-1.5 py-0.5 rounded text-[10px] ${isDark ? 'bg-blue-900/30 text-blue-300' : 'bg-brand-banner text-brand-link-hover'}`}>
                                               {ep.endpoint_type || 'cluster'}
                                             </span>
                                           </div>
@@ -872,7 +872,7 @@ export default function ProfilePage() {
                                   </div>
                                 )}
 
-                                <div className={`p-3 rounded-lg border border-l-4 ${isDark ? 'bg-[#161b22] border-[#30363d] border-l-purple-600' : 'bg-gray-50 border-brand-border border-l-purple-500'}`}>
+                                <div className={`p-3 rounded-lg border border-l-4 ${isDark ? 'bg-brand-card border-brand-border border-l-purple-600' : 'bg-brand-bg border-brand-border border-l-purple-500'}`}>
                                 <button
                                   onClick={() => setScannerSectionOpen(prev => ({ ...prev, [org]: !isScannerOpen }))}
                                   className="w-full flex items-center justify-between text-left"
@@ -911,7 +911,7 @@ export default function ProfilePage() {
                                         GitHub App installed — all public and private repos are accessible for this org. No PAT needed.
                                       </div>
                                     ) : (
-                                      <div className={`p-3 rounded-lg border text-xs ${isDark ? 'bg-blue-900/10 border-blue-900/40 text-blue-300' : 'bg-brand-banner border-brand-border text-blue-800'}`}>
+                                      <div className={`p-3 rounded-lg border text-xs ${isDark ? 'bg-blue-900/10 border-blue-900/40 text-blue-300' : 'bg-brand-banner border-brand-border text-brand-link-hover'}`}>
                                         Connect the GitHub App for full private + public repo access on this org. A PAT below is only needed for private repos without the app.
                                       </div>
                                     )}
@@ -919,7 +919,7 @@ export default function ProfilePage() {
                                     {/* Existing PAT badges */}
                                     <div className="flex flex-wrap gap-2">
                                       {orgStatus?.github_pat_present && (
-                                        <div className={`flex items-center gap-2 px-2.5 py-1.5 rounded-md border text-xs ${isDark ? 'bg-[#161b22] border-[#30363d]' : 'bg-brand-card border-brand-border'}`}>
+                                        <div className={`flex items-center gap-2 px-2.5 py-1.5 rounded-md border text-xs ${isDark ? 'bg-brand-card border-brand-border' : 'bg-brand-card border-brand-border'}`}>
                                           <GitHubIcon sx={{ fontSize: 14 }} />
                                           <span className={textClass}>GitHub PAT</span>
                                           <span className={`px-1.5 py-0.5 rounded text-[10px] ${
@@ -941,7 +941,7 @@ export default function ProfilePage() {
                                         </div>
                                       )}
                                       {orgStatus?.gitlab_pat_present && (
-                                        <div className={`flex items-center gap-2 px-2.5 py-1.5 rounded-md border text-xs ${isDark ? 'bg-[#161b22] border-[#30363d]' : 'bg-brand-card border-brand-border'}`}>
+                                        <div className={`flex items-center gap-2 px-2.5 py-1.5 rounded-md border text-xs ${isDark ? 'bg-brand-card border-brand-border' : 'bg-brand-card border-brand-border'}`}>
                                           <span className={textClass}>GitLab PAT</span>
                                           <span className={`px-1.5 py-0.5 rounded text-[10px] ${
                                             orgStatus.token_status === 'valid'
@@ -972,7 +972,7 @@ export default function ProfilePage() {
                                             value={provider}
                                             onChange={e => setOrgCredProvider(prev => ({ ...prev, [org]: e.target.value as 'github' | 'gitlab' }))}
                                             style={inputStyle}
-                                            className="px-2 py-1.5 border rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            className="px-2 py-1.5 border rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-brand-link"
                                           >
                                             <option value="github">GitHub</option>
                                             <option value="gitlab">GitLab</option>
@@ -986,7 +986,7 @@ export default function ProfilePage() {
                                             onChange={e => setOrgCredToken(prev => ({ ...prev, [org]: e.target.value }))}
                                             placeholder={provider === 'github' ? 'ghp_...' : 'glpat-...'}
                                             style={inputStyle}
-                                            className="w-full px-2.5 py-1.5 border rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            className="w-full px-2.5 py-1.5 border rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-brand-link"
                                             autoComplete="off"
                                             data-lpignore="true"
                                             data-1p-ignore="true"
@@ -995,7 +995,7 @@ export default function ProfilePage() {
                                         <button
                                           type="submit"
                                           disabled={status === 'saving' || !orgCredToken[org]?.trim()}
-                                          className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                                          className="px-3 py-1.5 rounded-md bg-brand-link hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
                                         >
                                           {status === 'saving' ? 'Saving…' : 'Save Token'}
                                         </button>
@@ -1010,10 +1010,10 @@ export default function ProfilePage() {
 
                                     {/* Repo search — find repos to scan under this org's PAT/App connection. Owners only, mirrors backend RequireRole("owner") on TrackRepo. */}
                                     {canManageOrgCredentials && (
-                                      <div className={`pt-3 border-t ${isDark ? 'border-[#30363d]' : 'border-brand-border'}`}>
+                                      <div className={`pt-3 border-t ${isDark ? 'border-brand-border' : 'border-brand-border'}`}>
                                         <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${mutedClass}`}>
                                           Add a Repo to Scan
-                                          <span className={`ml-1.5 font-normal normal-case ${isDark ? 'text-[#8b949e]' : 'text-gray-500'}`}>
+                                          <span className={`ml-1.5 font-normal normal-case ${isDark ? 'text-brand-muted' : 'text-gray-500'}`}>
                                             (searching {provider === 'github' ? 'GitHub' : 'GitLab'})
                                           </span>
                                         </p>
@@ -1025,23 +1025,23 @@ export default function ProfilePage() {
                                             onKeyDown={e => e.key === 'Enter' && handleOrgRepoSearch(org)}
                                             placeholder="e.g. nginx, curl/curl"
                                             style={inputStyle}
-                                            className="flex-1 min-w-[160px] px-2.5 py-1.5 border rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            className="flex-1 min-w-[160px] px-2.5 py-1.5 border rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-brand-link"
                                           />
                                           <button
                                             onClick={() => handleOrgRepoSearch(org)}
                                             disabled={orgRepoSearching[org] || !orgRepoQuery[org]?.trim()}
-                                            className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                                            className="px-3 py-1.5 rounded-md bg-brand-link hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
                                           >
                                             {orgRepoSearching[org] ? '…' : 'Search'}
                                           </button>
                                         </div>
 
                                         {(orgRepoSearchResults[org]?.length ?? 0) > 0 && (
-                                          <div className={`mt-2 rounded-md border divide-y max-h-48 overflow-y-auto ${isDark ? 'border-[#30363d] divide-[#30363d]' : 'border-brand-border divide-gray-100'}`}>
+                                          <div className={`mt-2 rounded-md border divide-y max-h-48 overflow-y-auto ${isDark ? 'border-brand-border divide-brand-border' : 'border-brand-border divide-gray-100'}`}>
                                             {orgRepoSearchResults[org].map((r: any, i: number) => {
                                               const rKey = `${r.provider}/${r.owner}/${r.name}`
                                               return (
-                                                <div key={i} className={`flex items-center justify-between px-3 py-2 text-xs ${isDark ? 'bg-[#161b22]' : 'bg-brand-card'}`}>
+                                                <div key={i} className={`flex items-center justify-between px-3 py-2 text-xs ${isDark ? 'bg-brand-card' : 'bg-brand-card'}`}>
                                                   <div className="min-w-0">
                                                     <span className={`font-semibold ${textClass}`}>{r.owner}/{r.name}</span>
                                                     {r.description && (
@@ -1074,9 +1074,9 @@ export default function ProfilePage() {
                                           {orgStatus?.gke_endpoints?.length > 0 && ' GKE-synced deployments above are tracked separately.'}
                                         </p>
                                       ) : (
-                                        <div className={`rounded-md border divide-y max-h-56 overflow-y-auto ${isDark ? 'border-[#30363d] divide-[#30363d]' : 'border-brand-border divide-gray-100'}`}>
+                                        <div className={`rounded-md border divide-y max-h-56 overflow-y-auto ${isDark ? 'border-brand-border divide-brand-border' : 'border-brand-border divide-gray-100'}`}>
                                           {appOnlyRepos.map((r: any) => (
-                                            <div key={`app-${r.full_name}`} className={`flex items-center justify-between px-3 py-2 text-xs ${isDark ? 'bg-[#161b22]' : 'bg-brand-card'}`}>
+                                            <div key={`app-${r.full_name}`} className={`flex items-center justify-between px-3 py-2 text-xs ${isDark ? 'bg-brand-card' : 'bg-brand-card'}`}>
                                               <div className="flex items-center gap-2 min-w-0">
                                                 <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${isDark ? 'bg-green-900/30 text-green-400' : 'bg-green-100 text-green-700'}`}>
                                                   via App
@@ -1091,7 +1091,7 @@ export default function ProfilePage() {
                                           {orgStatus?.tracked_repos?.map((r: any, i: number) => {
                                             const hideKey = `hide:${r.provider}/${r.owner}/${r.name}`
                                             return (
-                                              <div key={i} className={`flex items-center justify-between px-3 py-2 text-xs ${isDark ? 'bg-[#161b22]' : 'bg-brand-card'}`}>
+                                              <div key={i} className={`flex items-center justify-between px-3 py-2 text-xs ${isDark ? 'bg-brand-card' : 'bg-brand-card'}`}>
                                                 <div className="flex items-center gap-2 min-w-0">
                                                   <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
                                                     r.provider === 'github'
@@ -1132,7 +1132,7 @@ export default function ProfilePage() {
                       })}
                     </div>
                   ) : (
-                    <div className={`p-4 rounded-lg border border-dashed text-center ${isDark ? 'border-[#30363d] bg-[#0d1117]' : 'border-gray-300 bg-gray-50'}`}>
+                    <div className={`p-4 rounded-lg border border-dashed text-center ${isDark ? 'border-brand-border bg-brand-inset' : 'border-brand-border bg-brand-bg'}`}>
                       <p className={`text-sm ${mutedClass}`}>No organizations assigned</p>
                     </div>
                   )}
@@ -1153,7 +1153,7 @@ export default function ProfilePage() {
                     value={passwordData.oldPassword}
                     onChange={(e) => setPasswordData({...passwordData, oldPassword: e.target.value})}
                     style={inputStyle}
-                    className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+                    className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-brand-link focus:border-brand-link outline-none transition-all"
                   />
                 </div>
                 <div>
@@ -1164,7 +1164,7 @@ export default function ProfilePage() {
                     value={passwordData.newPassword}
                     onChange={(e) => setPasswordData({...passwordData, newPassword: e.target.value})}
                     style={inputStyle}
-                    className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+                    className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-brand-link focus:border-brand-link outline-none transition-all"
                   />
                 </div>
                 <div>
@@ -1175,7 +1175,7 @@ export default function ProfilePage() {
                     value={passwordData.confirmPassword}
                     onChange={(e) => setPasswordData({...passwordData, confirmPassword: e.target.value})}
                     style={inputStyle}
-                    className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+                    className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-brand-link focus:border-brand-link outline-none transition-all"
                   />
                 </div>
 
@@ -1192,7 +1192,7 @@ export default function ProfilePage() {
                 <button
                   type="submit"
                   disabled={status === 'submitting'}
-                  className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-4"
+                  className="w-full py-2.5 px-4 bg-brand-link hover:bg-blue-700 text-white font-medium rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-4"
                 >
                   {status === 'submitting' ? 'Updating...' : 'Update Password'}
                 </button>
@@ -1200,10 +1200,10 @@ export default function ProfilePage() {
             </div>
 
             {/* 3. GitHub Integration */}
-            <div className={`rounded-xl border shadow-sm transition-colors flex flex-col lg:col-span-2 w-full overflow-hidden ${isDark ? 'bg-[#161b22] border-[#30363d]' : 'bg-brand-card border-brand-border'}`}>
+            <div className={`rounded-xl border shadow-sm transition-colors flex flex-col lg:col-span-2 w-full overflow-hidden ${isDark ? 'bg-brand-card border-brand-border' : 'bg-brand-card border-brand-border'}`}>
               <div
                 onClick={() => setIsGithubExpanded(!isGithubExpanded)}
-                className={`p-6 flex items-center justify-between cursor-pointer transition-colors ${isDark ? 'hover:bg-[#21262d]' : 'hover:bg-gray-50'}`}
+                className={`p-6 flex items-center justify-between cursor-pointer transition-colors ${isDark ? 'hover:bg-brand-raised' : 'hover:bg-brand-bg'}`}
               >
                 <div className="flex items-center gap-3">
                   <GitHubIcon sx={{ fontSize: 28 }} className={isDark ? "text-white" : "text-gray-900"} />
@@ -1215,7 +1215,7 @@ export default function ProfilePage() {
                     <button
                       onClick={handleConnectGitHub}
                       className={`px-4 py-2 rounded-md transition-colors text-sm font-medium ${
-                        isDark ? 'bg-[#238636] text-white hover:bg-[#2ea043]' : 'bg-blue-600 text-white hover:bg-blue-700'
+                        isDark ? 'bg-[#238636] text-white hover:bg-[#2ea043]' : 'bg-brand-link text-white hover:bg-blue-700'
                       }`}
                     >
                       Connect GitHub Account
@@ -1238,8 +1238,8 @@ export default function ProfilePage() {
               {isGithubExpanded && (
                 <div className="px-6 pb-6">
                   {githubConnected ? (
-                    <div className="space-y-6 pt-2 border-t border-brand-border dark:border-[#30363d]">
-                      <div className={`mt-4 p-4 rounded-lg text-sm border flex flex-col gap-2 ${isDark ? 'bg-blue-900/20 border-blue-800 text-blue-200' : 'bg-brand-banner border-brand-border text-blue-800'}`}>
+                    <div className="space-y-6 pt-2 border-t border-brand-border dark:border-brand-border">
+                      <div className={`mt-4 p-4 rounded-lg text-sm border flex flex-col gap-2 ${isDark ? 'bg-blue-900/20 border-blue-800 text-blue-200' : 'bg-brand-banner border-brand-border text-brand-link-hover'}`}>
                         <div className="flex items-center gap-2 font-semibold">
                           <OpenInNewIcon sx={{ fontSize: 18 }} />
                           How to add more repositories
@@ -1259,7 +1259,7 @@ export default function ProfilePage() {
                       </div>
 
                       {repos.length === 0 && !loadingRepos && (
-                        <button onClick={fetchRepos} className="text-blue-600 hover:underline text-sm font-medium">
+                        <button onClick={fetchRepos} className="text-brand-link hover:underline text-sm font-medium">
                           Refresh Repository List
                         </button>
                       )}
@@ -1267,9 +1267,9 @@ export default function ProfilePage() {
                       {repos.length > 0 && (
                         <div>
                           <h3 className={`text-sm font-semibold mb-2 ${textClass}`}>Connected Repositories:</h3>
-                          <div className="border rounded-lg overflow-hidden max-h-64 overflow-y-auto" style={{ borderColor: isDark ? '#30363d' : '#e5e7eb' }}>
+                          <div className="border rounded-lg overflow-hidden max-h-64 overflow-y-auto" style={{ borderColor: isDark ? 'var(--color-brand-border)' : 'var(--color-brand-border)' }}>
                             {repos.map(repo => (
-                              <div key={repo.id} className="p-3 flex items-center gap-3 border-b last:border-0 border-brand-border dark:border-[#30363d]">
+                              <div key={repo.id} className="p-3 flex items-center gap-3 border-b last:border-0 border-brand-border dark:border-brand-border">
                                 <div className="w-2 h-2 rounded-full bg-green-500"></div>
                                 <p className={`text-sm font-medium ${textClass}`}>{repo.full_name}</p>
                                 {repo.private && <span className="text-[10px] bg-gray-200 text-gray-700 px-1.5 rounded ml-2">Private</span>}
@@ -1280,7 +1280,7 @@ export default function ProfilePage() {
                       )}
                     </div>
                   ) : (
-                    <div className="pt-4 border-t border-brand-border dark:border-[#30363d] text-center">
+                    <div className="pt-4 border-t border-brand-border dark:border-brand-border text-center">
                       <p className={`text-sm ${mutedClass}`}>
                         Connect your GitHub account using the button above to sync repositories.
                       </p>

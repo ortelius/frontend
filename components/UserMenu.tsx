@@ -44,9 +44,9 @@ export default function UserMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Account menu"
-        className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-link"
       >
-        <div className="w-9 h-9 rounded-full bg-blue-600 hover:bg-blue-700 ring-2 ring-white dark:ring-[#e6edf3] shadow-md flex items-center justify-center text-white transition-colors">
+        <div className="w-9 h-9 rounded-full bg-brand-link hover:bg-blue-700 ring-2 ring-white dark:ring-brand-text shadow-md flex items-center justify-center text-white transition-colors">
           <PersonIcon sx={{ fontSize: 22 }} />
         </div>
       </button>
@@ -54,7 +54,7 @@ export default function UserMenu() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-2 w-64 rounded-lg border border-brand-border bg-[#ffffff] dark:bg-[#161b22] shadow-lg z-50 overflow-hidden"
+          className="absolute right-0 top-full mt-2 w-64 rounded-lg border border-brand-border bg-brand-card dark:bg-brand-card shadow-lg z-50 overflow-hidden"
         >
           <div className="px-4 py-3 border-b border-brand-border">
             <div className="text-[14px] font-medium text-gray-900 truncate">{displayName}</div>

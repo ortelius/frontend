@@ -60,9 +60,9 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
     return (
       <div 
         className="p-4 flex justify-center"
-        style={{ backgroundColor: isDark ? '#161b22' : '#f8fafc' }}
+        style={{ backgroundColor: isDark ? 'var(--color-brand-card)' : 'var(--color-brand-bg)' }}
       >
-        <div className="w-5 h-5 border-2 border-blue-600 dark:border-[#58a6ff] border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-5 h-5 border-2 border-brand-link dark:border-brand-link border-t-transparent rounded-full animate-spin"></div>
       </div>
     )
   }
@@ -85,11 +85,11 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
     return (
       <div 
         className="p-4 flex flex-col items-center gap-4 border-t border-brand-border dark:border-gray-800"
-        style={{ backgroundColor: isDark ? '#161b22' : '#f8fafc' }}
+        style={{ backgroundColor: isDark ? 'var(--color-brand-card)' : 'var(--color-brand-bg)' }}
       >
         <button 
           onClick={() => router.push('/')}
-          className="text-blue-600 dark:text-[#58a6ff] hover:text-blue-800 dark:hover:text-[#79c0ff]"
+          className="text-brand-link dark:text-brand-link hover:text-brand-link-hover dark:hover:text-brand-link-hover"
           title="Sign In"
         >
           <LoginIcon sx={{ fontSize: 24 }} />
@@ -101,7 +101,7 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
   return (
     <div 
       className="p-4 border-t border-brand-border dark:border-gray-800"
-      style={{ backgroundColor: isDark ? '#161b22' : '#f8fafc' }}
+      style={{ backgroundColor: isDark ? 'var(--color-brand-card)' : 'var(--color-brand-bg)' }}
     >
       {ssoError && (
         <p
@@ -122,17 +122,17 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
                 type="button"
                 onClick={() => handleSsoLogin('google')}
                 style={{
-                  backgroundColor: isDark ? '#0d1117' : '#ffffff',
-                  borderColor: isDark ? '#30363d' : '#d1d5db',
-                  color: isDark ? '#c9d1d9' : '#374151',
+                  backgroundColor: isDark ? 'var(--color-brand-inset)' : 'var(--color-brand-card)',
+                  borderColor: isDark ? 'var(--color-brand-border)' : 'var(--color-brand-border)',
+                  color: isDark ? 'var(--color-brand-text-soft)' : '#374151',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = isDark ? '#21262d' : '#f3f4f6'
+                  e.currentTarget.style.backgroundColor = isDark ? 'var(--color-brand-raised)' : '#f3f4f6'
                   e.currentTarget.style.color = isDark ? '#ffffff' : '#111827'
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = isDark ? '#0d1117' : '#ffffff'
-                  e.currentTarget.style.color = isDark ? '#c9d1d9' : '#374151'
+                  e.currentTarget.style.backgroundColor = isDark ? 'var(--color-brand-inset)' : '#ffffff'
+                  e.currentTarget.style.color = isDark ? 'var(--color-brand-text-soft)' : '#374151'
                 }}
                 className="w-full py-2 flex items-center justify-center gap-2 border rounded text-xs font-medium transition-colors"
               >
@@ -144,17 +144,17 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
                 type="button"
                 onClick={() => handleSsoLogin('github-signin')}
                 style={{
-                  backgroundColor: isDark ? '#0d1117' : '#ffffff',
-                  borderColor: isDark ? '#30363d' : '#d1d5db',
-                  color: isDark ? '#c9d1d9' : '#374151',
+                  backgroundColor: isDark ? 'var(--color-brand-inset)' : 'var(--color-brand-card)',
+                  borderColor: isDark ? 'var(--color-brand-border)' : 'var(--color-brand-border)',
+                  color: isDark ? 'var(--color-brand-text-soft)' : '#374151',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = isDark ? '#21262d' : '#f3f4f6'
+                  e.currentTarget.style.backgroundColor = isDark ? 'var(--color-brand-raised)' : '#f3f4f6'
                   e.currentTarget.style.color = isDark ? '#ffffff' : '#111827'
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = isDark ? '#0d1117' : '#ffffff'
-                  e.currentTarget.style.color = isDark ? '#c9d1d9' : '#374151'
+                  e.currentTarget.style.backgroundColor = isDark ? 'var(--color-brand-inset)' : '#ffffff'
+                  e.currentTarget.style.color = isDark ? 'var(--color-brand-text-soft)' : '#374151'
                 }}
                 className="w-full py-2 flex items-center justify-center gap-2 border rounded text-xs font-medium transition-colors"
               >
@@ -164,9 +164,9 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
           </div>
 
           <div className="flex items-center gap-2 mb-3">
-            <div style={{ backgroundColor: isDark ? '#30363d' : '#e5e7eb' }} className="flex-1 h-px" />
+            <div style={{ backgroundColor: isDark ? 'var(--color-brand-border)' : 'var(--color-brand-border)' }} className="flex-1 h-px" />
             <span style={{ color: isDark ? '#7d8590' : '#9ca3af' }} className="text-[10px] uppercase">or</span>
-            <div style={{ backgroundColor: isDark ? '#30363d' : '#e5e7eb' }} className="flex-1 h-px" />
+            <div style={{ backgroundColor: isDark ? 'var(--color-brand-border)' : 'var(--color-brand-border)' }} className="flex-1 h-px" />
           </div>
         </>
       )}
@@ -178,10 +178,10 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           style={{ 
-            backgroundColor: isDark ? '#0d1117' : '#ffffff',
-            color: isDark ? '#e6edf3' : '#111827'
+            backgroundColor: isDark ? 'var(--color-brand-inset)' : 'var(--color-brand-card)',
+            color: isDark ? 'var(--color-brand-text)' : '#111827'
           }}
-          className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-[#30363d] rounded outline-none focus:border-blue-500 dark:focus:border-[#58a6ff]"
+          className="w-full px-2 py-1.5 text-xs border border-brand-border dark:border-brand-border rounded outline-none focus:border-brand-link dark:focus:border-[#58a6ff]"
           required
         />
         <input
@@ -190,10 +190,10 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           style={{ 
-            backgroundColor: isDark ? '#0d1117' : '#ffffff',
-            color: isDark ? '#e6edf3' : '#111827'
+            backgroundColor: isDark ? 'var(--color-brand-inset)' : 'var(--color-brand-card)',
+            color: isDark ? 'var(--color-brand-text)' : '#111827'
           }}
-          className="w-full px-2 py-1.5 text-xs border border-gray-300 dark:border-[#30363d] rounded outline-none focus:border-blue-500 dark:focus:border-[#58a6ff]"
+          className="w-full px-2 py-1.5 text-xs border border-brand-border dark:border-brand-border rounded outline-none focus:border-brand-link dark:focus:border-[#58a6ff]"
           required
         />
         
@@ -202,17 +202,17 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
         <button 
           type="submit"
           style={{
-            backgroundColor: isDark ? '#0d1117' : '#ffffff',
-            borderColor: isDark ? '#30363d' : '#d1d5db',
-            color: isDark ? '#c9d1d9' : '#374151',
+            backgroundColor: isDark ? 'var(--color-brand-inset)' : 'var(--color-brand-card)',
+            borderColor: isDark ? 'var(--color-brand-border)' : 'var(--color-brand-border)',
+            color: isDark ? 'var(--color-brand-text-soft)' : '#374151',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = isDark ? '#21262d' : '#f3f4f6'
+            e.currentTarget.style.backgroundColor = isDark ? 'var(--color-brand-raised)' : '#f3f4f6'
             e.currentTarget.style.color = isDark ? '#ffffff' : '#111827'
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = isDark ? '#0d1117' : '#ffffff'
-            e.currentTarget.style.color = isDark ? '#c9d1d9' : '#374151'
+            e.currentTarget.style.backgroundColor = isDark ? 'var(--color-brand-inset)' : '#ffffff'
+            e.currentTarget.style.color = isDark ? 'var(--color-brand-text-soft)' : '#374151'
           }}
           className="w-full py-2 border rounded text-xs font-bold transition-colors"
         >
@@ -223,7 +223,7 @@ export default function AuthProfile({ isExpanded }: { isExpanded: boolean }) {
           <button
             type="button"
             onClick={() => router.push('/auth/signup')}
-            className="text-xs text-blue-600 dark:text-[#58a6ff] font-semibold hover:underline"
+            className="text-xs text-brand-link dark:text-brand-link font-semibold hover:underline"
           >
             Create New Account
           </button>

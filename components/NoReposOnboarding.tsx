@@ -33,20 +33,20 @@ export default function NoReposOnboarding({ orgs, ctaHref }: Props) {
 
   const destination = ctaHref ?? (orgs.length > 0 ? `/orgs/${orgs[0]}` : null)
 
-  const border = isDark ? 'border-[#30363d]' : 'border-brand-border'
-  const bg = isDark ? 'bg-[#161b22]' : 'bg-brand-card'
-  const text = isDark ? 'text-[#e6edf3]' : 'text-gray-900'
-  const muted = isDark ? 'text-[#8b949e]' : 'text-gray-500'
+  const border = isDark ? 'border-brand-border' : 'border-brand-border'
+  const bg = isDark ? 'bg-brand-card' : 'bg-brand-card'
+  const text = isDark ? 'text-brand-text' : 'text-gray-900'
+  const muted = isDark ? 'text-brand-muted' : 'text-gray-500'
   const accentBg = isDark ? 'bg-blue-900/20' : 'bg-brand-banner'
   const accentBorder = isDark ? 'border-blue-800/50' : 'border-brand-border'
-  const accentText = isDark ? 'text-blue-300' : 'text-blue-700'
+  const accentText = isDark ? 'text-blue-300' : 'text-brand-link-hover'
 
   return (
     <div className={`rounded-xl border ${border} ${bg} p-10 flex flex-col items-center text-center gap-6 max-w-xl mx-auto mt-16`}>
       {/* Icon cluster */}
       <div className="relative flex items-center justify-center w-16 h-16">
         <div className={`absolute inset-0 rounded-full ${accentBg} ${accentBorder} border`} />
-        <GitHubIcon sx={{ fontSize: 32 }} className={isDark ? 'text-blue-400' : 'text-blue-600'} />
+        <GitHubIcon sx={{ fontSize: 32 }} className={isDark ? 'text-brand-link' : 'text-brand-link'} />
       </div>
 
       {/* Heading */}
@@ -80,7 +80,7 @@ export default function NoReposOnboarding({ orgs, ctaHref }: Props) {
       {destination ? (
         <button
           onClick={() => router.push(destination)}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brand-link hover:bg-blue-700 text-white text-sm font-medium transition-colors"
         >
           <AddCircleOutlineIcon sx={{ fontSize: 18 }} />
           Add your first software

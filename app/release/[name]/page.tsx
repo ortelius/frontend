@@ -211,7 +211,7 @@ export default function ReleaseVersionDetailPage() {
   }
 
   const renderLayout = (content: React.ReactNode) => (
-    <div className="flex overflow-hidden bg-brand-card dark:bg-[#0f172a] w-full">
+    <div className="flex overflow-hidden bg-brand-bg w-full">
       <Sidebar 
         filters={{
           vulnerabilityScore: selectedSeverities,
@@ -241,7 +241,7 @@ export default function ReleaseVersionDetailPage() {
     <div className="py-12 px-6">
       <h1 className="text-2xl font-bold">Release not found</h1>
       <p className="mt-2 text-gray-600">{error || 'The requested release could not be found.'}</p>
-      <button onClick={() => router.back()} className="mt-4 text-blue-600 hover:text-blue-700">← Back to search</button>
+      <button onClick={() => router.back()} className="mt-4 text-brand-link hover:text-brand-link-hover">← Back to search</button>
     </div>
   )
 
@@ -414,7 +414,7 @@ export default function ReleaseVersionDetailPage() {
   const dependencyCount = release.dependency_count ?? 0
 
   return (
-    <div className="flex overflow-hidden bg-brand-card dark:bg-[#0f172a] w-full">
+    <div className="flex overflow-hidden bg-brand-bg w-full">
       <Sidebar 
         filters={{
           vulnerabilityScore: selectedSeverities,
@@ -438,7 +438,7 @@ export default function ReleaseVersionDetailPage() {
             <div className="flex items-center gap-4 flex-shrink-0">
               <button
                 onClick={() => router.back()}
-                className="flex items-center text-blue-600 hover:text-blue-700 transition-colors text-sm font-medium"
+                className="flex items-center text-brand-link hover:text-brand-link-hover transition-colors text-sm font-medium"
                 aria-label="Go back to previous page"
               >
                 <ArrowBackIcon sx={{ width: 16, height: 16 }} />
@@ -478,7 +478,7 @@ export default function ReleaseVersionDetailPage() {
                       el.style.display = 'block'
                     }
                   }}
-                  className="flex items-center gap-1.5 text-sm px-3 py-1.5 border border-brand-border rounded-md bg-brand-card text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 text-sm px-3 py-1.5 border border-brand-border rounded-md bg-brand-card text-gray-700 hover:bg-brand-bg hover:border-gray-300 transition-colors cursor-pointer"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                   {timeline.length} versions
@@ -489,13 +489,13 @@ export default function ReleaseVersionDetailPage() {
                   style={{ display: 'none', position: 'fixed', zIndex: 9999, width: '480px' }}
                   className="bg-brand-card border border-brand-border rounded-lg shadow-lg overflow-hidden"
                 >
-                  <div className="grid text-xs font-medium text-gray-500 bg-gray-50 border-b border-brand-border px-3 py-2" style={{ gridTemplateColumns: '1fr 72px 36px 36px 36px 36px 52px' }}>
+                  <div className="grid text-xs font-medium text-gray-500 bg-brand-bg border-b border-brand-border px-3 py-2" style={{ gridTemplateColumns: '1fr 72px 36px 36px 36px 36px 52px' }}>
                     <span>Version</span>
                     <span>Built</span>
                     <span className="text-red-600 text-center">Crit</span>
                     <span className="text-orange-500 text-center">High</span>
                     <span className="text-yellow-600 text-center">Med</span>
-                    <span className="text-blue-600 text-center">Low</span>
+                    <span className="text-brand-link text-center">Low</span>
                     <span className="text-right">Endpoints</span>
                   </div>
                   <div className="overflow-y-auto" style={{ maxHeight: '320px' }}>
@@ -509,11 +509,11 @@ export default function ReleaseVersionDetailPage() {
                             const el = document.getElementById('version-popover')
                             if (el) el.style.display = 'none'
                           }}
-                          className={`grid items-center px-3 py-2 cursor-pointer text-xs border-b border-gray-50 transition-colors ${isSelected ? 'bg-brand-banner' : 'hover:bg-gray-50'}`}
+                          className={`grid items-center px-3 py-2 cursor-pointer text-xs border-b border-gray-50 transition-colors ${isSelected ? 'bg-brand-banner' : 'hover:bg-brand-bg'}`}
                           style={{ gridTemplateColumns: '1fr 72px 36px 36px 36px 36px 52px' }}
                         >
-                          <span className="flex items-center gap-1.5 font-medium truncate pr-2" style={{ color: isSelected ? '#185FA5' : 'inherit' }}>
-                            {isSelected && <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#185FA5', flexShrink: 0 }} />}
+                          <span className="flex items-center gap-1.5 font-medium truncate pr-2" style={{ color: isSelected ? 'var(--color-brand-link)' : 'inherit' }}>
+                            {isSelected && <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--color-brand-link)', flexShrink: 0 }} />}
                             <span className="truncate">{entry.version}</span>
                             {entry.is_latest && <span className="text-[9px] font-bold text-green-700 bg-green-100 px-1 py-0.5 rounded flex-shrink-0">LATEST</span>}
                           </span>
@@ -523,7 +523,7 @@ export default function ReleaseVersionDetailPage() {
                           <span className={`text-center font-medium ${entry.critical_count > 0 ? 'text-red-600' : 'text-gray-300'}`}>{entry.critical_count || '-'}</span>
                           <span className={`text-center font-medium ${entry.high_count > 0 ? 'text-orange-500' : 'text-gray-300'}`}>{entry.high_count || '-'}</span>
                           <span className={`text-center font-medium ${entry.medium_count > 0 ? 'text-yellow-600' : 'text-gray-300'}`}>{entry.medium_count || '-'}</span>
-                          <span className={`text-center font-medium ${entry.low_count > 0 ? 'text-blue-500' : 'text-gray-300'}`}>{entry.low_count || '-'}</span>
+                          <span className={`text-center font-medium ${entry.low_count > 0 ? 'text-brand-link' : 'text-gray-300'}`}>{entry.low_count || '-'}</span>
                           <span className="text-right text-gray-500">{entry.endpoint_count}</span>
                         </div>
                       )
@@ -575,7 +575,7 @@ export default function ReleaseVersionDetailPage() {
                   </p>
                   <button
                     onClick={downloadSBOM}
-                    className="font-medium text-lg text-gray-900 text-blue-600 hover:text-blue-800 transition-colors bg-transparent border-none p-0 cursor-pointer"
+                    className="font-medium text-lg text-gray-900 text-brand-link hover:text-brand-link-hover transition-colors bg-transparent border-none p-0 cursor-pointer"
                   >
                       Download
                   </button>
@@ -591,7 +591,7 @@ export default function ReleaseVersionDetailPage() {
             </h3>
             <div className="overflow-x-auto border rounded-lg bg-brand-card">
               <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-100">
+                <thead className="bg-brand-bg">
                   <tr>
                     <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider min-w-[150px]">Endpoint Name</th>
                     <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider w-32">Environment</th>
@@ -602,8 +602,8 @@ export default function ReleaseVersionDetailPage() {
                 <tbody>
                   {syncedEndpointsList.length > 0 ? (
                     syncedEndpointsList.map((endpoint, idx) => (
-                      <tr key={idx} className="hover:bg-gray-50">
-                        <td className="px-4 py-2 align-top whitespace-normal text-sm text-blue-600 hover:text-blue-800 cursor-pointer">
+                      <tr key={idx} className="hover:bg-brand-bg">
+                        <td className="px-4 py-2 align-top whitespace-normal text-sm text-brand-link hover:text-brand-link-hover cursor-pointer">
                           {endpoint.endpoint_name}
                         </td>
                         <td className="px-4 py-2 align-top whitespace-nowrap text-sm text-gray-700">
@@ -639,7 +639,7 @@ export default function ReleaseVersionDetailPage() {
           <div className="overflow-auto border rounded-lg max-h-96 bg-brand-card export-card"> 
             {combinedData.length > 0 ? (
               <table className="w-full table-auto min-w-[700px]">
-                <thead className="bg-gray-100 sticky top-0 z-10">
+                <thead className="bg-brand-bg sticky top-0 z-10">
                   <tr>
                     <th className="px-4 py-2 text-left border-b text-xs font-bold text-gray-700 uppercase tracking-wider">CVE ID</th>
                     <th className="px-4 py-2 text-left border-b text-xs font-bold text-gray-700 uppercase tracking-wider">Severity</th>
@@ -652,14 +652,14 @@ export default function ReleaseVersionDetailPage() {
                 </thead>
                 <tbody>
                   {combinedData.map((row, index) => (
-                    <tr key={index} className="border-b hover:bg-gray-50 transition-colors">
+                    <tr key={index} className="border-b hover:bg-brand-bg transition-colors">
                       <td className="px-4 py-2 text-sm">
                         {row.cve_id !== '—' ? (
                           <a
                             href={`https://osv.dev/vulnerability/${row.osv_id ?? row.cve_id}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-blue-600 hover:text-blue-800 hover:underline"
+                            className="text-brand-link hover:text-brand-link-hover hover:underline"
                           >
                             {row.cve_id}
                           </a>
@@ -678,7 +678,7 @@ export default function ReleaseVersionDetailPage() {
                               ? 'bg-orange-100 text-orange-800'
                               : row.severity === 'medium'
                               ? 'bg-yellow-100 text-yellow-800'
-                              : 'bg-brand-banner text-blue-800'
+                              : 'bg-brand-banner text-brand-link-hover'
                           } flex items-center gap-1 w-fit`}>
                             {row.severity === 'critical' ? (
                                 <Bomb size={12} color="rgb(185, 28, 28)" />
@@ -707,7 +707,7 @@ export default function ReleaseVersionDetailPage() {
               </table>
             ) : (
               <table className="w-full table-auto min-w-[700px]">
-                <thead className="bg-gray-100 sticky top-0 z-10">
+                <thead className="bg-brand-bg sticky top-0 z-10">
                   <tr>
                     <th className="px-4 py-2 text-left border-b">CVE ID</th>
                     <th className="px-4 py-2 text-left border-b">Severity</th>
@@ -749,7 +749,7 @@ export default function ReleaseVersionDetailPage() {
                   <li><span className="font-medium">Repo:</span> {release.git_repo || '—'}</li>
                   <li><span className="font-medium">Org:</span> {release.git_org || '—'}</li>
                   <li><span className="font-medium">Project:</span> {release.git_repo_project || '—'}</li>
-                  <li className="flex gap-1 min-w-0"><span className="font-medium shrink-0">URL:</span> <a href={release.git_url || '#'} className="text-blue-600 truncate">{release.git_url || '—'}</a></li>
+                  <li className="flex gap-1 min-w-0"><span className="font-medium shrink-0">URL:</span> <a href={release.git_url || '#'} className="text-brand-link truncate">{release.git_url || '—'}</a></li>
                 </ul>
               </div>
 
@@ -796,7 +796,7 @@ export default function ReleaseVersionDetailPage() {
                   <li><span className="font-medium">Build Date:</span> {release.build_date || '—'}</li>
                   <li><span className="font-medium">Build ID:</span> {release.build_id || '—'}</li>
                   <li><span className="font-medium">Build Number:</span> {release.build_num || '—'}</li>
-                  <li><span className="font-medium">Build URL:</span> <a href={release.build_url || '#'} className="text-blue-600">{release.build_url || '—'}</a></li>
+                  <li><span className="font-medium">Build URL:</span> <a href={release.build_url || '#'} className="text-brand-link">{release.build_url || '—'}</a></li>
                 </ul>
               </div>
 
@@ -818,7 +818,7 @@ export default function ReleaseVersionDetailPage() {
                 
                 <div className="overflow-x-auto border rounded-lg mt-4">
                   <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-100">
+                    <thead className="bg-brand-bg">
                       <tr>
                         <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider min-w-[150px]">Check Name</th>
                         <th className="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider w-16">Score</th>
@@ -827,7 +827,7 @@ export default function ReleaseVersionDetailPage() {
                     </thead>
                     <tbody className="bg-brand-card divide-y divide-gray-200">
                       {release.scorecard_result.Checks.map((check, idx) => (
-                        <tr key={idx} className="hover:bg-gray-50">
+                        <tr key={idx} className="hover:bg-brand-bg">
                           <td className="px-4 py-2 align-top whitespace-normal text-sm text-gray-900">
                             {check.Name}
                           </td>

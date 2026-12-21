@@ -62,19 +62,19 @@ export default function SignupPage() {
   }
 
   const inputStyle = {
-    backgroundColor: isDark ? '#0f172a' : '#ffffff',
-    color: isDark ? '#e6edf3' : '#111827'
+    backgroundColor: isDark ? 'var(--color-brand-bg)' : 'var(--color-brand-card)',
+    color: isDark ? 'var(--color-brand-text)' : '#111827'
   }
 
   return (
     <MainLayoutWrapper>
       <div 
         className="flex items-center justify-center min-h-full py-12 px-4 transition-colors duration-300"
-        style={{ backgroundColor: isDark ? '#0f172a' : '#f9fafb' }}
+        style={{ backgroundColor: isDark ? 'var(--color-brand-bg)' : 'var(--color-brand-bg)' }}
       >
         <div 
-          className="max-w-md w-full space-y-8 p-8 rounded-lg shadow-sm border border-brand-border dark:border-[#30363d]"
-          style={{ backgroundColor: isDark ? '#161b22' : '#ffffff' }}
+          className="max-w-md w-full space-y-8 p-8 rounded-lg shadow-sm border border-brand-border dark:border-brand-border"
+          style={{ backgroundColor: isDark ? 'var(--color-brand-card)' : 'var(--color-brand-card)' }}
         >
           <div className="text-center">
             <h2 
@@ -83,7 +83,7 @@ export default function SignupPage() {
             >
               Create Your Account
             </h2>
-            <p className="mt-2 text-sm text-gray-600 dark:text-[#8b949e]">
+            <p className="mt-2 text-sm text-gray-600 dark:text-brand-muted">
               Join Ortelius to manage your security posture.
             </p>
           </div>
@@ -99,7 +99,7 @@ export default function SignupPage() {
             <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-[#c9d1d9] mb-1">First Name</label>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-brand-text-soft mb-1">First Name</label>
                   <input
                     name="firstName"
                     type="text"
@@ -107,11 +107,11 @@ export default function SignupPage() {
                     value={formData.firstName}
                     onChange={handleChange}
                     style={inputStyle}
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-[#30363d] rounded-md shadow-sm sm:text-sm outline-none"
+                    className="appearance-none block w-full px-3 py-2 border border-brand-border dark:border-brand-border rounded-md shadow-sm sm:text-sm outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-[#c9d1d9] mb-1">Last Name</label>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-brand-text-soft mb-1">Last Name</label>
                   <input
                     name="lastName"
                     type="text"
@@ -119,13 +119,13 @@ export default function SignupPage() {
                     value={formData.lastName}
                     onChange={handleChange}
                     style={inputStyle}
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-[#30363d] rounded-md shadow-sm sm:text-sm outline-none"
+                    className="appearance-none block w-full px-3 py-2 border border-brand-border dark:border-brand-border rounded-md shadow-sm sm:text-sm outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-[#c9d1d9] mb-1">Username</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-brand-text-soft mb-1">Username</label>
                 <input
                   name="username"
                   type="text"
@@ -133,12 +133,12 @@ export default function SignupPage() {
                   value={formData.username}
                   onChange={handleChange}
                   style={inputStyle}
-                  className="appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-[#30363d] rounded-md shadow-sm sm:text-sm outline-none"
+                  className="appearance-none block w-full px-3 py-2 border border-brand-border dark:border-brand-border rounded-md shadow-sm sm:text-sm outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-[#c9d1d9] mb-1">Email Address</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-brand-text-soft mb-1">Email Address</label>
                 <input
                   name="email"
                   type="email"
@@ -146,12 +146,12 @@ export default function SignupPage() {
                   value={formData.email}
                   onChange={handleChange}
                   style={inputStyle}
-                  className="appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-[#30363d] rounded-md shadow-sm sm:text-sm outline-none"
+                  className="appearance-none block w-full px-3 py-2 border border-brand-border dark:border-brand-border rounded-md shadow-sm sm:text-sm outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-[#c9d1d9] mb-1">Organization</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-brand-text-soft mb-1">Organization</label>
                 <input
                   name="organization"
                   type="text"
@@ -159,7 +159,7 @@ export default function SignupPage() {
                   value={formData.organization}
                   onChange={handleChange}
                   style={inputStyle}
-                  className="appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-[#30363d] rounded-md shadow-sm sm:text-sm outline-none"
+                  className="appearance-none block w-full px-3 py-2 border border-brand-border dark:border-brand-border rounded-md shadow-sm sm:text-sm outline-none"
                 />
               </div>
 
@@ -172,13 +172,13 @@ export default function SignupPage() {
               <button
                 type="submit"
                 disabled={status === 'submitting'}
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 dark:bg-[#238636] dark:hover:bg-[#2ea043] focus:outline-none transition-colors"
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-brand-link hover:bg-blue-700 dark:bg-[#238636] dark:hover:bg-[#2ea043] focus:outline-none transition-colors"
               >
                 {status === 'submitting' ? 'Creating Account...' : 'Sign Up'}
               </button>
 
               <div className="text-center mt-4">
-                <Link href="/" className="text-sm font-medium text-blue-600 hover:text-blue-500 dark:text-[#58a6ff]">
+                <Link href="/" className="text-sm font-medium text-brand-link hover:text-brand-link dark:text-brand-link">
                   Already have an account? Sign in
                 </Link>
               </div>

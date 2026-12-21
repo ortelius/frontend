@@ -427,7 +427,7 @@ export default function Dashboard() {
     return (
       <div className="flex-1 p-6 bg-brand-bg h-full flex items-center justify-center font-sans">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-link"></div>
           <p className="mt-4 text-gray-600">Loading dashboard...</p>
         </div>
       </div>
@@ -460,7 +460,7 @@ export default function Dashboard() {
         <div>
           <div className="flex items-start justify-between">
             <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <DashboardIcon sx={{ fontSize: 32 }} className="text-blue-800" />
+              <DashboardIcon sx={{ fontSize: 32 }} className="text-brand-link-hover" />
               <span>
                 {viewMode === 'released'
                   ? 'Published Release CVE Metrics For'
@@ -471,7 +471,7 @@ export default function Dashboard() {
           </div>
 
           <div className="flex items-center gap-3 mt-2">
-            <div className="inline-flex items-center gap-1 bg-gray-100 border border-brand-border rounded-lg p-1">
+            <div className="inline-flex items-center gap-1 bg-brand-bg border border-brand-border rounded-lg p-1">
               <button
                 onClick={() => handleViewModeChange('deployed')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${viewMode === 'deployed' ? 'bg-brand-card text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
@@ -488,7 +488,7 @@ export default function Dashboard() {
               </button>
             </div>
 
-            <span className="px-2 py-0.5 bg-brand-banner text-blue-800 rounded text-xs font-semibold border border-brand-border">Rolling 180 Days</span>
+            <span className="px-2 py-0.5 bg-brand-banner text-brand-link-hover rounded text-xs font-semibold border border-brand-border">Rolling 180 Days</span>
             
             <div className="relative group">
               <span className="px-2 py-0.5 bg-purple-100 text-purple-800 rounded text-xs font-semibold border border-purple-200 cursor-help flex items-center gap-1">
@@ -538,7 +538,7 @@ export default function Dashboard() {
 
         {noDeployedEndpoints && (
           <div className="flex items-center gap-2 -mt-4 text-xs text-gray-500 bg-brand-banner border border-brand-border rounded-lg px-3 py-2">
-            <WarningAmberIcon style={{ fontSize: 14 }} className="text-blue-500" />
+            <WarningAmberIcon style={{ fontSize: 14 }} className="text-brand-link" />
             <span>
               {mttrData.release_impact ? (
                 <>{mttrData.release_impact.deployed_releases_count} of {mttrData.release_impact.total_releases_count} tracked releases are deployed to endpoints.</>
@@ -557,7 +557,7 @@ export default function Dashboard() {
             subValue="in period"
             icon={BugReportIcon}
             colorClass="text-red-600"
-            compliance={<a href="#nist-800-218-rv1" className="text-blue-600 underline hover:text-blue-800">NIST 800-218 RV.1</a>}
+            compliance={<a href="#nist-800-218-rv1" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-218 RV.1</a>}
             tooltip={
               <span>
                 Total vulnerabilities detected within the rolling 180-day window.<br/>
@@ -572,7 +572,7 @@ export default function Dashboard() {
               subValue="active open"
               icon={RouterIcon}
               colorClass="text-orange-600"
-              compliance={<a href="#nist-800-218-rv1" className="text-blue-600 underline hover:text-blue-800">NIST 800-218 RV.1</a>}
+              compliance={<a href="#nist-800-218-rv1" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-218 RV.1</a>}
               tooltip={
                 <span>
                   Currently open vulnerabilities affecting deployed endpoints.<br/>
@@ -587,7 +587,7 @@ export default function Dashboard() {
               subValue="active open"
               icon={RouterIcon}
               colorClass="text-orange-600"
-              compliance={<a href="#nist-800-218-rv1" className="text-blue-600 underline hover:text-blue-800">NIST 800-218 RV.1</a>}
+              compliance={<a href="#nist-800-218-rv1" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-218 RV.1</a>}
               tooltip={
                 <span>
                   Currently open vulnerabilities present in published releases, regardless of whether any release has been deployed.<br/>
@@ -602,8 +602,8 @@ export default function Dashboard() {
               value={`${executive_summary.mttr_all.toFixed(1)}d`}
               subValue="avg remediation"
               icon={ScheduleIcon}
-              colorClass="text-blue-600"
-              compliance={<><a href="#nist-800-218-rv2" className="text-blue-600 underline hover:text-blue-800">NIST 800-218 RV.2</a><br/><a href="#nist-800-53-si2" className="text-blue-600 underline hover:text-blue-800">NIST 800-53 SI-2</a></>}
+              colorClass="text-brand-link"
+              compliance={<><a href="#nist-800-218-rv2" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-218 RV.2</a><br/><a href="#nist-800-53-si2" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-53 SI-2</a></>}
               tooltip={
                 <span>
                   Mean Time To Remediate for all endpoint CVEs (pre- and post-deployment) fixed in the last 180 days.<br/>
@@ -620,7 +620,7 @@ export default function Dashboard() {
               subValue="avg remediation"
               icon={ScheduleIcon}
               colorClass="text-purple-600"
-              compliance={<><a href="#nist-800-218-rv2" className="text-blue-600 underline hover:text-blue-800">NIST 800-218 RV.2</a><br/><a href="#nist-800-53-si2" className="text-blue-600 underline hover:text-blue-800">NIST 800-53 SI-2</a></>}
+              compliance={<><a href="#nist-800-218-rv2" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-218 RV.2</a><br/><a href="#nist-800-53-si2" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-53 SI-2</a></>}
               tooltip={
                 <span>
                   Mean Time To Remediate clocked from the release a CVE was first introduced in, independent of whether it was ever deployed.<br/>
@@ -637,7 +637,7 @@ export default function Dashboard() {
               subValue=""
               icon={AccessTimeIcon}
               colorClass="text-indigo-600"
-              compliance={<><a href="#nist-800-218-rv2" className="text-blue-600 underline hover:text-blue-800">NIST 800-218 RV.2</a><br/><a href="#nist-800-190-s33" className="text-blue-600 underline hover:text-blue-800">NIST 800-190 §3.3</a></>}
+              compliance={<><a href="#nist-800-218-rv2" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-218 RV.2</a><br/><a href="#nist-800-190-s33" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-190 §3.3</a></>}
               tooltip={
                 <span>
                   Mean Time To Remediate for Post-Deployment CVEs only.<br/>
@@ -653,7 +653,7 @@ export default function Dashboard() {
             subValue="compliance risk"
             icon={WarningAmberIcon}
             colorClass="text-yellow-600"
-            compliance={<><a href="#nist-800-218-rv2" className="text-blue-600 underline hover:text-blue-800">NIST 800-218 RV.2</a><br/><a href="#nist-800-190-s32" className="text-blue-600 underline hover:text-blue-800">NIST 800-190 §3.2</a></>}
+            compliance={<><a href="#nist-800-218-rv2" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-218 RV.2</a><br/><a href="#nist-800-190-s32" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-190 §3.2</a></>}
             tooltip={
               <span>
                 Percentage of open CVEs exceeding their severity-based SLA.<br/>
@@ -667,10 +667,10 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
           <div className="lg:col-span-2 bg-brand-card rounded-xl border border-brand-border shadow-sm overflow-hidden flex flex-col" style={{ minHeight: '400px' }}>
-            <div className="px-6 py-4 border-b border-brand-border bg-gray-50">
+            <div className="px-6 py-4 border-b border-brand-border bg-brand-bg">
               <div className="flex justify-between items-center">
                 <h2 className="text-lg font-bold text-gray-900">Severity Breakdown & SLA Compliance</h2>
-                <a href="#nist-800-218-rv2" className="text-xs text-blue-600 underline hover:text-blue-800">NIST 800-218 RV.2</a>
+                <a href="#nist-800-218-rv2" className="text-xs text-brand-link underline hover:text-brand-link-hover">NIST 800-218 RV.2</a>
               </div>
             </div>
             <div className="overflow-x-auto">
@@ -708,7 +708,7 @@ export default function Dashboard() {
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {by_severity.map((row) => (
-                    <tr key={row.severity} className="hover:bg-gray-50 transition-colors">
+                    <tr key={row.severity} className="hover:bg-brand-bg transition-colors">
                       <td className="px-6 py-4 font-semibold flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: COLORS[row.severity as keyof typeof COLORS] || COLORS.NONE }}></span>
                         {row.severity}
@@ -738,15 +738,15 @@ export default function Dashboard() {
             <div className="flex justify-between items-start mb-4">
               <h2 className="text-lg font-bold text-gray-900">Volume & Flow</h2>
               <span className="text-xs text-gray-400">
-                <a href="#nist-800-218-rv1" className="text-blue-600 underline hover:text-blue-800">NIST 800-218 RV.1</a>, 
-                <a href="#nist-800-218-rv2" className="text-blue-600 underline hover:text-blue-800 ml-1">RV.2</a>
+                <a href="#nist-800-218-rv1" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-218 RV.1</a>, 
+                <a href="#nist-800-218-rv2" className="text-brand-link underline hover:text-brand-link-hover ml-1">RV.2</a>
               </span>
             </div>
             
             <div className="flex items-center justify-between mb-6 p-4 bg-brand-banner rounded-lg border border-brand-border">
               <div>
-                <p className="text-sm text-blue-800 font-bold">Backlog Delta</p>
-                <p className="text-xs text-blue-600">New - Fixed</p>
+                <p className="text-sm text-brand-link-hover font-bold">Backlog Delta</p>
+                <p className="text-xs text-brand-link">New - Fixed</p>
               </div>
               <div className={`text-3xl font-bold ${(viewMode === 'released' ? executive_summary.backlog_delta_release : executive_summary.backlog_delta) > 0 ? 'text-red-600' : 'text-green-600'} flex items-center`}>
                 {(viewMode === 'released' ? executive_summary.backlog_delta_release : executive_summary.backlog_delta) > 0 ? <TrendingUpIcon className="mr-1"/> : <TrendingDownIcon className="mr-1"/>}
@@ -761,8 +761,8 @@ export default function Dashboard() {
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
                   <Tooltip 
-                    cursor={{ fill: '#f9fafb' }}
-                    contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb' }}
+                    cursor={{ fill: 'var(--color-brand-bg)' }}
+                    contentStyle={{ borderRadius: '8px', border: '1px solid var(--color-brand-border)' }}
                   />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }}/>
                   <Bar dataKey="New" fill="#ef4444" radius={[4, 4, 0, 0]} barSize={20} />
@@ -789,11 +789,11 @@ export default function Dashboard() {
                 </p>
               </div>
               <span className="text-xs text-gray-400 flex-shrink-0 ml-4">
-                <a href="#nist-800-218-rv1" className="text-blue-600 underline hover:text-blue-800">
+                <a href="#nist-800-218-rv1" className="text-brand-link underline hover:text-brand-link-hover">
                   NIST 800-218 RV.1
                 </a>
                 {' • '}
-                <a href="#nist-800-137" className="text-blue-600 underline hover:text-blue-800">
+                <a href="#nist-800-137" className="text-brand-link underline hover:text-brand-link-hover">
                   NIST 800-137
                 </a>
               </span>
@@ -859,7 +859,7 @@ export default function Dashboard() {
                 <h2 className="text-lg font-bold text-gray-900">Security Velocity & Impact Metrics</h2>
                 <p className="text-xs text-gray-500 mt-1">Remediation effectiveness and exposure trends</p>
               </div>
-              <a href="#nist-800-218-rv2" className="text-xs text-blue-600 underline hover:text-blue-800">NIST 800-218 RV.2</a>
+              <a href="#nist-800-218-rv2" className="text-xs text-brand-link underline hover:text-brand-link-hover">NIST 800-218 RV.2</a>
             </div>
 
             <div className="grid grid-cols-2 gap-4 flex-1">
@@ -1027,11 +1027,11 @@ export default function Dashboard() {
               </h3>
               <p className="text-sm text-gray-600 mb-4 italic">
                 Published: December 2020 (Updated) | 
-                <a href="https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-1">
+                <a href="https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final" target="_blank" rel="noopener noreferrer" className="text-brand-link hover:underline ml-1">
                   Official Source ↗
                 </a>
               </p>
-              <div className="bg-gray-50 p-4 rounded-lg mb-4 border-l-4 border-indigo-500">
+              <div className="bg-brand-bg p-4 rounded-lg mb-4 border-l-4 border-indigo-500">
                 <p className="text-sm text-gray-700 leading-relaxed">
                   <strong>Purpose:</strong> Provides a catalog of security and privacy controls for federal information systems and organizations to protect operations, assets, individuals, and the Nation from diverse threats including hostile attacks, human errors, and natural disasters.
                 </p>
@@ -1066,11 +1066,11 @@ export default function Dashboard() {
               </h3>
               <p className="text-sm text-gray-600 mb-4 italic">
                 Published: April 2022 | 
-                <a href="https://csrc.nist.gov/pubs/sp/800/40/r4/final" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-1">
+                <a href="https://csrc.nist.gov/pubs/sp/800/40/r4/final" target="_blank" rel="noopener noreferrer" className="text-brand-link hover:underline ml-1">
                   Official Source ↗
                 </a>
               </p>
-              <div className="bg-gray-50 p-4 rounded-lg mb-4 border-l-4 border-purple-500">
+              <div className="bg-brand-bg p-4 rounded-lg mb-4 border-l-4 border-purple-500">
                 <p className="text-sm text-gray-700 leading-relaxed">
                   <strong>Purpose:</strong> Assists organizations in understanding the importance of patch management and in developing, implementing, and maintaining an effective enterprise patch management program, including recommended remediation timelines by severity.
                 </p>
@@ -1091,7 +1091,7 @@ export default function Dashboard() {
                         <tr><td className="py-1 font-bold text-red-700">Critical</td><td className="py-1">15 days</td><td className="py-1 text-gray-500">Emergency patching</td></tr>
                         <tr><td className="py-1 font-bold text-orange-700">High</td><td className="py-1">30 days</td><td className="py-1 text-gray-500">Urgent patching</td></tr>
                         <tr><td className="py-1 font-medium text-yellow-700">Medium</td><td className="py-1">90 days</td><td className="py-1 text-gray-500">Standard patching cycle</td></tr>
-                        <tr><td className="py-1 font-medium text-blue-700">Low</td><td className="py-1">365 days</td><td className="py-1 text-gray-500">Next annual cycle</td></tr>
+                        <tr><td className="py-1 font-medium text-brand-link-hover">Low</td><td className="py-1">365 days</td><td className="py-1 text-gray-500">Next annual cycle</td></tr>
                       </tbody>
                     </table>
                   </div>
@@ -1112,11 +1112,11 @@ export default function Dashboard() {
               </h3>
               <p className="text-sm text-gray-600 mb-4 italic">
                 Published: September 2011 | 
-                <a href="https://csrc.nist.gov/pubs/sp/800/137/final" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-1">
+                <a href="https://csrc.nist.gov/pubs/sp/800/137/final" target="_blank" rel="noopener noreferrer" className="text-brand-link hover:underline ml-1">
                   Official Source ↗
                 </a>
               </p>
-              <div className="bg-gray-50 p-4 rounded-lg mb-4 border-l-4 border-teal-500">
+              <div className="bg-brand-bg p-4 rounded-lg mb-4 border-l-4 border-teal-500">
                 <p className="text-sm text-gray-700 leading-relaxed">
                   <strong>Purpose:</strong> Assists organizations in developing a continuous monitoring strategy and implementing a continuous monitoring program that provides visibility into organizational assets, awareness of threats and vulnerabilities, and visibility into the effectiveness of deployed security controls.
                 </p>
@@ -1154,11 +1154,11 @@ export default function Dashboard() {
               </h3>
               <p className="text-sm text-gray-600 mb-4 italic">
                 Published: September 2017 | 
-                <a href="https://csrc.nist.gov/pubs/sp/800/190/final" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-1">
+                <a href="https://csrc.nist.gov/pubs/sp/800/190/final" target="_blank" rel="noopener noreferrer" className="text-brand-link hover:underline ml-1">
                   Official Source ↗
                 </a>
               </p>
-              <div className="bg-gray-50 p-4 rounded-lg mb-4 border-l-4 border-cyan-500">
+              <div className="bg-brand-bg p-4 rounded-lg mb-4 border-l-4 border-cyan-500">
                 <p className="text-sm text-gray-700 leading-relaxed">
                   <strong>Purpose:</strong> Explains potential security concerns associated with container technologies and provides recommendations for addressing these concerns across the container technology stack.
                 </p>
@@ -1189,16 +1189,16 @@ export default function Dashboard() {
             
             <div id="nist-800-218" className="pt-6 border-t border-brand-border">
               <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="px-3 py-1 bg-brand-banner text-blue-800 dark:bg-blue-900 dark:text-blue-100 rounded text-sm font-semibold">NIST SP 800-218</span>
+                <span className="px-3 py-1 bg-brand-banner text-brand-link-hover dark:bg-blue-900 dark:text-blue-100 rounded text-sm font-semibold">NIST SP 800-218</span>
                 Secure Software Development Framework (SSDF)
               </h3>
               <p className="text-sm text-gray-600 mb-4 italic">
                 Published: February 2022 | 
-                <a href="https://csrc.nist.gov/pubs/sp/800/218/final" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-1">
+                <a href="https://csrc.nist.gov/pubs/sp/800/218/final" target="_blank" rel="noopener noreferrer" className="text-brand-link hover:underline ml-1">
                   Official Source ↗
                 </a>
               </p>
-              <div className="bg-gray-50 p-4 rounded-lg mb-4 border-l-4 border-blue-500">
+              <div className="bg-brand-bg p-4 rounded-lg mb-4 border-l-4 border-blue-500">
                 <p className="text-sm text-gray-700 leading-relaxed">
                   <strong>Purpose:</strong> Provides a core set of high-level secure software development practices that can be integrated into any SDLC to help reduce vulnerabilities in released software, mitigate exploitation impact, and address root causes.
                 </p>
@@ -1275,10 +1275,10 @@ export default function Dashboard() {
               <h3 className="text-lg font-bold text-gray-800 mb-3">Additional Compliance Context</h3>
               <div className="bg-brand-banner p-4 rounded-lg border-l-4 border-blue-500">
                 <p className="text-sm text-gray-700 leading-relaxed mb-3">
-                  <strong>Executive Order 14028:</strong> This dashboard supports compliance with <a href="https://www.govinfo.gov/app/details/DCPD-202100401" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">EO 14028 "Improving the Nation's Cybersecurity"</a> (May 2021), which mandates federal agencies to implement secure software development practices aligned with <a href="#nist-800-218" className="text-blue-600 hover:underline">NIST SP 800-218</a>.
+                  <strong>Executive Order 14028:</strong> This dashboard supports compliance with <a href="https://www.govinfo.gov/app/details/DCPD-202100401" target="_blank" rel="noopener noreferrer" className="text-brand-link hover:underline">EO 14028 "Improving the Nation's Cybersecurity"</a> (May 2021), which mandates federal agencies to implement secure software development practices aligned with <a href="#nist-800-218" className="text-brand-link hover:underline">NIST SP 800-218</a>.
                 </p>
                 <p className="text-sm text-gray-700 leading-relaxed">
-                  <strong>DoD Continuous ATO:</strong> MTTR and vulnerability tracking metrics align with Department of Defense Continuous Authorization to Operate (cATO) requirements for continuous monitoring and risk management as outlined in <a href="https://dodcio.defense.gov/Portals/0/Documents/Library/SoftwareDevSecurityClearinghouse.pdf" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">DoD Enterprise DevSecOps Reference Design</a>.
+                  <strong>DoD Continuous ATO:</strong> MTTR and vulnerability tracking metrics align with Department of Defense Continuous Authorization to Operate (cATO) requirements for continuous monitoring and risk management as outlined in <a href="https://dodcio.defense.gov/Portals/0/Documents/Library/SoftwareDevSecurityClearinghouse.pdf" target="_blank" rel="noopener noreferrer" className="text-brand-link hover:underline">DoD Enterprise DevSecOps Reference Design</a>.
                 </p>
               </div>
             </div>

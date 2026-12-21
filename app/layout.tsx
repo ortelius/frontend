@@ -23,7 +23,7 @@ export const viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  themeColor: '#3b82f6',
+  themeColor: '#2D1D60',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -51,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   // loading yet — a class alone does nothing until its CSS
                   // rule is parsed, which is what causes a white flash in
                   // that gap.
-                  document.documentElement.style.backgroundColor = isDark ? '#0f172a' : '#ffffff';
+                  document.documentElement.style.backgroundColor = isDark ? 'var(--color-brand-bg)' : '#F5F3F9';
                 } catch (e) {}
               })();
             `,

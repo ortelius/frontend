@@ -131,7 +131,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
           {hasActiveFilters && (
             <button
               onClick={clearFilters}
-              className="text-xs text-blue-600 hover:text-blue-700 font-medium"
+              className="text-xs text-brand-link hover:text-brand-link-hover font-medium"
             >
               Clear all
             </button>
@@ -149,7 +149,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={orgVisibility.includes('myOrgs')}
                     onChange={() => handleCheckboxChange('orgVisibility', 'myOrgs')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">My Private Orgs</span>
                 </label>
@@ -159,7 +159,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                   type="checkbox"
                   checked={orgVisibility.includes('public')}
                   onChange={() => handleCheckboxChange('orgVisibility', 'public')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                 />
                 <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Public</span>
               </label>
@@ -174,7 +174,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
             value={filters.name}
             onChange={(e) => handleNameChange(e.target.value)}
             placeholder="Filter by name..."
-            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 text-sm border border-brand-border rounded-md focus:outline-none focus:ring-2 focus:ring-brand-link focus:border-transparent"
           />
         </div>
 
@@ -189,7 +189,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.status?.includes('active') || false}
                     onChange={() => handleCheckboxChange('status', 'active')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Active</span>
                 </label>
@@ -198,7 +198,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.status?.includes('inactive') || false}
                     onChange={() => handleCheckboxChange('status', 'inactive')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Inactive</span>
                 </label>
@@ -207,7 +207,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.status?.includes('error') || false}
                     onChange={() => handleCheckboxChange('status', 'error')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Error</span>
                 </label>
@@ -222,7 +222,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.environment?.includes('production') || false}
                     onChange={() => handleCheckboxChange('environment', 'production')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Production</span>
                 </label>
@@ -231,7 +231,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.environment?.includes('staging') || false}
                     onChange={() => handleCheckboxChange('environment', 'staging')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Staging</span>
                 </label>
@@ -240,7 +240,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.environment?.includes('development') || false}
                     onChange={() => handleCheckboxChange('environment', 'development')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Development</span>
                 </label>
@@ -249,7 +249,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.environment?.includes('test') || false}
                     onChange={() => handleCheckboxChange('environment', 'test')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Test</span>
                 </label>
@@ -264,7 +264,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.endpointType?.includes('kubernetes') || false}
                     onChange={() => handleCheckboxChange('endpointType', 'kubernetes')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Kubernetes</span>
                 </label>
@@ -273,7 +273,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.endpointType?.includes('docker') || false}
                     onChange={() => handleCheckboxChange('endpointType', 'docker')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Docker</span>
                 </label>
@@ -282,7 +282,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.endpointType?.includes('vm') || false}
                     onChange={() => handleCheckboxChange('endpointType', 'vm')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">VM</span>
                 </label>
@@ -291,7 +291,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.endpointType?.includes('serverless') || false}
                     onChange={() => handleCheckboxChange('endpointType', 'serverless')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Serverless</span>
                 </label>
@@ -311,7 +311,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.vulnerabilityScore.includes('critical')}
                     onChange={() => handleCheckboxChange('vulnerabilityScore', 'critical')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Critical</span>
                 </label>
@@ -320,7 +320,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.vulnerabilityScore.includes('high')}
                     onChange={() => handleCheckboxChange('vulnerabilityScore', 'high')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">High</span>
                 </label>
@@ -329,7 +329,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.vulnerabilityScore.includes('medium')}
                     onChange={() => handleCheckboxChange('vulnerabilityScore', 'medium')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Medium</span>
                 </label>
@@ -338,7 +338,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.vulnerabilityScore.includes('low')}
                     onChange={() => handleCheckboxChange('vulnerabilityScore', 'low')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Low</span>
                 </label>
@@ -347,7 +347,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.vulnerabilityScore.includes('clean')}
                     onChange={() => handleCheckboxChange('vulnerabilityScore', 'clean')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Clean</span>
                 </label>
@@ -362,7 +362,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.openssfScore.includes('high')}
                     onChange={() => handleCheckboxChange('openssfScore', 'high')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">High (8.0+)</span>
                 </label>
@@ -371,7 +371,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.openssfScore.includes('medium')}
                     onChange={() => handleCheckboxChange('openssfScore', 'medium')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Medium (6.0-7.9)</span>
                 </label>
@@ -380,7 +380,7 @@ export default function FilterSidebar({ filters, setFilters, selectedCategory, i
                     type="checkbox"
                     checked={filters.openssfScore.includes('low')}
                     onChange={() => handleCheckboxChange('openssfScore', 'low')}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                   />
                   <span className="ml-2 text-sm text-gray-700 group-hover:text-gray-900">Low (&lt;6.0)</span>
                 </label>

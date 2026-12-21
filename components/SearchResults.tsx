@@ -423,17 +423,17 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
       case 'critical': return 'bg-red-100 text-red-800 border-red-200'
       case 'high': return 'bg-orange-100 text-orange-800 border-orange-200'
       case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200'
-      case 'low': return 'bg-brand-banner text-blue-800 border-brand-border'
-      default: return 'bg-gray-100 text-gray-800 border-brand-border'
+      case 'low': return 'bg-brand-banner text-brand-link-hover border-brand-border'
+      default: return 'bg-brand-bg text-gray-800 border-brand-border'
     }
   }
 
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
       case 'active': return 'bg-green-100 text-green-800'
-      case 'inactive': return 'bg-gray-100 text-gray-800'
+      case 'inactive': return 'bg-brand-bg text-gray-800'
       case 'error': return 'bg-red-100 text-red-800'
-      default: return 'bg-gray-100 text-gray-800'
+      default: return 'bg-brand-bg text-gray-800'
     }
   }
 
@@ -441,9 +441,9 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
     const envLower = environment.toLowerCase()
     if (envLower === 'production' || envLower === 'prod') return 'bg-red-100 text-red-800'
     if (envLower === 'staging' || envLower === 'stage') return 'bg-orange-100 text-orange-800'
-    if (envLower === 'development' || envLower === 'dev') return 'bg-brand-banner text-blue-800'
+    if (envLower === 'development' || envLower === 'dev') return 'bg-brand-banner text-brand-link-hover'
     if (envLower === 'test' || envLower === 'testing') return 'bg-purple-100 text-purple-800'
-    return 'bg-gray-100 text-gray-800'
+    return 'bg-brand-bg text-gray-800'
   }
 
   const getCategoryTitle = () => {
@@ -526,7 +526,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
             <p className="mt-1 text-sm text-gray-500">{error}</p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-4 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700"
+              className="mt-4 px-4 py-2 bg-brand-link text-white text-sm font-medium rounded-md hover:bg-blue-700"
             >
               Retry
             </button>
@@ -542,10 +542,10 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
         <div>
           <h2 className="text-2xl font-semibold text-gray-900 flex items-center gap-3">
             {(category === 'all' || (isCombined && category === 'image')) && !query && (
-              <Inventory2Icon sx={{ fontSize: 32 }} className="text-blue-800" />
+              <Inventory2Icon sx={{ fontSize: 32 }} className="text-brand-link-hover" />
             )}
             {category === 'image' && !isCombined && !query && (
-              <HubIcon sx={{ fontSize: 32 }} className="text-blue-800" />
+              <HubIcon sx={{ fontSize: 32 }} className="text-brand-link-hover" />
             )}
             <span>
               {query
@@ -573,7 +573,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                 setItemsPerPage(Number(e.target.value))
                 setCurrentPage(1)
               }}
-              className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-3 py-1 border border-brand-border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-link"
             >
               <option value={12}>12</option>
               <option value={24}>24</option>
@@ -588,7 +588,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
         <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-gray-700">Group by</span>
-            <div role="group" aria-label="Group by" className="inline-flex rounded-md border border-gray-300 overflow-hidden bg-brand-card">
+            <div role="group" aria-label="Group by" className="inline-flex rounded-md border border-brand-border overflow-hidden bg-brand-card">
               {(['release', 'endpoint'] as const).map(group => (
                 <button
                   key={group}
@@ -597,7 +597,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                   onClick={() => onGroupByChange?.(group)}
                   className={`px-4 py-1.5 text-sm font-semibold transition-colors ${
                     groupBy === group
-                      ? 'bg-blue-600 text-white!'
+                      ? 'bg-brand-link text-white!'
                       : 'bg-brand-card text-gray-700 hover:bg-gray-100'
                   }`}
                 >
@@ -610,7 +610,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
           {category === 'all' && (
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium text-gray-700">Show</span>
-              <div role="group" aria-label="Deployment status" className="inline-flex rounded-md border border-gray-300 overflow-hidden bg-brand-card">
+              <div role="group" aria-label="Deployment status" className="inline-flex rounded-md border border-brand-border overflow-hidden bg-brand-card">
                 {([
                   { value: 'all', label: `All (${results.length})` },
                   { value: 'deployed', label: `Deployed (${deployedReleaseCount})` },
@@ -623,7 +623,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                     onClick={() => setDeploymentFilter(option.value)}
                     className={`px-3 py-1.5 text-sm font-semibold transition-colors ${
                       deploymentFilter === option.value
-                        ? 'bg-blue-600 text-white!'
+                        ? 'bg-brand-link text-white!'
                         : 'bg-brand-card text-gray-700 hover:bg-gray-100'
                     }`}
                   >
@@ -646,7 +646,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                   checked={selectedMitigations.size === filteredData.length && filteredData.length > 0}
                   onChange={toggleAll}
                   disabled={filteredData.length === 0}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav"
                 />
                 <span className="ml-2 text-sm text-gray-700">Select all ({filteredData.length})</span>
               </label>
@@ -658,17 +658,17 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
               <button
                 onClick={handleTakeAction}
                 disabled={selectedMitigations.size === 0}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-link text-white text-sm font-medium rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Take Action
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
               </button>
               {showActionMenu && (
                 <div className="absolute right-0 mt-2 w-64 bg-brand-card rounded-lg shadow-xl border border-brand-border py-1 z-10">
-                  <button onClick={() => handleAction('AI Auto-remediation')} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors text-left">
+                  <button onClick={() => handleAction('AI Auto-remediation')} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-brand-bg transition-colors text-left">
                     <span className="font-medium text-gray-900">AI Auto-remediation</span>
                   </button>
-                  <button onClick={() => handleAction('Jira Issue')} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors text-left">
+                  <button onClick={() => handleAction('Jira Issue')} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-brand-bg transition-colors text-left">
                     <span className="font-medium text-gray-900">Create Jira Issue</span>
                   </button>
                 </div>
@@ -699,7 +699,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
               return (
                 <div key={index} onClick={() => handleCardClick(endpoint)} className="border border-brand-border rounded-lg p-5 hover:border-gray-400 hover:shadow-md transition-all cursor-pointer bg-brand-card flex flex-col h-full">
                   <div className="mb-4">
-                    <h3 className="text-lg font-bold text-blue-600 hover:underline break-words">{endpoint.endpoint_name}</h3>
+                    <h3 className="text-lg font-bold text-brand-link hover:underline break-words">{endpoint.endpoint_name}</h3>
                     <p className="text-sm text-gray-500">{endpoint.endpoint_url || endpoint.endpoint_name}</p>
                   </div>
                   
@@ -729,8 +729,8 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                           </span>
                         )}
                         {totalLow > 0 && (
-                          <span className="flex items-center gap-1.5 px-2 py-0.5 bg-brand-banner text-blue-800 rounded text-xs font-bold">
-                            <span className="w-2 h-2 rounded-full bg-blue-600"></span>
+                          <span className="flex items-center gap-1.5 px-2 py-0.5 bg-brand-banner text-brand-link-hover rounded text-xs font-bold">
+                            <span className="w-2 h-2 rounded-full bg-brand-link"></span>
                             {totalLow} L
                           </span>
                         )}
@@ -772,21 +772,21 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                           type="button"
                           onClick={() => toggleExpanded(expandKey)}
                           aria-expanded={expanded}
-                          className="flex items-center gap-0.5 text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline"
+                          className="flex items-center gap-0.5 text-xs font-semibold text-brand-link hover:text-brand-link-hover hover:underline"
                         >
                           {expanded ? 'Hide' : 'View'} {deployedReleases.length} deployed {deployedReleases.length === 1 ? 'release' : 'releases'}
                           {expanded ? <ExpandLessIcon sx={{ fontSize: 18 }} /> : <ExpandMoreIcon sx={{ fontSize: 18 }} />}
                         </button>
 
                         {expanded && (
-                          <ul className="mt-2 divide-y divide-gray-100 border border-brand-border rounded-md bg-gray-50">
+                          <ul className="mt-2 divide-y divide-gray-100 border border-brand-border rounded-md bg-brand-bg">
                             {deployedReleases.map(rel => {
                               const latest = latestVersionByRelease.get(rel.release_name)
                               return (
                                 <li key={`${rel.release_name}-${rel.release_version}`} className="px-3 py-2 flex items-center justify-between gap-2">
                                   <Link
                                     href={`/release/${encodeURIComponent(rel.release_name)}?version=${encodeURIComponent(rel.release_version)}`}
-                                    className="text-sm font-semibold text-blue-600 hover:underline break-all"
+                                    className="text-sm font-semibold text-brand-link hover:underline break-all"
                                   >
                                     {rel.release_name}
                                     <span className="ml-1.5 text-xs font-normal text-gray-500">{rel.release_version}</span>
@@ -811,7 +811,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
             {category === 'plugin' && (paginatedData as Mitigation[]).map(vuln => (
               <div key={`${vuln.cve_id}-${vuln.package}`} className="border border-brand-border rounded-lg p-4 hover:border-gray-400 hover:shadow-md transition-all bg-brand-card">
                 <div className="flex items-start justify-between mb-3">
-                  <h3 className="text-base font-semibold text-blue-600">{vuln.cve_id}</h3>
+                  <h3 className="text-base font-semibold text-brand-link">{vuln.cve_id}</h3>
                   <span className={`px-2 py-1 rounded text-xs font-bold border ${getSeverityColor(vuln.severity_rating)}`}>{vuln.severity_rating.toUpperCase()} {vuln.severity_score.toFixed(1)}</span>
                 </div>
                 <p className="text-sm text-gray-700 mb-3 line-clamp-2">{vuln.summary}</p>
@@ -825,8 +825,8 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
               <div key={`${mit.cve_id}-${mit.package}`} onClick={() => toggleMitigation(mit.cve_id)} className={`border rounded-lg p-4 transition-all bg-brand-card cursor-pointer ${selectedMitigations.has(mit.cve_id) ? 'bg-brand-banner border-blue-400 shadow-md' : 'border-brand-border hover:border-gray-400 hover:shadow-md'}`}>
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
-                    <input type="checkbox" checked={selectedMitigations.has(mit.cve_id)} onChange={(e) => { e.stopPropagation(); toggleMitigation(mit.cve_id) }} className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
-                    <h3 className="text-base font-semibold text-blue-600">{mit.cve_id}</h3>
+                    <input type="checkbox" checked={selectedMitigations.has(mit.cve_id)} onChange={(e) => { e.stopPropagation(); toggleMitigation(mit.cve_id) }} className="w-4 h-4 accent-brand-nav text-brand-nav border-brand-border rounded focus:ring-brand-nav" />
+                    <h3 className="text-base font-semibold text-brand-link">{mit.cve_id}</h3>
                   </div>
                   <span className={`px-2 py-1 rounded text-xs font-bold border ${getSeverityColor(mit.severity_rating)}`}>{mit.severity_rating.toUpperCase()}</span>
                 </div>
@@ -840,7 +840,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                   <div className="flex flex-col flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       {!sharedOwner && <ReleaseLogo name={result.name} />}
-                      <h3 className="text-base font-semibold text-blue-600 hover:underline break-words">{result.name}</h3>
+                      <h3 className="text-base font-semibold text-brand-link hover:underline break-words">{result.name}</h3>
                       <span className="text-sm text-gray-500 font-normal">{result.version}</span>
                       {result.name && result.name.includes('/') && (
                         <a
@@ -848,7 +848,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline flex-shrink-0"
+                          className="text-xs font-medium text-brand-link hover:text-brand-link-hover hover:underline flex-shrink-0"
                         >
                           Git Repo
                         </a>
@@ -875,7 +875,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                     </span>
                   )}
                   {result.vulnerabilities.low > 0 && (
-                    <span className="px-2 py-0.5 bg-brand-banner text-blue-800 rounded text-xs font-bold">
+                    <span className="px-2 py-0.5 bg-brand-banner text-brand-link-hover rounded text-xs font-bold">
                       {result.vulnerabilities.low} Low
                     </span>
                   )}
@@ -924,7 +924,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                           href={`https://osv.dev/vulnerability/${encodeURIComponent(top.cve_id)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-sm font-semibold text-blue-600 hover:underline break-all"
+                          className="text-sm font-semibold text-brand-link hover:underline break-all"
                         >
                           {top.cve_id}
                         </a>
@@ -958,7 +958,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                   if (deployments.length === 0) {
                     return (
                       <div className="mb-2 flex items-center gap-2" onClick={e => e.stopPropagation()}>
-                        <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs font-bold">○ Not deployed</span>
+                        <span className="px-2 py-0.5 bg-brand-bg text-gray-600 rounded text-xs font-bold">○ Not deployed</span>
                         <span className="text-xs text-gray-500">No endpoint is running this release</span>
                       </div>
                     )
@@ -972,7 +972,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                           type="button"
                           onClick={() => toggleExpanded(expandKey)}
                           aria-expanded={expanded}
-                          className="flex items-center gap-0.5 text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline"
+                          className="flex items-center gap-0.5 text-xs font-semibold text-brand-link hover:text-brand-link-hover hover:underline"
                         >
                           {expanded ? 'Hide' : 'View'} {endpointCount} {endpointCount === 1 ? 'endpoint' : 'endpoints'}
                           {expanded ? <ExpandLessIcon sx={{ fontSize: 18 }} /> : <ExpandMoreIcon sx={{ fontSize: 18 }} />}
@@ -980,7 +980,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                       </div>
 
                       {expanded && (
-                        <ul className="mt-2 divide-y divide-gray-100 border border-brand-border rounded-md bg-gray-50">
+                        <ul className="mt-2 divide-y divide-gray-100 border border-brand-border rounded-md bg-brand-bg">
                           {deployments.map(({ endpoint, version }) => {
                             const isLatest = version === result.version
                             const crit = endpoint.total_vulnerabilities?.critical || 0
@@ -990,7 +990,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                                 <div className="flex items-center justify-between gap-2">
                                   <Link
                                     href={`/endpoint/${encodeURIComponent(endpoint.endpoint_name)}`}
-                                    className="text-sm font-semibold text-blue-600 hover:underline break-all"
+                                    className="text-sm font-semibold text-brand-link hover:underline break-all"
                                   >
                                     {endpoint.endpoint_name}
                                   </Link>
@@ -1030,7 +1030,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                 <Link
                   href={`/release/${encodeURIComponent(result.name)}?version=${encodeURIComponent(result.version)}`}
                   onClick={e => e.stopPropagation()}
-                  className="mt-3 flex items-center justify-center gap-1.5 rounded-md bg-gray-900 dark:bg-[#0d1117] px-3 py-2 text-sm font-semibold text-white! hover:bg-gray-800 transition-colors"
+                  className="mt-3 flex items-center justify-center gap-1.5 rounded-md bg-gray-900 dark:bg-brand-inset px-3 py-2 text-sm font-semibold text-white! hover:bg-gray-800 transition-colors"
                 >
                   View Details
                   <ArrowForwardIcon sx={{ fontSize: 16 }} />
@@ -1041,7 +1041,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
 
           {totalPages > 1 && (
             <div className="mt-8 flex items-center justify-between border-t border-brand-border pt-4">
-              <button onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1} className="px-4 py-2 text-sm font-medium text-gray-700 bg-brand-card border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+              <button onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1} className="px-4 py-2 text-sm font-medium text-gray-700 bg-brand-card border border-brand-border rounded-md hover:bg-brand-bg disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
               <div className="flex items-center gap-1">
                 {getPageNumbers().map((page, index) => (
                   typeof page === 'number' ? (
@@ -1050,7 +1050,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                       onClick={() => handlePageChange(page)}
                       className={`px-3 py-1 rounded-md text-sm transition-colors ${
                         page === currentPage
-                          ? 'bg-blue-600 text-white font-medium'
+                          ? 'bg-brand-link text-white font-medium'
                           : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
                       }`}
                     >
@@ -1063,7 +1063,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                   )
                 ))}
               </div>
-              <button onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages} className="px-4 py-2 text-sm font-medium text-gray-700 bg-brand-card border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+              <button onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages} className="px-4 py-2 text-sm font-medium text-gray-700 bg-brand-card border border-brand-border rounded-md hover:bg-brand-bg disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
             </div>
           )}
         </>
