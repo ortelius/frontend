@@ -492,9 +492,9 @@ export default function ReleaseVersionDetailPage() {
                   <div className="grid text-xs font-medium text-gray-500 bg-brand-bg border-b border-brand-border px-3 py-2" style={{ gridTemplateColumns: '1fr 72px 36px 36px 36px 36px 52px' }}>
                     <span>Version</span>
                     <span>Built</span>
-                    <span className="text-red-600 text-center">Crit</span>
+                    <span className="text-sev-critical-solid text-center">Crit</span>
                     <span className="text-orange-500 text-center">High</span>
-                    <span className="text-yellow-600 text-center">Med</span>
+                    <span className="text-sev-medium-solid text-center">Med</span>
                     <span className="text-brand-link text-center">Low</span>
                     <span className="text-right">Endpoints</span>
                   </div>
@@ -520,9 +520,9 @@ export default function ReleaseVersionDetailPage() {
                           <span className="text-gray-400 text-[11px]">
                             {entry.build_date ? new Date(entry.build_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' }) : '-'}
                           </span>
-                          <span className={`text-center font-medium ${entry.critical_count > 0 ? 'text-red-600' : 'text-gray-300'}`}>{entry.critical_count || '-'}</span>
+                          <span className={`text-center font-medium ${entry.critical_count > 0 ? 'text-sev-critical-solid' : 'text-gray-300'}`}>{entry.critical_count || '-'}</span>
                           <span className={`text-center font-medium ${entry.high_count > 0 ? 'text-orange-500' : 'text-gray-300'}`}>{entry.high_count || '-'}</span>
-                          <span className={`text-center font-medium ${entry.medium_count > 0 ? 'text-yellow-600' : 'text-gray-300'}`}>{entry.medium_count || '-'}</span>
+                          <span className={`text-center font-medium ${entry.medium_count > 0 ? 'text-sev-medium-solid' : 'text-gray-300'}`}>{entry.medium_count || '-'}</span>
                           <span className={`text-center font-medium ${entry.low_count > 0 ? 'text-brand-link' : 'text-gray-300'}`}>{entry.low_count || '-'}</span>
                           <span className="text-right text-gray-500">{entry.endpoint_count}</span>
                         </div>
@@ -673,12 +673,12 @@ export default function ReleaseVersionDetailPage() {
                         ) : (
                           <span className={`px-2 py-1 rounded text-xs font-medium ${
                             row.severity === 'critical'
-                              ? 'bg-red-100 text-red-800'
+                              ? 'bg-sev-critical-bg text-sev-critical-text'
                               : row.severity === 'high'
-                              ? 'bg-orange-100 text-orange-800'
+                              ? 'bg-sev-high-bg text-sev-high-text'
                               : row.severity === 'medium'
-                              ? 'bg-yellow-100 text-yellow-800'
-                              : 'bg-brand-banner text-brand-link-hover'
+                              ? 'bg-sev-medium-bg text-sev-medium-text'
+                              : 'bg-sev-low-bg text-sev-low-text'
                           } flex items-center gap-1 w-fit`}>
                             {row.severity === 'critical' ? (
                                 <Bomb size={12} color="rgb(185, 28, 28)" />

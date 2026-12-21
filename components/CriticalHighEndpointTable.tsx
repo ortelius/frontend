@@ -175,8 +175,8 @@ export default function CriticalHighEndpointTable() {
                       {group.type && (
                         <span className="text-xs px-1.5 py-0.5 rounded bg-brand-banner text-brand-link-hover">{group.type}</span>
                       )}
-                      <span className="text-xs font-semibold text-red-600">{group.critical} critical</span>
-                      <span className="text-xs font-semibold text-orange-600">{group.high} high</span>
+                      <span className="text-xs font-semibold text-sev-critical-solid">{group.critical} critical</span>
+                      <span className="text-xs font-semibold text-sev-high-solid">{group.high} high</span>
                       <span className="text-xs text-gray-500">
                         last sync{' '}
                         {isStale(group.lastSync) ? (
@@ -207,7 +207,7 @@ export default function CriticalHighEndpointTable() {
                     <tr key={`${f.cve_id}-${f.package}-${index}`} className="border-b hover:bg-brand-bg">
                       <td className="px-4 py-2 text-sm">
                         <span className={`px-2 py-1 rounded text-xs font-medium flex items-center gap-1 w-fit ${
-                          f.severity === 'critical' ? 'bg-red-100 text-red-800' : 'bg-orange-100 text-orange-800'
+                          f.severity === 'critical' ? 'bg-sev-critical-bg text-sev-critical-text' : 'bg-sev-high-bg text-sev-high-text'
                         }`}>
                           {f.severity === 'critical'
                             ? <Bomb size={12} color="rgb(185, 28, 28)" />

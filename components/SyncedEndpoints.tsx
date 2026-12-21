@@ -161,20 +161,20 @@ export default function EndpointsModal({ isOpen, onClose, releaseName, releaseVe
                          <span className="text-xs font-semibold text-gray-700">Vulns:</span>
                          <div className="flex gap-1 flex-wrap">
                             {endpoint.total_vulnerabilities?.critical > 0 && (
-                              <span className="flex items-center gap-1.5 px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-bold">
-                                <span className="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                              <span className="flex items-center gap-1.5 px-2 py-0.5 bg-sev-critical-bg text-sev-critical-text rounded text-xs font-bold">
+                                <span className="w-1.5 h-1.5 rounded-full bg-sev-critical-solid"></span>
                                 {endpoint.total_vulnerabilities.critical} C
                               </span>
                             )}
                             {endpoint.total_vulnerabilities?.high > 0 && (
-                              <span className="flex items-center gap-1.5 px-2 py-0.5 bg-orange-100 text-orange-800 rounded text-xs font-bold">
-                                <span className="w-1.5 h-1.5 rounded-full bg-orange-600"></span>
+                              <span className="flex items-center gap-1.5 px-2 py-0.5 bg-sev-high-bg text-sev-high-text rounded text-xs font-bold">
+                                <span className="w-1.5 h-1.5 rounded-full bg-sev-high-solid"></span>
                                 {endpoint.total_vulnerabilities.high} H
                               </span>
                             )}
                             {endpoint.total_vulnerabilities?.medium > 0 && (
-                              <span className="flex items-center gap-1.5 px-2 py-0.5 bg-yellow-100 text-yellow-800 rounded text-xs font-bold">
-                                <span className="w-1.5 h-1.5 rounded-full bg-yellow-600"></span>
+                              <span className="flex items-center gap-1.5 px-2 py-0.5 bg-sev-medium-bg text-sev-medium-text rounded text-xs font-bold">
+                                <span className="w-1.5 h-1.5 rounded-full bg-sev-medium-solid"></span>
                                 {endpoint.total_vulnerabilities.medium} M
                               </span>
                             )}

@@ -1,10 +1,10 @@
 {
   "name": "Ortelius - Vulnerability Dashboard",
   "short_name": "Ortelius",
-  "description": "Post-deployment vulnerability tracking and management",
+  "description": "Post-deployment vulnerability detection and remediation",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F5F3F9",
+  "background_color": "#EEF2F7",
   "theme_color": "#2D1D60",
   "orientation": "portrait-primary",
   "icons": [
@@ -15,7 +15,12 @@
       "purpose": "any maskable"
     }
   ],
-  "categories": ["security", "productivity", "developer tools"],
+  "categories": [
+    "security",
+    "productivity",
+    "developer tools",
+    "software supply chain"
+  ],
   "lang": "en-US",
   "dir": "ltr"
 }

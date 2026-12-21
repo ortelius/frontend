@@ -315,15 +315,15 @@ export default function EndpointDetailPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-center bg-brand-bg p-4 rounded-lg">
             <div>
               <p className="text-xs text-gray-600 flex justify-center items-center gap-1">Critical</p>
-              <p className="font-medium text-lg text-red-600">{endpoint.total_vulnerabilities.critical}</p>
+              <p className="font-medium text-lg text-sev-critical-solid">{endpoint.total_vulnerabilities.critical}</p>
             </div>
             <div>
               <p className="text-xs text-gray-600 flex justify-center items-center gap-1">High</p>
-              <p className="font-medium text-lg text-orange-600">{endpoint.total_vulnerabilities.high}</p>
+              <p className="font-medium text-lg text-sev-high-solid">{endpoint.total_vulnerabilities.high}</p>
             </div>
             <div>
               <p className="text-xs text-gray-600 flex justify-center items-center gap-1">Medium</p>
-              <p className="font-medium text-lg text-yellow-600">{endpoint.total_vulnerabilities.medium}</p>
+              <p className="font-medium text-lg text-sev-medium-solid">{endpoint.total_vulnerabilities.medium}</p>
             </div>
             <div>
               <p className="text-xs text-gray-600 flex justify-center items-center gap-1">Low</p>
@@ -364,12 +364,12 @@ export default function EndpointDetailPage() {
                     ) : (
                       <span className={`px-2 py-1 rounded text-xs font-medium ${
                         row.severity === 'critical'
-                          ? 'bg-red-100 text-red-800'
+                          ? 'bg-sev-critical-bg text-sev-critical-text'
                           : row.severity === 'high'
-                          ? 'bg-orange-100 text-orange-800'
+                          ? 'bg-sev-high-bg text-sev-high-text'
                           : row.severity === 'medium'
-                          ? 'bg-yellow-100 text-yellow-800'
-                          : 'bg-brand-banner text-brand-link-hover'
+                          ? 'bg-sev-medium-bg text-sev-medium-text'
+                          : 'bg-sev-low-bg text-sev-low-text'
                       } flex items-center gap-1 w-fit`}>
                         {row.severity === 'critical' ? (
                             <Bomb size={12} color="rgb(185, 28, 28)" />

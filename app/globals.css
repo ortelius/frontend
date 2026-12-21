@@ -6,17 +6,22 @@
      Single source of truth. Use as bg-brand-*, border-brand-*,
      text-brand-*. Dark-mode values are set in the .dark block below. */
   --color-brand-nav: #2D1D60;      /* Top navigation (deep purple) */
-  --color-brand-bg: #F5F3F9;       /* Main background (soft lavender-gray) */
-  --color-brand-sidebar: #FAFAFC;  /* Filter sidebar (soft white) */
+  --color-brand-bg: #EEF2F7;       /* Main background (cool slate) */
+  --color-brand-sidebar: #F8FAFC;  /* Filter sidebar (soft white) */
   --color-brand-card: #FFFFFF;     /* Software cards (white) */
-  --color-brand-banner: #EEEBF7;   /* Information banner (pale lavender) */
-  --color-brand-border: #E2DFEB;   /* Borders (lavender-gray) */
+  --color-brand-banner: #E0E7FF;   /* Information banner (pale indigo) */
+  --color-brand-border: #CBD5E1;   /* Borders (slate) */
   --color-brand-accent: #39FF14;   /* Brand accent (bright green) */
-  --color-brand-text: #111827;     /* Primary text */
-  --color-brand-text-soft: #374151;/* Secondary text */
-  --color-brand-muted: #6B7280;    /* Muted text */
+  --color-brand-text: #0F172A;     /* Primary text */
+  --color-brand-text-soft: #334155;/* Secondary text */
+  --color-brand-muted: #64748B;    /* Muted text */
   --color-brand-inset: #FFFFFF;    /* Inputs / inset fields */
-  --color-brand-raised: #EEEBF7;   /* Hover / raised surfaces */
+  --color-brand-raised: #E2E8F0;   /* Hover / raised surfaces */
+  /* Severity (chips, badges, dots). -solid is also used for severity text */
+  --color-sev-critical-bg: #FEE2E2;  --color-sev-critical-text: #991B1B;  --color-sev-critical-border: #FCA5A5;  --color-sev-critical-solid: #DC2626;
+  --color-sev-high-bg: #FFEDD5;      --color-sev-high-text: #9A3412;      --color-sev-high-border: #FDBA74;      --color-sev-high-solid: #EA580C;
+  --color-sev-medium-bg: #FEF9C3;    --color-sev-medium-text: #854D0E;    --color-sev-medium-border: #FDE047;    --color-sev-medium-solid: #CA8A04;
+  --color-sev-low-bg: #E0E7FF;       --color-sev-low-text: #5B21B6;       --color-sev-low-border: #C7D2FE;       --color-sev-low-solid: #6D28D9;
   --color-brand-link: #6D28D9;     /* Links & selection highlights (purple) */
   --color-brand-link-hover: #5B21B6;
 }
@@ -44,6 +49,10 @@
   --color-brand-muted: #8B949E;
   --color-brand-inset: #0D1117;
   --color-brand-raised: #21262D;
+  --color-sev-critical-bg: rgba(248, 81, 73, 0.25);  --color-sev-critical-text: #FCA5A5;  --color-sev-critical-border: rgba(248, 81, 73, 0.5);  --color-sev-critical-solid: #F85149;
+  --color-sev-high-bg: rgba(249, 115, 22, 0.25);     --color-sev-high-text: #FDBA74;      --color-sev-high-border: rgba(249, 115, 22, 0.5);     --color-sev-high-solid: #FB923C;
+  --color-sev-medium-bg: rgba(234, 179, 8, 0.22);    --color-sev-medium-text: #FDE047;    --color-sev-medium-border: rgba(234, 179, 8, 0.5);    --color-sev-medium-solid: #FACC15;
+  --color-sev-low-bg: rgba(139, 92, 246, 0.25);      --color-sev-low-text: #C4B5FD;       --color-sev-low-border: rgba(139, 92, 246, 0.5);      --color-sev-low-solid: #A78BFA;
   --color-brand-link: #A78BFA;
   --color-brand-link-hover: #C4B5FD;
 }

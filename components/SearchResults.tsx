@@ -420,10 +420,10 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
 
   const getSeverityColor = (rating: string) => {
     switch (rating.toLowerCase()) {
-      case 'critical': return 'bg-red-100 text-red-800 border-red-200'
-      case 'high': return 'bg-orange-100 text-orange-800 border-orange-200'
-      case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200'
-      case 'low': return 'bg-brand-banner text-brand-link-hover border-brand-border'
+      case 'critical': return 'bg-sev-critical-bg text-sev-critical-text border-sev-critical-border'
+      case 'high': return 'bg-sev-high-bg text-sev-high-text border-sev-high-border'
+      case 'medium': return 'bg-sev-medium-bg text-sev-medium-text border-sev-medium-border'
+      case 'low': return 'bg-sev-low-bg text-sev-low-text border-sev-low-border'
       default: return 'bg-brand-bg text-gray-800 border-brand-border'
     }
   }
@@ -711,20 +711,20 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                      
                      <div className="flex gap-2 flex-wrap">
                         {totalCritical > 0 && (
-                          <span className="flex items-center gap-1.5 px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-bold">
-                            <span className="w-2 h-2 rounded-full bg-red-600"></span>
+                          <span className="flex items-center gap-1.5 px-2 py-0.5 bg-sev-critical-bg text-sev-critical-text rounded text-xs font-bold">
+                            <span className="w-2 h-2 rounded-full bg-sev-critical-solid"></span>
                             {totalCritical} C
                           </span>
                         )}
                         {totalHigh > 0 && (
-                          <span className="flex items-center gap-1.5 px-2 py-0.5 bg-orange-100 text-orange-800 rounded text-xs font-bold">
-                            <span className="w-2 h-2 rounded-full bg-orange-600"></span>
+                          <span className="flex items-center gap-1.5 px-2 py-0.5 bg-sev-high-bg text-sev-high-text rounded text-xs font-bold">
+                            <span className="w-2 h-2 rounded-full bg-sev-high-solid"></span>
                             {totalHigh} H
                           </span>
                         )}
                         {totalMedium > 0 && (
-                          <span className="flex items-center gap-1.5 px-2 py-0.5 bg-yellow-100 text-yellow-800 rounded text-xs font-bold">
-                            <span className="w-2 h-2 rounded-full bg-yellow-600"></span>
+                          <span className="flex items-center gap-1.5 px-2 py-0.5 bg-sev-medium-bg text-sev-medium-text rounded text-xs font-bold">
+                            <span className="w-2 h-2 rounded-full bg-sev-medium-solid"></span>
                             {totalMedium} M
                           </span>
                         )}
@@ -860,22 +860,22 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
 
                 <div className="flex items-center gap-1 mb-3 flex-wrap mt-2">
                   {result.vulnerabilities.critical > 0 && (
-                    <span className="px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-bold">
+                    <span className="px-2 py-0.5 bg-sev-critical-solid text-white! rounded text-xs font-bold">
                       {result.vulnerabilities.critical} Critical
                     </span>
                   )}
                   {result.vulnerabilities.high > 0 && (
-                    <span className="px-2 py-0.5 bg-orange-100 text-orange-800 rounded text-xs font-bold">
+                    <span className="px-2 py-0.5 bg-sev-high-bg text-sev-high-text rounded text-xs font-bold">
                       {result.vulnerabilities.high} High
                     </span>
                   )}
                   {result.vulnerabilities.medium > 0 && (
-                    <span className="px-2 py-0.5 bg-yellow-100 text-yellow-800 rounded text-xs font-bold">
+                    <span className="px-2 py-0.5 bg-sev-medium-bg text-sev-medium-text rounded text-xs font-bold">
                       {result.vulnerabilities.medium} Medium
                     </span>
                   )}
                   {result.vulnerabilities.low > 0 && (
-                    <span className="px-2 py-0.5 bg-brand-banner text-brand-link-hover rounded text-xs font-bold">
+                    <span className="px-2 py-0.5 bg-sev-low-bg text-sev-low-text rounded text-xs font-bold">
                       {result.vulnerabilities.low} Low
                     </span>
                   )}
@@ -918,7 +918,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                   const more = result.criticalCves!.length - 1
                   const fix = top.fixed_in?.[0]
                   return (
-                    <div className="mb-2 rounded-md border border-red-200 bg-red-50 px-3 py-2" onClick={e => e.stopPropagation()}>
+                    <div className="mb-2 rounded-md border border-sev-critical-border bg-sev-critical-bg px-3 py-2" onClick={e => e.stopPropagation()}>
                       <div className="flex items-center justify-between gap-2">
                         <a
                           href={`https://osv.dev/vulnerability/${encodeURIComponent(top.cve_id)}`}
@@ -928,7 +928,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                         >
                           {top.cve_id}
                         </a>
-                        <span className="px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-bold flex-shrink-0">
+                        <span className="px-2 py-0.5 bg-sev-critical-solid text-white! rounded text-xs font-bold flex-shrink-0">
                           Critical{top.severity_score != null ? ` ${top.severity_score.toFixed(1)}` : ''}
                         </span>
                       </div>
@@ -1005,8 +1005,8 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                                   <span className={`px-1.5 py-0.5 rounded font-bold ${isLatest ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
                                     {isLatest ? 'Latest' : 'Older version'}
                                   </span>
-                                  {crit > 0 && <span className="px-1.5 py-0.5 bg-red-100 text-red-800 rounded font-bold">{crit} C</span>}
-                                  {high > 0 && <span className="px-1.5 py-0.5 bg-orange-100 text-orange-800 rounded font-bold">{high} H</span>}
+                                  {crit > 0 && <span className="px-1.5 py-0.5 bg-sev-critical-bg text-sev-critical-text rounded font-bold">{crit} C</span>}
+                                  {high > 0 && <span className="px-1.5 py-0.5 bg-sev-high-bg text-sev-high-text rounded font-bold">{high} H</span>}
                                   <span className="text-gray-500">Synced {getRelativeTime(endpoint.last_sync)}</span>
                                 </div>
                               </li>
