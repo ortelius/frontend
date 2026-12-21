@@ -1,8 +1,8 @@
 'use client'
 
-import React from 'react'
+import React, { Suspense } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useTheme } from '@/context/ThemeContext'
 import { useSidebar } from '@/context/SidebarContext'
 import { useOrg } from '@/context/OrgContext'
@@ -11,7 +11,6 @@ import { useExport } from '@/context/ExportContext'
 import UserMenu from '@/components/UserMenu'
 
 // Material UI Icons
-import DashboardIcon from '@mui/icons-material/Dashboard'
 import Inventory2Icon from '@mui/icons-material/Inventory2'
 import BuildIcon from '@mui/icons-material/Build'
 import LightModeIcon from '@mui/icons-material/LightMode'
@@ -24,6 +23,34 @@ import LayersIcon from '@mui/icons-material/Layers'
 import ExploreIcon from '@mui/icons-material/Explore'
 import GppMaybeIcon from '@mui/icons-material/GppMaybe'
 import { ThreatIntelligence } from '@/components/icons'
+
+// Menu link to the New Open Source CVE Exposure. The report covers My Software only,
+// so the link shows on the My Software screen (not Discover Software) and on the report itself.
+function ExposureNavLink () {
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const { selectedOrg } = useOrg()
+  const { user } = useAuth()
+  const onReport = pathname.startsWith('/vulnerability-exposure-index')
+  const onMySoftware = pathname === '/' && !selectedOrg && !!user && searchParams.get('view') !== 'discover'
+  if (!onReport && !onMySoftware) return null
+  return (
+    <Link
+      href="/vulnerability-exposure-index"
+      aria-current={onReport ? 'page' : undefined}
+      className={`
+        group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap
+        ${onReport
+          ? 'border-brand-accent text-sky-300!'
+          : 'border-transparent text-slate-100! hover:text-white! hover:border-slate-500'
+        }
+      `}
+    >
+      <GppMaybeIcon sx={{ fontSize: 20 }} />
+      <span className="font-semibold">New Open Source CVE Exposure</span>
+    </Link>
+  )
+}
 
 export default function TopNavigation() {
   const pathname = usePathname()
@@ -60,14 +87,12 @@ export default function TopNavigation() {
   const contextNavItems = [
     { label: 'Published Releases and Deployments', icon: Inventory2Icon, path: '/releases' },
     { label: 'Post-Deployment CVE Exposure', icon: GppMaybeIcon, path: '/post-deployment' },
-    { label: 'Total CVE Metrics', icon: DashboardIcon, path: '/dashboard' },
     { label: 'Mitigations', icon: BuildIcon, path: '/mitigations', hidden: true },
     { label: 'Vulnerabilities', icon: ThreatIntelligence, path: '/vulnerabilities', hidden: true },
   ]
 
   // Define which labels constitute "List Pages" that should be clickable
   const CLICKABLE_LABELS = new Set([
-    'Total CVE Metrics',
     'Post-Deployment CVE Exposure',
     'Published Releases and Deployments',
     'Mitigations',
@@ -78,7 +103,7 @@ export default function TopNavigation() {
   // Generate breadcrumbs from pathname
   const generateBreadcrumbs = () => {
     const paths = pathname.split('/').filter(Boolean)
-    const breadcrumbs = [{ label: 'Total CVE Metrics', path: '/dashboard' }]
+    const breadcrumbs = [{ label: 'Post-Deployment CVE Exposure', path: '/post-deployment' }]
 
     if (selectedOrg && pathname !== '/projects') {
       breadcrumbs.push({ label: selectedOrg, path: '/projects' })
@@ -93,10 +118,8 @@ export default function TopNavigation() {
       let label = decodedSegment
       let linkPath = currentPath
 
-      if (segment === 'dashboard') {
+      if (segment === 'dashboard' || segment === 'post-deployment') {
         return
-      } else if (segment === 'post-deployment') {
-        label = 'Post-Deployment CVE Exposure'
       } else if (segment === 'endpoints' || segment === 'releases') {
         label = 'Published Releases and Deployments'
         linkPath = '/releases'
@@ -212,6 +235,10 @@ export default function TopNavigation() {
                 </button>
               </span>
             )}
+            {/* Organization-level menu item, next to Add Organization. Only for My Software. */}
+            <Suspense fallback={null}>
+              <ExposureNavLink />
+            </Suspense>
             {contextNavItems.map((item) => {
               const Icon = item.icon
               const active = isActive(item.path)
@@ -243,7 +270,7 @@ export default function TopNavigation() {
 
             {/* Everywhere except the software list screen: links back to My Software
                 (signed-in users) and the shared Discover Software catalog. */}
-            {pathname !== '/' && user && (
+            {pathname !== '/' && !pathname.startsWith('/vulnerability-exposure-index') && user && (
               <Link
                 href="/?view=mine"
                 title="My Software"

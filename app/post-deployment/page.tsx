@@ -16,8 +16,10 @@ import {
   SyncedEndpoint
 } from '@/lib/types'
 import CriticalHighEndpointTable from '@/components/CriticalHighEndpointTable'
+import Dashboard from '@/components/Dashboard'
 
 import GppMaybeIcon from '@mui/icons-material/GppMaybe'
+import DashboardIcon from '@mui/icons-material/Dashboard'
 import HubIcon from '@mui/icons-material/Hub'
 import WarningAmberIcon from '@mui/icons-material/WarningAmber'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
@@ -278,6 +280,16 @@ export default function PostDeploymentExposurePage() {
           </div>
         </>
       )}
+
+      {/* Second report on the same screen: CVE metrics (formerly the Total CVE Metrics tab) */}
+      <hr className="border-t border-brand-border" />
+      <section aria-label="CVE Metrics" className="space-y-6">
+        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+          <DashboardIcon sx={{ fontSize: 32 }} className="text-brand-link-hover" />
+          <span>CVE Metrics</span>
+        </h1>
+        <Dashboard embedded />
+      </section>
     </div>
   )
 }

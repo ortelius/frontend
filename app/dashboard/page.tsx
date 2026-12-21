@@ -1,16 +1,11 @@
 'use client'
 
-import Dashboard from '@/components/Dashboard'
-import { useHideSidebarToggle } from '@/context/SidebarContext'
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 
-export default function Home() {
-  // This page has no sidebar, so hide the header's sidebar toggle button too.
-  useHideSidebarToggle(true)
-
-  return (
-    <>
-      {/* Dashboard manages its own full-height container and internal scrolling. */}
-      <Dashboard />
-    </>
-  )
+// The CVE metrics now live at the bottom of the Post-Deployment CVE Exposure report.
+export default function DashboardRedirect () {
+  const router = useRouter()
+  useEffect(() => { router.replace('/post-deployment') }, [router])
+  return null
 }

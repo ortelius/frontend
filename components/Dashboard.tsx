@@ -265,7 +265,7 @@ const SmPanel = ({
   )
 }
 
-export default function Dashboard() {
+export default function Dashboard({ embedded = false }: { embedded?: boolean } = {}) {
   const { selectedOrg } = useOrg()
 
   const [trendData, setTrendData] = useState<VulnerabilityTrend[]>([])
@@ -425,10 +425,10 @@ export default function Dashboard() {
 
   if (loadingMttr || loadingGlobalStatus) {
     return (
-      <div className="flex-1 p-6 bg-brand-bg h-full flex items-center justify-center font-sans">
+      <div className={embedded ? 'flex-1 py-10 flex items-center justify-center font-sans' : 'flex-1 p-6 bg-brand-bg h-full flex items-center justify-center font-sans'}>
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-link"></div>
-          <p className="mt-4 text-gray-600">Loading dashboard...</p>
+          <p className="mt-4 text-gray-600">{embedded ? 'Loading CVE metrics...' : 'Loading dashboard...'}</p>
         </div>
       </div>
     )
@@ -454,10 +454,12 @@ export default function Dashboard() {
   }))
 
   return (
-    <div className="flex h-full relative">
-      <div className="flex-1 p-6 bg-brand-bg h-full space-y-8 font-sans overflow-y-auto">
+    <div className={embedded ? 'flex relative' : 'flex h-full relative'}>
+      <div className={embedded ? 'flex-1 min-w-0 space-y-8 font-sans' : 'flex-1 p-6 bg-brand-bg h-full space-y-8 font-sans overflow-y-auto'}>
         
         <div>
+          {/* When embedded in another page, that page supplies the title. */}
+          {!embedded && (
           <div className="flex items-start justify-between">
             <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
               <DashboardIcon sx={{ fontSize: 32 }} className="text-brand-link-hover" />
@@ -469,8 +471,9 @@ export default function Dashboard() {
               </span>
             </h1>
           </div>
+          )}
 
-          <div className="flex items-center gap-3 mt-2">
+          <div className={`flex items-center gap-3 ${embedded ? '' : 'mt-2'}`}>
             <div className="inline-flex items-center gap-1 bg-brand-bg border border-brand-border rounded-lg p-1">
               <button
                 onClick={() => handleViewModeChange('deployed')}
