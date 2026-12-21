@@ -24,10 +24,11 @@ import HistoryIcon from '@mui/icons-material/History'
 import ConstructionIcon from '@mui/icons-material/Construction'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import WhatshotIcon from '@mui/icons-material/Whatshot'
+import PriorityHighIcon from '@mui/icons-material/PriorityHigh'
 import NotificationsIcon from '@mui/icons-material/Notifications'
 import AccessTimeIcon from '@mui/icons-material/AccessTime'
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
-import { Bomb, ThreatIntelligence } from '@/components/icons'
+import { ThreatIntelligence } from '@/components/icons'
 
 // --- Disclosure timing helper ---
 // Flags CVEs whose disclosure (publish) date falls after this release's build date —
@@ -673,7 +674,7 @@ export default function ReleaseVersionDetailPage() {
                         ) : (
                           <span className={`px-2 py-1 rounded text-xs font-medium ${
                             row.severity === 'critical'
-                              ? 'bg-sev-critical-bg text-sev-critical-text'
+                              ? 'bg-sev-critical-solid text-white!'
                               : row.severity === 'high'
                               ? 'bg-sev-high-bg text-sev-high-text'
                               : row.severity === 'medium'
@@ -681,7 +682,7 @@ export default function ReleaseVersionDetailPage() {
                               : 'bg-sev-low-bg text-sev-low-text'
                           } flex items-center gap-1 w-fit`}>
                             {row.severity === 'critical' ? (
-                                <Bomb size={12} color="rgb(185, 28, 28)" />
+                                <PriorityHighIcon sx={{ width: 12, height: 12, color: 'white' }} />
                             ) : 
                              row.severity === 'high' ? <WhatshotIcon sx={{ width: 12, height: 12, color: 'rgb(194, 65, 12)' }} /> : 
                              row.severity === 'medium' ? <NotificationsIcon sx={{ width: 12, height: 12, color: 'rgb(202, 138, 4)' }} /> : 

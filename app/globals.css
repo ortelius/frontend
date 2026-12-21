@@ -22,8 +22,8 @@
   --color-sev-high-bg: #FFEDD5;      --color-sev-high-text: #9A3412;      --color-sev-high-border: #FDBA74;      --color-sev-high-solid: #EA580C;
   --color-sev-medium-bg: #FEF9C3;    --color-sev-medium-text: #854D0E;    --color-sev-medium-border: #FDE047;    --color-sev-medium-solid: #CA8A04;
   --color-sev-low-bg: #E0E7FF;       --color-sev-low-text: #5B21B6;       --color-sev-low-border: #C7D2FE;       --color-sev-low-solid: #6D28D9;
-  --color-brand-link: #6D28D9;     /* Links & selection highlights (purple) */
-  --color-brand-link-hover: #5B21B6;
+  --color-brand-link: #4C1D95;     /* Links & selection highlights (purple) */
+  --color-brand-link-hover: #3B1477;
 }
 
 
