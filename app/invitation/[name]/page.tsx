@@ -173,7 +173,7 @@ export default function InvitationPage() {
               )}
 
               <button type="submit" disabled={status === 'submitting'}
-                className="w-full py-2.5 px-4 bg-brand-link hover:bg-blue-700 text-white font-medium rounded-md transition-colors disabled:opacity-50">
+                className="w-full py-2.5 px-4 bg-brand-solid hover:bg-blue-700 text-white font-medium rounded-md transition-colors disabled:opacity-50">
                 {status === 'submitting' ? 'Activating…' : 'Activate Account & Sign In'}
               </button>
             </form>

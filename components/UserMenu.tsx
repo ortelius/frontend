@@ -46,7 +46,7 @@ export default function UserMenu() {
         aria-label="Account menu"
         className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-link"
       >
-        <div className="w-9 h-9 rounded-full bg-brand-link hover:bg-blue-700 ring-2 ring-white dark:ring-brand-text shadow-md flex items-center justify-center text-white transition-colors">
+        <div className="w-9 h-9 rounded-full bg-brand-solid hover:bg-blue-700 ring-2 ring-white dark:ring-brand-text shadow-md flex items-center justify-center text-white transition-colors">
           <PersonIcon sx={{ fontSize: 22 }} />
         </div>
       </button>

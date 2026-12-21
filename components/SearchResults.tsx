@@ -526,7 +526,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
             <p className="mt-1 text-sm text-gray-500">{error}</p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-4 px-4 py-2 bg-brand-link text-white text-sm font-medium rounded-md hover:bg-blue-700"
+              className="mt-4 px-4 py-2 bg-brand-solid text-white text-sm font-medium rounded-md hover:bg-blue-700"
             >
               Retry
             </button>
@@ -597,7 +597,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                   onClick={() => onGroupByChange?.(group)}
                   className={`px-4 py-1.5 text-sm font-semibold transition-colors ${
                     groupBy === group
-                      ? 'bg-brand-link text-white!'
+                      ? 'bg-brand-solid text-white!'
                       : 'bg-brand-card text-gray-700 hover:bg-gray-100'
                   }`}
                 >
@@ -623,7 +623,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                     onClick={() => setDeploymentFilter(option.value)}
                     className={`px-3 py-1.5 text-sm font-semibold transition-colors ${
                       deploymentFilter === option.value
-                        ? 'bg-brand-link text-white!'
+                        ? 'bg-brand-solid text-white!'
                         : 'bg-brand-card text-gray-700 hover:bg-gray-100'
                     }`}
                   >
@@ -658,7 +658,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
               <button
                 onClick={handleTakeAction}
                 disabled={selectedMitigations.size === 0}
-                className="flex items-center gap-2 px-4 py-2 bg-brand-link text-white text-sm font-medium rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-solid text-white text-sm font-medium rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Take Action
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
@@ -730,7 +730,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                         )}
                         {totalLow > 0 && (
                           <span className="flex items-center gap-1.5 px-2 py-0.5 bg-brand-banner text-brand-link-hover rounded text-xs font-bold">
-                            <span className="w-2 h-2 rounded-full bg-brand-link"></span>
+                            <span className="w-2 h-2 rounded-full bg-brand-solid"></span>
                             {totalLow} L
                           </span>
                         )}
@@ -1050,7 +1050,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                       onClick={() => handlePageChange(page)}
                       className={`px-3 py-1 rounded-md text-sm transition-colors ${
                         page === currentPage
-                          ? 'bg-brand-link text-white font-medium'
+                          ? 'bg-brand-solid text-white font-medium'
                           : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
                       }`}
                     >

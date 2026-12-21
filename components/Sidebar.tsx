@@ -106,7 +106,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
           ${!isExpanded ? 'justify-center' : ''}
         `}
       >
-        {active && <div className="absolute left-0 top-0 bottom-0 w-1 bg-brand-link rounded-r-sm" />}
+        {active && <div className="absolute left-0 top-0 bottom-0 w-1 bg-brand-solid rounded-r-sm" />}
         <Icon className={`w-6 h-6 flex-shrink-0 ${active ? 'text-brand-link dark:text-brand-link' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200'} ${isExpanded ? 'mr-3' : ''}`} style={{ fontSize: '1.5rem' }} />
         {isExpanded && (
           <div className="flex flex-col min-w-0 overflow-hidden">

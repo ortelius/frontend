@@ -172,7 +172,7 @@ export default function SignupPage() {
               <button
                 type="submit"
                 disabled={status === 'submitting'}
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-brand-link hover:bg-blue-700 dark:bg-[#238636] dark:hover:bg-[#2ea043] focus:outline-none transition-colors"
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-brand-solid hover:bg-blue-700 dark:bg-[#238636] dark:hover:bg-[#2ea043] focus:outline-none transition-colors"
               >
                 {status === 'submitting' ? 'Creating Account...' : 'Sign Up'}
               </button>

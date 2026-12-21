@@ -505,7 +505,7 @@ export default function WelcomePage() {
   const finishButton = (
     <button
       onClick={handleFinish}
-      className="flex w-full items-center justify-center gap-1.5 px-4 py-2.5 rounded-md bg-brand-link hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
+      className="flex w-full items-center justify-center gap-1.5 px-4 py-2.5 rounded-md bg-brand-solid hover:bg-brand-solid-hover text-white! text-sm font-semibold transition-colors"
     >
       Finish &amp; View Organizations
       <ArrowForwardIcon sx={{ fontSize: 16 }} />
@@ -522,7 +522,7 @@ export default function WelcomePage() {
 
         {/* Private repos — connect the GitHub App, pick repos, map GitOps repos to runtime endpoints */}
         {(() => {
-          const stepCircle = 'flex items-center justify-center shrink-0 w-8 h-8 rounded-full bg-brand-link text-white! text-sm font-bold'
+          const stepCircle = 'flex items-center justify-center shrink-0 w-8 h-8 rounded-full bg-brand-solid text-white! text-sm font-bold'
           const dividerClass = isDark ? 'border-brand-border' : 'border-brand-border'
           const panelClass = `rounded-lg border ${isDark ? 'border-brand-border bg-brand-inset' : 'border-brand-border bg-brand-card'}`
           const pillGreen = isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
@@ -748,7 +748,7 @@ export default function WelcomePage() {
                     <button
                       onClick={handleSave}
                       disabled={saving || !hasPending}
-                      className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-brand-link hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+                      className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-brand-solid hover:bg-brand-solid-hover disabled:opacity-50 text-white! text-sm font-semibold transition-colors"
                     >
                       {saving ? 'Saving…' : 'Save Selected Repositories'}
                     </button>
@@ -818,7 +818,7 @@ export default function WelcomePage() {
             <button
               onClick={searchRepos}
               disabled={searching || !repoQuery.trim()}
-              className="flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-brand-link hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-medium transition-colors"
+              className="flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-brand-solid hover:bg-brand-solid-hover disabled:opacity-50 text-white! text-sm font-medium transition-colors"
             >
               <SearchIcon sx={{ fontSize: 16 }} />
               {searching ? '…' : 'Search'}

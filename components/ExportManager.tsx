@@ -139,7 +139,7 @@ export default function ExportManager() {
       `}</style>
 
       {/* Selection Banner */}
-      <div id="export-banner" className="fixed top-0 left-0 right-0 z-[9999] bg-brand-link text-white px-6 py-3 shadow-lg">
+      <div id="export-banner" className="fixed top-0 left-0 right-0 z-[9999] bg-brand-solid text-white px-6 py-3 shadow-lg">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <DownloadIcon sx={{ fontSize: 24 }} />

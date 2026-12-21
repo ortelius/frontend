@@ -80,7 +80,7 @@ export default function NoReposOnboarding({ orgs, ctaHref }: Props) {
       {destination ? (
         <button
           onClick={() => router.push(destination)}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brand-link hover:bg-blue-700 text-white text-sm font-medium transition-colors"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brand-solid hover:bg-blue-700 text-white text-sm font-medium transition-colors"
         >
           <AddCircleOutlineIcon sx={{ fontSize: 18 }} />
           Add your first software

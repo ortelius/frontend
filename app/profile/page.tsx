@@ -564,7 +564,7 @@ export default function ProfilePage() {
               <h2 className={`text-xl font-semibold mb-6 ${headingClass}`}>Account Details</h2>
               
               <div className="flex items-center gap-4 mb-8">
-                <div className="w-16 h-16 rounded-full bg-brand-link flex items-center justify-center text-white text-2xl font-bold uppercase shadow-sm">
+                <div className="w-16 h-16 rounded-full bg-brand-solid flex items-center justify-center text-white text-2xl font-bold uppercase shadow-sm">
                   {user.username.charAt(0)}
                 </div>
                 <div>
@@ -640,7 +640,7 @@ export default function ProfilePage() {
                                   onClick={() => { setRepoProvider(p); setSearchResults([]) }}
                                   className={`px-3 py-1.5 capitalize transition-colors ${
                                     repoProvider === p
-                                      ? isDark ? 'bg-blue-700 text-white' : 'bg-brand-link text-white'
+                                      ? isDark ? 'bg-blue-700 text-white' : 'bg-brand-solid text-white'
                                       : isDark ? 'bg-brand-card text-brand-muted hover:text-white' : 'bg-brand-bg text-gray-500 hover:text-gray-800'
                                   }`}
                                 >
@@ -665,7 +665,7 @@ export default function ProfilePage() {
                             <button
                               onClick={searchRepos}
                               disabled={searching || !repoQuery.trim()}
-                              className="px-4 py-1.5 rounded-md bg-brand-link hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                              className="px-4 py-1.5 rounded-md bg-brand-solid hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
                             >
                               {searching ? '…' : 'Search'}
                             </button>
@@ -995,7 +995,7 @@ export default function ProfilePage() {
                                         <button
                                           type="submit"
                                           disabled={status === 'saving' || !orgCredToken[org]?.trim()}
-                                          className="px-3 py-1.5 rounded-md bg-brand-link hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                                          className="px-3 py-1.5 rounded-md bg-brand-solid hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
                                         >
                                           {status === 'saving' ? 'Saving…' : 'Save Token'}
                                         </button>
@@ -1030,7 +1030,7 @@ export default function ProfilePage() {
                                           <button
                                             onClick={() => handleOrgRepoSearch(org)}
                                             disabled={orgRepoSearching[org] || !orgRepoQuery[org]?.trim()}
-                                            className="px-3 py-1.5 rounded-md bg-brand-link hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                                            className="px-3 py-1.5 rounded-md bg-brand-solid hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
                                           >
                                             {orgRepoSearching[org] ? '…' : 'Search'}
                                           </button>
@@ -1192,7 +1192,7 @@ export default function ProfilePage() {
                 <button
                   type="submit"
                   disabled={status === 'submitting'}
-                  className="w-full py-2.5 px-4 bg-brand-link hover:bg-blue-700 text-white font-medium rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-4"
+                  className="w-full py-2.5 px-4 bg-brand-solid hover:bg-blue-700 text-white font-medium rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-4"
                 >
                   {status === 'submitting' ? 'Updating...' : 'Update Password'}
                 </button>
@@ -1215,7 +1215,7 @@ export default function ProfilePage() {
                     <button
                       onClick={handleConnectGitHub}
                       className={`px-4 py-2 rounded-md transition-colors text-sm font-medium ${
-                        isDark ? 'bg-[#238636] text-white hover:bg-[#2ea043]' : 'bg-brand-link text-white hover:bg-blue-700'
+                        isDark ? 'bg-[#238636] text-white hover:bg-[#2ea043]' : 'bg-brand-solid text-white hover:bg-blue-700'
                       }`}
                     >
                       Connect GitHub Account

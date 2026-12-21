@@ -126,7 +126,7 @@ export default function EndpointsModal({ isOpen, onClose, releaseName, releaseVe
                   <p className="mt-1 text-sm text-gray-500">{error}</p>
                   <button
                     onClick={handleRetry}
-                    className="mt-4 px-4 py-2 bg-brand-link text-white text-sm font-medium rounded-md hover:bg-blue-700"
+                    className="mt-4 px-4 py-2 bg-brand-solid text-white text-sm font-medium rounded-md hover:bg-blue-700"
                   >
                     Retry
                   </button>
@@ -180,7 +180,7 @@ export default function EndpointsModal({ isOpen, onClose, releaseName, releaseVe
                             )}
                             {endpoint.total_vulnerabilities?.low > 0 && (
                               <span className="flex items-center gap-1.5 px-2 py-0.5 bg-brand-banner text-brand-link-hover rounded text-xs font-bold">
-                                <span className="w-1.5 h-1.5 rounded-full bg-brand-link"></span>
+                                <span className="w-1.5 h-1.5 rounded-full bg-brand-solid"></span>
                                 {endpoint.total_vulnerabilities.low} L
                               </span>
                             )}
