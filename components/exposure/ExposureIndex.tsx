@@ -10,14 +10,15 @@ import { useAuth } from '@/context/AuthContext'
 import ExposureFilterSidebar from '@/components/exposure/ExposureFilterSidebar'
 import ExposureCurve from '@/components/exposure/ExposureCurve'
 import ExposureSeverityDonut from '@/components/exposure/ExposureSeverityDonut'
+import ProjectBreakdown from '@/components/exposure/ProjectBreakdown'
 import { useWaitCursor } from '@/context/WaitCursorContext'
 import {
   CurveSeries, DEFAULT_FILTERS, SeverityBucket, ExposureFilters, ExposureOptions, Summary,
   fetchExposureOptions, fetchExposureReport, fmtDays, fmtHours, fmtInt, fmtPct
 } from '@/lib/exposure'
 
-function MetricCard ({ title, value, note, help, tone }: {
-  title: string; value: string; note?: string; help: string; tone?: string
+function MetricCard ({ title, value, note, help, tone, children }: {
+  title: string; value: string; note?: string; help: string; tone?: string; children?: React.ReactNode
 }) {
   const isNA = value === 'N/A' || value === '–'
   return (
@@ -32,6 +33,7 @@ function MetricCard ({ title, value, note, help, tone }: {
       </div>
       <span className={`mt-1 text-3xl font-bold ${isNA ? 'text-brand-muted' : tone ?? 'text-brand-text'}`}>{value}</span>
       {note != null && <p className="mt-2 text-xs text-brand-muted leading-relaxed">{note}</p>}
+      {children}
     </div>
   )
 }
@@ -122,11 +124,15 @@ export default function ExposureIndex () {
             <section aria-label="Since the latest release and deployment" className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <MetricCard title="CVEs Since Last Published Release" value={fmtInt(summary.cves_since_last_release)} tone="text-sev-high-solid"
                 note={`Latest release of ${fmtInt(summary.last_release_projects)} projects`}
-                help="Unique CVEs disclosed after the publication date of each project's most recent release, that affect that release. Counted up to today, so the reporting period does not apply. The same vulnerability published under several ids (GHSA, PYSEC, CVE) counts once." />
+                help="Unique CVEs disclosed after the publication date of each project's most recent release, that affect that release. Counted up to today, so the reporting period does not apply. The same vulnerability published under several ids (GHSA, PYSEC, CVE) counts once.">
+                <ProjectBreakdown label="Projects with new CVEs" projects={summary.last_release_breakdown ?? []} />
+              </MetricCard>
               <MetricCard title="CVEs Since Last Published Deployment"
                 value={summary.cves_since_last_deployment == null ? '–' : fmtInt(summary.cves_since_last_deployment)} tone="text-sev-high-solid"
                 note={summary.cves_since_last_deployment == null ? 'No deployments tracked' : `Latest deployment of ${fmtInt(summary.last_deployment_projects)} projects`}
-                help="Unique CVEs disclosed after each project's most recent deployment (the last time a release was synced to an endpoint), that affect the deployed release. Counted up to today, so the reporting period does not apply. Shows a dash when none of these projects has a tracked deployment." />
+                help="Unique CVEs disclosed after each project's most recent deployment (the last time a release was synced to an endpoint), that affect the deployed release. Counted up to today, so the reporting period does not apply. Shows a dash when none of these projects has a tracked deployment.">
+                <ProjectBreakdown label="Deployed projects with new CVEs" projects={summary.last_deployment_breakdown ?? []} />
+              </MetricCard>
             </section>
             <section aria-label="Executive summary" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               <MetricCard title="Projects Monitored" value={fmtInt(summary.projects_monitored)}

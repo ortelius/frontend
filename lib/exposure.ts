@@ -23,6 +23,18 @@ export interface Summary {
   last_release_projects: number
   cves_since_last_deployment: number | null // null: no deployment data
   last_deployment_projects: number
+  // Projects behind those two counts. Absent when the backend predates them.
+  last_release_breakdown?: ProjectCount[] | null
+  last_deployment_breakdown?: ProjectCount[] | null
+}
+
+/** One project's share of a "CVEs since ..." card. */
+export interface ProjectCount {
+  org: string
+  project: string
+  version: string
+  endpoint?: string // where it was last deployed; deployment list only
+  count: number
 }
 
 /** One point of the exposure curve (Kaplan-Meier cumulative incidence). */
