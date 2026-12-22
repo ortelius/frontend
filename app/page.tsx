@@ -675,7 +675,7 @@ function ProjectsPageInner() {
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold border transition-colors ${
                     view === 'mine'
                       ? 'bg-blue-700 border-blue-700 text-white!'
-                      : 'bg-brand-card border-brand-border text-gray-700! hover:bg-brand-bg'
+                      : 'bg-brand-card border-brand-border text-brand-text-soft! hover:bg-brand-bg'
                   }`}
                 >
                   <LayersIcon sx={{ fontSize: 18 }} aria-hidden="true" />
@@ -687,7 +687,7 @@ function ProjectsPageInner() {
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold border transition-colors ${
                     view === 'discover'
                       ? 'bg-blue-700 border-blue-700 text-white!'
-                      : 'bg-brand-card border-brand-border text-gray-700! hover:bg-brand-bg'
+                      : 'bg-brand-card border-brand-border text-brand-text-soft! hover:bg-brand-bg'
                   }`}
                 >
                   <ExploreIcon sx={{ fontSize: 18 }} aria-hidden="true" />
@@ -701,7 +701,12 @@ function ProjectsPageInner() {
             <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
                 <p role="status" className="fixed left-1/2 text-center text-base font-medium text-gray-700 dark:text-brand-text pointer-events-none"
                 style={{ top: 'calc(50% + 52px)', transform: 'translateX(-50%)', zIndex: 99999 }}
-              > Give us a minute, we are beaming up Public Organizations
+              >
+                {view === 'mine'
+                  ? "Pulling together your software's private and public data"
+                  : authLoading && requestedView !== 'discover'
+                    ? null // sign-in not checked yet, so the screen is not known
+                    : 'Give us a minute, we are beaming up Public Organizations'}
               </p>
             </div>
           ) : error ? (

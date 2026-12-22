@@ -40,6 +40,7 @@ export default function ProjectBreakdown ({ label, projects }: { label: string; 
       </button>
       {open && (
         <ul className="absolute left-0 right-0 z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border border-brand-border bg-white dark:bg-brand-card shadow-lg divide-y divide-brand-border">
+          <li className="px-3 py-2 text-xs text-brand-muted">Shared CVEs appear under each project but count once in the total.</li>
           {projects.map(p => (
             <li key={`${p.org}/${p.project}`} className="flex items-start justify-between gap-3 px-3 py-2 text-sm">
               <div className="min-w-0">

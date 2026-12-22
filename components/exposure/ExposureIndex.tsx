@@ -109,7 +109,7 @@ export default function ExposureIndex () {
         {summary == null && loading && (
           // The UFO wait cursor is fixed at the center of the screen, so the message sits just below it.
           <div role="status" className="fixed left-1/2 -translate-x-1/2 text-center text-brand-text-soft pointer-events-none" style={{ top: 'calc(50% + 52px)' }}>
-            Loading the exposure summary…
+            Gathering and counting new CVEs since last publish/deployment.
           </div>
         )}
 
