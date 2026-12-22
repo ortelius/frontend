@@ -96,7 +96,7 @@ export default function ExposureIndex () {
           </button>
           <h1 className="text-2xl font-bold text-brand-text flex items-center gap-3">
             <GppMaybeIcon sx={{ fontSize: 32 }} className="text-brand-link-hover" />
-            <span>New Open Source CVE Exposure</span>
+            <span>New Open Source CVE Exposure for My Software</span>
           </h1>
         </header>
 
@@ -127,7 +127,7 @@ export default function ExposureIndex () {
                 help="Unique CVEs disclosed after the publication date of each project's most recent release, that affect that release. Counted up to today, so the reporting period does not apply. The same vulnerability published under several ids (GHSA, PYSEC, CVE) counts once.">
                 <ProjectBreakdown label="Projects with new CVEs" projects={summary.last_release_breakdown ?? []} />
               </MetricCard>
-              <MetricCard title="CVEs Since Last Published Deployment"
+              <MetricCard title="CVEs Since Last Deployment"
                 value={summary.cves_since_last_deployment == null ? '–' : fmtInt(summary.cves_since_last_deployment)} tone="text-sev-high-solid"
                 note={summary.cves_since_last_deployment == null ? 'No deployments tracked' : `Latest deployment of ${fmtInt(summary.last_deployment_projects)} projects`}
                 help="Unique CVEs disclosed after each project's most recent deployment (the last time a release was synced to an endpoint), that affect the deployed release. Counted up to today, so the reporting period does not apply. Shows a dash when none of these projects has a tracked deployment.">
