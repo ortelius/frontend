@@ -25,7 +25,7 @@ export default function Toast({ message, onDismiss, durationMs = 4000, actionLab
 
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] animate-fadeIn">
-      <div className="flex items-center gap-3 bg-gray-900 text-white text-sm px-4 py-3 rounded-lg shadow-lg max-w-sm">
+      <div className="flex items-center gap-3 bg-gray-900 text-white! text-sm px-4 py-3 rounded-lg shadow-lg max-w-sm">
         <InfoOutlinedIcon sx={{ fontSize: 18 }} className="text-blue-300 flex-shrink-0" />
         <span className="flex-1">{message}</span>
         {actionLabel && onAction && (
