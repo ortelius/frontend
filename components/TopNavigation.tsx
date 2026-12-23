@@ -22,6 +22,7 @@ import AccountTreeIcon from '@mui/icons-material/AccountTree'
 import LayersIcon from '@mui/icons-material/Layers'
 import ExploreIcon from '@mui/icons-material/Explore'
 import GppMaybeIcon from '@mui/icons-material/GppMaybe'
+import GroupAddIcon from '@mui/icons-material/GroupAdd'
 import { ThreatIntelligence } from '@/components/icons'
 
 // Menu link to the New Open Source CVE Exposure. The report covers My Software only,
@@ -32,9 +33,11 @@ function ExposureNavLink () {
   const { selectedOrg } = useOrg()
   const { user } = useAuth()
   const onReport = pathname.startsWith('/vulnerability-exposure-index')
+  const onSuggestions = pathname.startsWith('/suggested-organizations')
   const onMySoftware = pathname === '/' && !selectedOrg && !!user && searchParams.get('view') !== 'discover'
-  if (!onReport && !onMySoftware) return null
+  if (!onReport && !onSuggestions && !onMySoftware) return null
   return (
+    <>
     <Link
       href="/vulnerability-exposure-index"
       aria-current={onReport ? 'page' : undefined}
@@ -49,6 +52,21 @@ function ExposureNavLink () {
       <GppMaybeIcon sx={{ fontSize: 20 }} />
       <span className="font-semibold">New Open Source CVE Exposure</span>
     </Link>
+    <Link
+      href="/suggested-organizations"
+      aria-current={onSuggestions ? 'page' : undefined}
+      className={`
+        group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap
+        ${onSuggestions
+          ? 'border-brand-accent text-sky-300!'
+          : 'border-transparent text-slate-100! hover:text-white! hover:border-slate-500'
+        }
+      `}
+    >
+      <GroupAddIcon sx={{ fontSize: 20 }} />
+      <span className="font-semibold">Suggested Organizations</span>
+    </Link>
+    </>
   )
 }
 
@@ -123,6 +141,8 @@ export default function TopNavigation() {
       } else if (segment === 'endpoints' || segment === 'releases') {
         label = 'Published Releases and Deployments'
         linkPath = '/releases'
+      } else if (segment === 'suggested-organizations') {
+        label = 'Suggested Organizations'
       } else if (segment === 'projects') {
         label = 'Organizations'
       } else if (segment === 'mitigations') {

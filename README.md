@@ -72,6 +72,7 @@ Once SBOM data is present, Ortelius:
 
 ### 🔍 Multi-Dimensional Views
 - **Organizations**: Portfolio-level security overview
+- **Suggested Organizations**: From My Software, organizations found in your SBOMs that you are not monitoring yet
 - **Dashboard**: Detailed posture analysis with compliance metrics
 - **Synced Endpoints**: Where software is running (K8s, Docker, VMs)
 - **Project Releases**: Vulnerability tracking by release version
