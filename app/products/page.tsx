@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import SuggestedReleases from '@/components/SuggestedReleases'
 import { useAuth } from '@/context/AuthContext'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
 import {
@@ -118,6 +119,15 @@ function ProductDetail ({ id }: { id: string }) {
             ))}
             {product.releases.length === 0 && <li className="text-sm text-brand-muted">No releases yet. Search below to add some.</li>}
           </ul>
+
+          {product.releases.length > 0 && (
+            <SuggestedReleases
+              productKey={id}
+              contents={product.releases.map(r => `${r.name}@${r.resolved_version ?? r.version}`).join()}
+              disabled={busy}
+              onAdd={release => { void run(async () => setProduct(await addProductRelease(id, release))) }}
+            />
+          )}
 
           <section className={`${CARD} space-y-3`}>
             <h2 className="text-lg font-semibold text-brand-text">Add releases</h2>

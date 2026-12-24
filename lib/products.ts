@@ -63,6 +63,46 @@ export async function searchReleases (search: string): Promise<ReleaseCandidate[
   return res.releaseCandidates ?? []
 }
 
+export interface SuggestedRelease {
+  name: string // release name, or "owner/repo" when not yet in Ortelius
+  provider: string
+  versions: string[] // newest first
+  sbom_version: string
+  used_by: string[]
+  packages: string[]
+  package_count: number
+  vulnerability_count: number
+  critical: number
+  high: number
+  medium: number
+  low: number
+}
+
+export interface ProductSuggestions {
+  releases_analyzed: number
+  releases_without_sbom: number
+  packages_total: number
+  packages_mapped: number
+  available: SuggestedRelease[]
+  not_tracked: SuggestedRelease[]
+  not_tracked_total: number
+}
+
+const SUGGESTION_FIELDS = 'name provider versions sbom_version used_by packages package_count vulnerability_count critical high medium low'
+
+export async function fetchProductSuggestions (key: string): Promise<ProductSuggestions> {
+  const res = await graphqlQuery<{ productSuggestions: ProductSuggestions }>(
+    `query ProductSuggestions($key: String!) {
+      productSuggestions(key: $key) {
+        releases_analyzed releases_without_sbom packages_total packages_mapped not_tracked_total
+        available { ${SUGGESTION_FIELDS} }
+        not_tracked { ${SUGGESTION_FIELDS} }
+      }
+    }`, { key }
+  )
+  return res.productSuggestions
+}
+
 export async function createProduct (name: string, description: string): Promise<Product> {
   const res = await graphqlQuery<{ createProduct: Product }>(
     `mutation CreateProduct($name: String!, $description: String) {

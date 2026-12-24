@@ -1,0 +1,177 @@
+'use client'
+
+// Laid out like the Suggested Organizations report (app/suggested-organizations).
+import React, { useEffect, useState } from 'react'
+import AddIcon from '@mui/icons-material/Add'
+import CheckIcon from '@mui/icons-material/Check'
+import {
+  fetchProductSuggestions, LATEST,
+  type ProductSuggestions, type SuggestedRelease
+} from '@/lib/products'
+import { addSuggestion } from '@/lib/suggestions'
+
+const SEVERITIES = ['critical', 'high', 'medium', 'low'] as const
+const SEVERITY_CLASS = {
+  critical: 'bg-sev-critical-bg text-sev-critical-text border-sev-critical-border',
+  high: 'bg-sev-high-bg text-sev-high-text border-sev-high-border',
+  medium: 'bg-sev-medium-bg text-sev-medium-text border-sev-medium-border',
+  low: 'bg-sev-low-bg text-sev-low-text border-sev-low-border'
+}
+const ACTION = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-brand-link text-xs font-semibold text-brand-link-hover hover:bg-brand-banner disabled:opacity-60 disabled:cursor-default'
+
+const plural = (n: number, word: string, many = `${word}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? word : many}`
+
+type AddState = 'adding' | 'added' | { error: string }
+
+function Card ({ suggestion: s, children, note }: {
+  suggestion: SuggestedRelease
+  children: React.ReactNode // the card's actions
+  note?: React.ReactNode
+}) {
+  return (
+    <li className="rounded-xl border border-brand-border bg-brand-card p-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <h3 className="text-base font-semibold text-brand-text break-all">{s.name}</h3>
+        {SEVERITIES.filter(sev => s[sev]).map(sev => (
+          <span key={sev} className={`px-2 py-0.5 rounded border text-xs font-semibold ${SEVERITY_CLASS[sev]}`}>
+            {s[sev]} {sev}
+          </span>
+        ))}
+        <div className="ml-auto flex items-center gap-2">{children}</div>
+      </div>
+      <p className="mt-1 text-sm text-brand-muted">
+        {s.package_count > 0
+          ? `${plural(s.package_count, 'package')} used by ${plural(s.used_by.length, 'release')}` +
+            (s.vulnerability_count > 0 ? `, with ${plural(s.vulnerability_count, 'known vulnerability', 'known vulnerabilities')}` : '') +
+            (s.sbom_version ? `. You are using version ${s.sbom_version}.` : '')
+          : 'From an organization already in this product'}
+      </p>
+      {note}
+      {s.package_count > 0 && (
+        <details className="mt-2 text-sm text-brand-text-soft">
+          <summary className="cursor-pointer text-brand-link">Why this is suggested</summary>
+          <dl className="mt-2 space-y-2">
+            {([['Packages', s.packages, s.package_count], ['Used by', s.used_by, s.used_by.length]] as const).map(([label, items, total]) => (
+              <div key={label}>
+                <dt className="font-semibold">{label}</dt>
+                <dd className="font-mono text-xs break-all">
+                  {items.map(item => <div key={item}>{item}</div>)}
+                  {total > items.length && <div>and {total - items.length} more</div>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
+    </li>
+  )
+}
+
+interface Props {
+  productKey: string
+  contents: string // changes whenever the product's releases do
+  disabled: boolean
+  onAdd: (release: { name: string, version: string }) => void
+}
+
+export default function SuggestedReleases ({ productKey, contents, disabled, onAdd }: Props) {
+  const [report, setReport] = useState<ProductSuggestions | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [picked, setPicked] = useState<Record<string, string>>({})
+  const [states, setStates] = useState<Record<string, AddState>>({})
+
+  // Re-evaluate from the SBOMs every time the product's releases change.
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    setError(null)
+    fetchProductSuggestions(productKey)
+      .then(r => { if (!cancelled) setReport(r) })
+      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : 'Could not load suggestions') })
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
+  }, [productKey, contents])
+
+  // A repository with no release yet is registered for scanning, the same way
+  // Suggested Organizations does it.
+  const register = async (s: SuggestedRelease) => {
+    setStates(prev => ({ ...prev, [s.name]: 'adding' }))
+    const [owner, name] = s.name.split('/')
+    try {
+      await addSuggestion({
+        org: owner, repos: [{ provider: s.provider, owner, name }],
+        package_count: 0, packages: [], release_count: 0, releases: [], vulnerability_count: 0, severities: {}
+      }, false)
+      setStates(prev => ({ ...prev, [s.name]: 'added' }))
+    } catch (e) {
+      setStates(prev => ({ ...prev, [s.name]: { error: e instanceof Error ? e.message : 'Could not add' } }))
+    }
+  }
+
+  const section = (title: string, help: string, empty: string, items: React.ReactNode[]) => (
+    <div>
+      <h3 className="text-lg font-semibold text-brand-text">{title}</h3>
+      <p className="text-sm text-brand-muted mb-3">{help}</p>
+      {items.length === 0
+        ? <p className="rounded-lg border border-dashed border-brand-border px-4 py-3 text-sm text-brand-text-soft">{empty}</p>
+        : <ul className="space-y-3">{items}</ul>}
+    </div>
+  )
+
+  return (
+    <section className="space-y-4">
+      <h2 className="text-xl font-bold text-brand-text">Suggested releases</h2>
+      {loading && <p role="status" className="text-sm text-brand-muted">Reading the SBOMs in this product…</p>}
+      {error && <p role="alert" className="bg-sev-critical-bg text-sev-critical-text p-4 rounded-lg text-sm">{error}</p>}
+      {report && !error && (
+        <>
+          <p className="text-sm text-brand-text-soft">
+            Based on {plural(report.releases_analyzed, 'release')} in this product.
+            The SBOMs identify a source repository for {report.packages_mapped.toLocaleString('en-US')} of {plural(report.packages_total, 'package')};
+            the rest are not covered by these suggestions.
+            {report.releases_without_sbom > 0 && ` ${plural(report.releases_without_sbom, 'release')} had no SBOM.`}
+          </p>
+          {section('Ready to add', 'Already published in Ortelius, so vulnerability data is available now.', 'Nothing new to add.',
+            report.available.map(s => {
+              const version = picked[s.name] ?? (s.sbom_version || LATEST)
+              return (
+                <Card key={s.name} suggestion={s}>
+                  <select
+                    className="rounded-md border border-brand-border bg-brand-card px-2 py-1 text-xs text-brand-text"
+                    value={version} aria-label={`Version of ${s.name}`}
+                    onChange={e => setPicked(prev => ({ ...prev, [s.name]: e.target.value }))}
+                  >
+                    <option value={LATEST}>{LATEST}</option>
+                    {s.versions.map(v => <option key={v} value={v}>{v}</option>)}
+                  </select>
+                  <button type="button" className={ACTION} disabled={disabled || loading} onClick={() => onAdd({ name: s.name, version })}>
+                    <AddIcon sx={{ fontSize: 16 }} aria-hidden="true" />
+                    Add to product
+                  </button>
+                </Card>
+              )
+            }))}
+          {section('Not yet in Ortelius', 'Adding the org starts monitoring it and scans the listed repository. The release moves to Ready to add after the scan.', 'No other source repositories were found.',
+            report.not_tracked.map(s => {
+              const state = states[s.name]
+              return (
+                <Card
+                  key={s.name} suggestion={s}
+                  note={typeof state === 'object' && <p role="alert" className="mt-2 text-sm text-sev-critical-solid">{state.error}</p>}
+                >
+                  <button type="button" className={ACTION} disabled={state === 'adding' || state === 'added'} onClick={() => { void register(s) }}>
+                    {state === 'added' ? <CheckIcon sx={{ fontSize: 16 }} aria-hidden="true" /> : <AddIcon sx={{ fontSize: 16 }} aria-hidden="true" />}
+                    {state === 'added' ? 'Monitoring' : state === 'adding' ? 'Adding…' : 'Add Org and start monitoring'}
+                  </button>
+                </Card>
+              )
+            }))}
+          {report.not_tracked_total > report.not_tracked.length && (
+            <p className="text-sm text-brand-muted">Showing the top {report.not_tracked.length} of {report.not_tracked_total}.</p>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
