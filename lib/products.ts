@@ -1,0 +1,92 @@
+// lib/products.ts
+//
+// A product is a user-owned collection of releases that can span organizations.
+// Backend: ortelius graphql/modules/products.
+
+import { graphqlQuery } from './graphql'
+
+/** Stored as the version when an entry should follow the newest release. */
+export const LATEST = '@latest'
+
+export interface ProductRelease {
+  name: string
+  version: string // a pinned version, or LATEST
+  resolved_version?: string | null // the version in use
+  org: string | null
+  available?: boolean
+  critical?: number
+  high?: number
+  medium?: number
+  low?: number
+}
+
+export interface ReleaseCandidate {
+  name: string
+  org: string | null
+  versions: string[] // newest first
+}
+
+export interface ProductSummary {
+  key: string
+  name: string
+  description: string
+  release_count: number
+}
+
+export interface Product extends ProductSummary {
+  releases: ProductRelease[]
+}
+
+const PRODUCT_FIELDS = `
+  key name description release_count
+  releases { name version resolved_version org available critical high medium low }
+`
+
+export async function fetchProducts (): Promise<ProductSummary[]> {
+  const res = await graphqlQuery<{ myProducts: ProductSummary[] }>(
+    'query MyProducts { myProducts { key name description release_count } }'
+  )
+  return res.myProducts ?? []
+}
+
+export async function fetchProduct (key: string): Promise<Product> {
+  const res = await graphqlQuery<{ product: Product }>(
+    `query Product($key: String!) { product(key: $key) { ${PRODUCT_FIELDS} } }`, { key }
+  )
+  return res.product
+}
+
+export async function searchReleases (search: string): Promise<ReleaseCandidate[]> {
+  const res = await graphqlQuery<{ releaseCandidates: ReleaseCandidate[] }>(
+    'query ReleaseCandidates($search: String!) { releaseCandidates(search: $search) { name org versions } }', { search }
+  )
+  return res.releaseCandidates ?? []
+}
+
+export async function createProduct (name: string, description: string): Promise<Product> {
+  const res = await graphqlQuery<{ createProduct: Product }>(
+    `mutation CreateProduct($name: String!, $description: String) {
+      createProduct(name: $name, description: $description) { ${PRODUCT_FIELDS} }
+    }`, { name, description }
+  )
+  return res.createProduct
+}
+
+export async function deleteProduct (key: string): Promise<void> {
+  await graphqlQuery('mutation DeleteProduct($key: String!) { deleteProduct(key: $key) }', { key })
+}
+
+async function changeRelease (mutation: 'addProductRelease' | 'removeProductRelease', key: string, release: Pick<ProductRelease, 'name' | 'version'>): Promise<Product> {
+  const res = await graphqlQuery<Record<string, Product>>(
+    `mutation ChangeProductRelease($key: String!, $name: String!, $version: String!) {
+      ${mutation}(key: $key, name: $name, version: $version) { ${PRODUCT_FIELDS} }
+    }`, { key, name: release.name, version: release.version }
+  )
+  return res[mutation]
+}
+
+export const addProductRelease = async (key: string, release: Pick<ProductRelease, 'name' | 'version'>) =>
+  await changeRelease('addProductRelease', key, release)
+
+export const removeProductRelease = async (key: string, release: ProductRelease) =>
+  await changeRelease('removeProductRelease', key, release)

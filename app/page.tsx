@@ -11,6 +11,8 @@ import { GetOrgAggregatedReleasesResponse, OrgAggregatedRelease } from '@/lib/ty
 import { useOrg } from '@/context/OrgContext'
 import { useAuth } from '@/context/AuthContext'
 import MainLayoutWrapper from '@/components/MainLayoutWrapper'
+import { useHideSidebarToggle } from '@/context/SidebarContext'
+import ProductList from '@/components/ProductList'
 import { fetchFavoriteOrgs, toggleFavoriteOrgOnServer } from '@/lib/favorites'
 import { getPendingOrgImports, clearPendingOrgImport } from '@/lib/pendingImports'
 import { getRelativeTime } from '@/lib/dataTransform'
@@ -420,7 +422,6 @@ function ProjectsPageInner() {
   // rendered as "Waiting on import..." placeholders. See lib/pendingImports.ts.
   const [pendingOrgNames, setPendingOrgNames] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
-  useWaitCursor(loading)
   const [error, setError] = useState<string | null>(null)
   const [favorites, setFavorites] = useState<string[]>([])
   const [toastMessage, setToastMessage] = useState<string | null>(null)
@@ -440,6 +441,8 @@ function ProjectsPageInner() {
   const view: 'mine' | 'discover' = !isLoggedIn
     ? 'discover'
     : requestedView === 'discover' ? 'discover' : 'mine'
+  useWaitCursor(loading && view === 'discover')
+  useHideSidebarToggle(view === 'mine') // My Software has no sidebar
 
   // Clear the org selection on arrival here, not on the way out via
   // TopNavigation's "Switch Org" link. Clearing it there fired while
@@ -545,9 +548,10 @@ function ProjectsPageInner() {
     }
   }, [])
 
+  // Only Discover Software lists organizations; My Software lists products.
   useEffect(() => {
-    fetchProjects()
-  }, [user, fetchProjects])
+    if (!authLoading && view === 'discover') fetchProjects()
+  }, [user, authLoading, view, fetchProjects])
 
   // While anything is still pending, poll in the background so placeholders
   // resolve into real data on their own — imports run ~every 15 min, so
@@ -633,24 +637,17 @@ function ProjectsPageInner() {
   // a filter or go start monitoring software.
   const noViewsSelected = view === 'discover' && !showMyOrgs && !showFavorites && !showPublic
 
-  // Onboarding: nothing monitored and nothing owned yet.
-  const hasNoSoftware = view === 'mine' && !loading && !authLoading &&
-    !combinedData.some(org =>
-      favorites.includes(org.org_name) ||
-      user?.orgs?.includes(org.org_name) ||
-      org.pending_scan === true ||
-      org.import_pending === true
-    )
-
   return (
     <div className="flex w-full">
-      <Sidebar
-        filters={filters}
-        setFilters={setFilters}
-        selectedCategory="orgs"
-        isLoggedIn={isLoggedIn}
-        hideOrgVisibility={view === 'mine'}
-      />
+      {view === 'discover' && (
+        <Sidebar
+          filters={filters}
+          setFilters={setFilters}
+          selectedCategory="orgs"
+          isLoggedIn={isLoggedIn}
+          hideOrgVisibility={false}
+        />
+      )}
       <MainLayoutWrapper backgroundClassName="bg-brand-bg">
         <div className="px-6 py-6 min-h-full">
           <div className="mb-6">
@@ -663,7 +660,7 @@ function ProjectsPageInner() {
               </h1>
               <p className="text-gray-600 mt-1 max-w-3xl">
                 {view === 'mine'
-                  ? "Monitor the open-source packages, components and internal applications you rely on for newly disclosed vulnerabilities, even when your software hasn't changed."
+                  ? 'Your products. Each one groups releases from any organization.'
                   : <>Explore the open-source software you rely on and add it to <strong className="font-bold">My Software</strong> by selecting &quot;Start Monitoring&quot; to track newly disclosed vulnerabilities across your entire technology stack.</>}
               </p>
             </div>
@@ -697,36 +694,21 @@ function ProjectsPageInner() {
             )}
           </div>
 
-          {loading || authLoading ? (
+          {view === 'mine' ? (
+            <ProductList />
+          ) : loading || authLoading ? (
             <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
                 <p role="status" className="fixed left-1/2 text-center text-base font-medium text-gray-700 dark:text-brand-text pointer-events-none"
                 style={{ top: 'calc(50% + 52px)', transform: 'translateX(-50%)', zIndex: 99999 }}
               >
-                {view === 'mine'
-                  ? "Pulling together your software's private and public data"
-                  : authLoading && requestedView !== 'discover'
-                    ? null // sign-in not checked yet, so the screen is not known
-                    : 'Give us a minute, we are beaming up Public Organizations'}
+                {authLoading && requestedView !== 'discover'
+                  ? null // sign-in not checked yet, so the screen is not known
+                  : 'Give us a minute, we are beaming up Public Organizations'}
               </p>
             </div>
           ) : error ? (
             <div className="p-4 bg-red-50 text-red-800 rounded-lg">
               {error}
-            </div>
-          ) : hasNoSoftware ? (
-            <div className="text-center py-12 px-6 bg-brand-card rounded-xl border border-brand-border border-dashed">
-              <LayersIcon sx={{ fontSize: 48 }} className="text-gray-300" aria-hidden="true" />
-              <h2 className="mt-2 text-xl font-semibold text-gray-900">Build Your Software Collection</h2>
-              <p className="mt-2 mx-auto max-w-xl text-sm text-gray-600">
-                Add the open-source packages, components and applications you rely on. Ortelius continuously monitors your software for newly disclosed vulnerabilities, even when no new release or deployment has occurred.
-              </p>
-              <Link
-                href="/?view=discover"
-                className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold bg-blue-700 text-white hover:bg-blue-800 transition-colors"
-              >
-                <ExploreIcon sx={{ fontSize: 18 }} aria-hidden="true" />
-                Discover Software
-              </Link>
             </div>
           ) : filteredData.length === 0 ? (
             <div className="text-center py-12 bg-brand-card rounded-xl border border-brand-border border-dashed">

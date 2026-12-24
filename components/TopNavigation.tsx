@@ -115,7 +115,8 @@ export default function TopNavigation() {
     'Published Releases and Deployments',
     'Mitigations',
     'Vulnerabilities',
-    'Organizations'
+    'Organizations',
+    'My Software'
   ])
 
   // Generate breadcrumbs from pathname
@@ -143,6 +144,9 @@ export default function TopNavigation() {
         linkPath = '/releases'
       } else if (segment === 'suggested-organizations') {
         label = 'Suggested Organizations'
+      } else if (segment === 'products') {
+        label = 'My Software'
+        linkPath = '/?view=mine'
       } else if (segment === 'projects') {
         label = 'Organizations'
       } else if (segment === 'mitigations') {
