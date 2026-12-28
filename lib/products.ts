@@ -94,6 +94,7 @@ export interface SuggestedRelease {
   provider: string
   versions: string[] // newest first
   sbom_version: string
+  org: string
   used_by: string[]
   packages: string[]
   package_count: number
@@ -114,7 +115,7 @@ export interface ProductSuggestions {
   not_tracked_total: number
 }
 
-const SUGGESTION_FIELDS = 'name provider versions sbom_version used_by packages package_count vulnerability_count critical high medium low'
+const SUGGESTION_FIELDS = 'name org provider versions sbom_version used_by packages package_count vulnerability_count critical high medium low'
 
 export async function fetchProductSuggestions (key: string): Promise<ProductSuggestions> {
   const res = await graphqlQuery<{ productSuggestions: ProductSuggestions }>(

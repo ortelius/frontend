@@ -40,13 +40,15 @@ function Card ({ suggestion: s, children, note }: {
         <div className="ml-auto flex items-center gap-2">{children}</div>
       </div>
       <p className="mt-1 text-sm text-brand-muted">
-        {`${plural(s.package_count, 'package')} used by ${plural(s.used_by.length, 'component')}` +
-          (s.vulnerability_count > 0 ? `, with ${plural(s.vulnerability_count, 'known vulnerability', 'known vulnerabilities')}` : '') +
-          (s.sbom_version ? `. You are using version ${s.sbom_version}.` : '')}
+        {s.package_count > 0
+          ? `${plural(s.package_count, 'package')} used by ${plural(s.used_by.length, 'component')}` +
+            (s.vulnerability_count > 0 ? `, with ${plural(s.vulnerability_count, 'known vulnerability', 'known vulnerabilities')}` : '') +
+            (s.sbom_version ? `. You are using version ${s.sbom_version}.` : '')
+          : `A project within an organization already added: ${s.org}`}
       </p>
       {note}
       {s.package_count > 0 && (
-        <details className="mt-2 text-sm text-brand-text-soft">
+        <details open className="mt-2 text-sm text-brand-text-soft">
           <summary className="cursor-pointer text-brand-link">Why this is suggested</summary>
           <dl className="mt-2 space-y-2">
             {([['Packages', s.packages, s.package_count], ['Used by', s.used_by, s.used_by.length]] as const).map(([label, items, total]) => (
