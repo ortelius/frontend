@@ -24,6 +24,7 @@ import RemoveCircleOutlinedIcon from '@mui/icons-material/RemoveCircleOutlined'
 import LayersIcon from '@mui/icons-material/Layers'
 import ExploreIcon from '@mui/icons-material/Explore'
 import SettingsIcon from '@mui/icons-material/Settings'
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlineOutlined'
 
 // endpoint_type_counts is supplied by the backend once the scanner fix lands.
 // Each entry is { label: string, count: number } e.g. { label: "kubernetes", count: 12 }.
@@ -35,6 +36,22 @@ const orgInitials = (name: string) => {
   const parts = (name || 'Library').split(/[\s\-_.]+/).filter(Boolean)
   const letters = parts.length > 1 ? parts[0][0] + parts[1][0] : (parts[0] ?? '?').slice(0, 2)
   return letters.toUpperCase()
+}
+
+// Repositories the scanner gave up on, either stuck or crashed.
+function ScanFailed ({ errors }: { errors: string[] }) {
+  return (
+    <div role="alert" className="mb-3 rounded-lg border border-sev-critical-border bg-sev-critical-bg px-3 py-2 text-sev-critical-text">
+      <p className="flex items-center gap-1.5 text-sm font-semibold">
+        <ErrorOutlineIcon sx={{ fontSize: 18 }} aria-hidden="true" />
+        Scan failed
+      </p>
+      <ul className="mt-1 text-xs break-words">
+        {errors.slice(0, 3).map(e => <li key={e}>{e}</li>)}
+        {errors.length > 3 && <li>and {errors.length - 3} more</li>}
+      </ul>
+    </div>
+  )
 }
 
 // ── Org card ─────────────────────────────────────────────────────────────────
@@ -134,7 +151,7 @@ function OrgCard({
               {isImportPending
                 ? 'Waiting on import…'
                 : isPending
-                  ? 'Queued for scan'
+                  ? org.scan_errors?.length ? 'Not scanned yet' : 'Queued for scan'
                   : `${formatCount(org.total_releases)} tracked ${pluralize(org.total_releases, 'release', 'releases')} · ${formatCount(org.synced_endpoint_count)} live ${pluralize(org.synced_endpoint_count, 'endpoint', 'endpoints')}`}
             </p>
           </div>
@@ -186,6 +203,8 @@ function OrgCard({
         </div>
       </div>
 
+      {org.scan_errors && org.scan_errors.length > 0 && <ScanFailed errors={org.scan_errors} />}
+
       {isImportPending ? (
         <div className={`space-y-3 pt-4 ${dividerClass}`}>
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-brand-banner border border-brand-border w-fit">
@@ -197,7 +216,7 @@ function OrgCard({
             once this org has been picked up — no need to refresh.
           </p>
         </div>
-      ) : isPending ? (
+      ) : isPending ? (org.scan_errors?.length ? null : (
         <div className={`space-y-3 pt-4 ${dividerClass}`}>
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-brand-banner border border-brand-border w-fit">
             <HourglassEmptyIcon sx={{ fontSize: 14 }} className="text-brand-link animate-pulse" />
@@ -208,7 +227,7 @@ function OrgCard({
             Vulnerability data will appear here automatically.
           </p>
         </div>
-      ) : (
+      )) : (
         <ExposureSummary
           data={org}
           linkLabel="View Organization Details"

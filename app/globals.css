@@ -168,11 +168,11 @@ button.bg-purple-700 {
 }
 
 /* Small text in light mode should be darker for readability */
-.text-xs {
+.text-xs:not(:where([class*="text-sev-"])) {
   color: rgb(75, 85, 99); /* gray-600 level */
 }
 
-.text-sm {
+.text-sm:not(:where([class*="text-sev-"])) {
   color: rgb(55, 65, 81); /* gray-700 level */
 }
 
@@ -262,7 +262,7 @@ button.bg-purple-700 {
 }
 
 /* Borders - highly visible */
-.dark .border {
+.dark .border:not(:where([class*="bg-sev-"])) {
   border-color: #30363d;
 }
 
@@ -486,9 +486,9 @@ button.bg-purple-700 {
 }
 
 /* Border radius + border combo = card */
-.dark .border.rounded-lg,
-.dark .border.rounded-xl,
-.dark .border.rounded {
+.dark .border.rounded-lg:not(:where([class*="bg-sev-"])),
+.dark .border.rounded-xl:not(:where([class*="bg-sev-"])),
+.dark .border.rounded:not(:where([class*="bg-sev-"])) {
   background-color: #161b22;
   border-color: #30363d;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
@@ -516,16 +516,16 @@ button.bg-purple-700 {
   background-color: #161b22;
 }
 
-/* Specific text readability */
-.dark p {
+/* Specific text readability. Severity colors (sev-*) keep their own. */
+.dark p:not(:where([class*="text-sev-"])) {
   color: #c9d1d9;
 }
 
-.dark .text-xs {
+.dark .text-xs:not(:where([class*="text-sev-"])) {
   color: #8b949e;
 }
 
-.dark .text-sm {
+.dark .text-sm:not(:where([class*="text-sev-"])) {
   color: #c9d1d9;
 }
 
@@ -567,9 +567,9 @@ button.bg-purple-700 {
 }
 
 /* Ensure padded containers with borders are cards */
-.dark .p-4.border,
-.dark .p-5.border,
-.dark .p-6.border {
+.dark .p-4.border:not(:where([class*="bg-sev-"])),
+.dark .p-5.border:not(:where([class*="bg-sev-"])),
+.dark .p-6.border:not(:where([class*="bg-sev-"])) {
   background-color: #161b22;
   border-color: #30363d;
 }

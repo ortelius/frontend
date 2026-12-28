@@ -214,6 +214,7 @@ export const GET_ORG_AGGREGATED_RELEASES = `
       total_dependencies
       synced_endpoint_count
       vulnerability_count_delta
+      scan_errors
       post_deployment {
         new_total
         new_critical
