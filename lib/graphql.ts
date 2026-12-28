@@ -198,6 +198,12 @@ export const GET_AFFECTED_RELEASES = `
   }
 `
 
+export const RESCAN_ORG = `
+  mutation RescanOrg($org: String!) {
+    rescanOrg(org: $org)
+  }
+`
+
 export const GET_ORG_AGGREGATED_RELEASES = `
   query GetOrgAggregatedReleases($severity: Severity!) {
     orgAggregatedReleases(severity: $severity) {

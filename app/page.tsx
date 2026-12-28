@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import Toast from '@/components/Toast'
-import { graphqlQuery, GET_ORG_AGGREGATED_RELEASES } from '@/lib/graphql'
+import { graphqlQuery, GET_ORG_AGGREGATED_RELEASES, RESCAN_ORG } from '@/lib/graphql'
 import { GetOrgAggregatedReleasesResponse, OrgAggregatedRelease } from '@/lib/types'
 import { useOrg } from '@/context/OrgContext'
 import { useAuth } from '@/context/AuthContext'
@@ -62,6 +62,7 @@ function OrgCard({
   isMonitoring,
   onToggleMonitoring,
   onSettingsClick,
+  onRescan,
   actionsInMenu = false,
   inMySoftware,
 }: {
@@ -70,6 +71,7 @@ function OrgCard({
   isMonitoring: boolean
   onToggleMonitoring: (orgName: string) => void
   onSettingsClick?: (orgName: string) => void
+  onRescan?: (orgName: string) => void
   actionsInMenu?: boolean // My Software keeps card actions in a three-dot menu
   inMySoftware: boolean // monitored or owned, so the exposure report covers it
 }) {
@@ -81,6 +83,7 @@ function OrgCard({
 
   const menuItems = [
     ...(isImportPending ? [] : [{ label: isMonitoring ? 'Stop Monitoring' : 'Start Monitoring', onSelect: () => onToggleMonitoring(org.org_name) }]),
+    ...(!isImportPending && onRescan ? [{ label: 'Rescan', onSelect: () => onRescan(org.org_name) }] : []),
     ...(!isPending && onSettingsClick ? [{ label: 'Org settings', onSelect: () => onSettingsClick(org.org_name) }] : []),
   ]
 
@@ -305,6 +308,17 @@ function ProjectsPageInner() {
       setConfirmRemoveOrg(orgName)
     } else {
       handleToggleMonitoring(orgName)
+    }
+  }
+
+  const handleRescan = async (orgName: string) => {
+    try {
+      await graphqlQuery(RESCAN_ORG, { org: orgName })
+      setToastMessage(`Rescan requested for ${orgName}. It runs with the next scan, within about 15 minutes.`)
+      await fetchProjects({ silent: true }) // drops any "Scan failed" message
+    } catch (err) {
+      console.error('Failed to request a rescan:', err)
+      setToastMessage(err instanceof Error ? err.message : 'Could not request a rescan')
     }
   }
 
@@ -542,7 +556,7 @@ function ProjectsPageInner() {
                   <span className="rounded-full border border-brand-border bg-brand-card px-2.5 text-sm font-semibold text-brand-muted">{monitoredCount}</span>
                 )}
               </h2>
-              <p className="mt-1 text-sm text-brand-muted">Public and private software organizations you monitor for newly disclosed vulnerabilities.</p>
+              <p className="mt-1 text-sm text-brand-muted">Public and private software organizations you monitor for newly disclosed vulnerabilities. Organizations are scanned every 15 minutes.</p>
             </div>
           )}
 
@@ -607,6 +621,7 @@ function ProjectsPageInner() {
                   onToggleMonitoring={handleMonitoringClick}
                   onSettingsClick={user?.orgs?.includes(org.org_name) ? (name) => router.push(`/orgs/${name}`) : undefined}
                   actionsInMenu={view === 'mine'}
+                  onRescan={view === 'mine' ? handleRescan : undefined}
                   inMySoftware={favorites.includes(org.org_name) || !!user?.orgs?.includes(org.org_name)}
                 />
               ))}
