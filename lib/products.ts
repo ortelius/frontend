@@ -15,6 +15,7 @@ export interface ProductRelease {
   resolved_version?: string | null // the version in use
   org: string | null
   available?: boolean
+  pending?: boolean // registered for scanning, nothing imported yet
   critical?: number
   high?: number
   medium?: number
@@ -43,7 +44,7 @@ export interface Product extends ProductSummary {
 }
 
 const RELEASE_FIELDS = `
-  name version resolved_version org available critical high medium low
+  name version resolved_version org available pending critical high medium low
   dependency_count synced_endpoint_count
   post_deployment {
     new_total new_critical new_high new_medium new_low known_exploited

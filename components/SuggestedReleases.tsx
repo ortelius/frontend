@@ -72,9 +72,10 @@ interface Props {
   contents: string // changes whenever the product's releases do
   disabled: boolean
   onAdd: (release: { name: string, version: string }) => void
+  onTrack: (name: string) => Promise<void> // adds a repository still to be scanned
 }
 
-export default function SuggestedReleases ({ productKey, contents, disabled, onAdd }: Props) {
+export default function SuggestedReleases ({ productKey, contents, disabled, onAdd, onTrack }: Props) {
   const [report, setReport] = useState<ProductSuggestions | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -94,7 +95,7 @@ export default function SuggestedReleases ({ productKey, contents, disabled, onA
   }, [productKey, contents])
 
   // A repository with no release yet is registered for scanning, the same way
-  // Suggested Organizations does it.
+  // Suggested Organizations does it, and then added to the product.
   const register = async (s: SuggestedRelease) => {
     setStates(prev => ({ ...prev, [s.name]: 'adding' }))
     const [owner, name] = s.name.split('/')
@@ -103,6 +104,7 @@ export default function SuggestedReleases ({ productKey, contents, disabled, onA
         org: owner, repos: [{ provider: s.provider, owner, name }],
         package_count: 0, packages: [], release_count: 0, releases: [], vulnerability_count: 0, severities: {}
       }, false)
+      await onTrack(s.name)
       setStates(prev => ({ ...prev, [s.name]: 'added' }))
     } catch (e) {
       setStates(prev => ({ ...prev, [s.name]: { error: e instanceof Error ? e.message : 'Could not add' } }))
@@ -157,6 +159,11 @@ export default function SuggestedReleases ({ productKey, contents, disabled, onA
                 </Card>
               )
             }))}
+          {Object.entries(states).some(([, state]) => state === 'added') && (
+            <p role="status" className="rounded-lg border border-brand-border bg-brand-banner px-4 py-3 text-sm text-brand-text">
+              Added to your tech stack: {Object.keys(states).filter(name => states[name] === 'added').join(', ')}. Each shows as &quot;Awaiting first scan&quot; in the table above until its data has been imported.
+            </p>
+          )}
           {section('Expand Your Tech Stack Coverage', 'The following organizations provide software your tech stack relies on but are not yet tracked in the Ortelius Digital Twin. Add them to begin monitoring for newly disclosed vulnerabilities.', 'No other source repositories were found.',
             report.not_tracked.map(s => {
               const state = states[s.name]
@@ -167,7 +174,7 @@ export default function SuggestedReleases ({ productKey, contents, disabled, onA
                 >
                   <button type="button" className={ACTION} disabled={state === 'adding' || state === 'added'} onClick={() => { void register(s) }}>
                     {state === 'added' ? <CheckIcon sx={{ fontSize: 16 }} aria-hidden="true" /> : <AddIcon sx={{ fontSize: 16 }} aria-hidden="true" />}
-                    {state === 'added' ? 'Monitoring' : state === 'adding' ? 'Adding…' : 'Add Org and start monitoring'}
+                    {state === 'added' ? 'Added' : state === 'adding' ? 'Adding…' : 'Add to tech stack and start monitoring'}
                   </button>
                 </Card>
               )

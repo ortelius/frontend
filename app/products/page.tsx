@@ -168,6 +168,7 @@ function ProductDetail ({ id }: { id: string }) {
                 contents={product.releases.map(r => `${r.name}@${r.resolved_version ?? r.version}`).join()}
                 disabled={busy}
                 onAdd={release => { void run(async () => setProduct(await addProductRelease(id, release))) }}
+                onTrack={async name => setProduct(await addProductRelease(id, { name, version: LATEST }))}
               />
             </div>
           )}

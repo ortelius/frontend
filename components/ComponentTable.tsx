@@ -86,7 +86,7 @@ export default function ComponentTable ({ releases, reportScope, disabled, onRem
   // Sorting before grouping puts the organization with the worst component first.
   const groups = new Map<string, ProductRelease[]>()
   for (const r of [...releases].sort(worstFirst)) {
-    const org = r.org ?? 'Unavailable'
+    const org = r.org ?? (r.pending ? r.name.split('/')[0] : 'Unavailable')
     groups.set(org, [...(groups.get(org) ?? []), r])
   }
 
@@ -153,7 +153,11 @@ export default function ComponentTable ({ releases, reportScope, disabled, onRem
                             <CountCell counts={open(r)} />
                           </>
                           )
-                        : <td colSpan={COLUMNS - 2} className={`${TD} text-brand-muted`}>{r.version} is no longer available</td>}
+                        : (
+                          <td colSpan={COLUMNS - 2} className={`${TD} text-brand-muted`}>
+                            {r.pending ? 'Awaiting first scan. Figures appear once it has been imported.' : `${r.version} is no longer available`}
+                          </td>
+                          )}
                       <td className={`${TD} text-right`}>
                         <button
                           type="button" onClick={() => onRemove(r)} disabled={disabled} aria-label={`Remove ${r.name} from this product`} title="Remove from this product"
