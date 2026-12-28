@@ -40,11 +40,9 @@ function Card ({ suggestion: s, children, note }: {
         <div className="ml-auto flex items-center gap-2">{children}</div>
       </div>
       <p className="mt-1 text-sm text-brand-muted">
-        {s.package_count > 0
-          ? `${plural(s.package_count, 'package')} used by ${plural(s.used_by.length, 'component')}` +
-            (s.vulnerability_count > 0 ? `, with ${plural(s.vulnerability_count, 'known vulnerability', 'known vulnerabilities')}` : '') +
-            (s.sbom_version ? `. You are using version ${s.sbom_version}.` : '')
-          : 'From an organization already in this product'}
+        {`${plural(s.package_count, 'package')} used by ${plural(s.used_by.length, 'component')}` +
+          (s.vulnerability_count > 0 ? `, with ${plural(s.vulnerability_count, 'known vulnerability', 'known vulnerabilities')}` : '') +
+          (s.sbom_version ? `. You are using version ${s.sbom_version}.` : '')}
       </p>
       {note}
       {s.package_count > 0 && (

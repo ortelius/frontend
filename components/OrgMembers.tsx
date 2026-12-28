@@ -434,7 +434,7 @@ export default function OrgMembers({ orgName, isOwner, currentUsername }: OrgMem
                 <button
                   type="submit"
                   disabled={inviteStatus === 'saving' || !inviteUsername.trim()}
-                  className="px-4 py-2 rounded-lg bg-brand-solid hover:bg-blue-700 text-white text-sm font-medium disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-brand-nav text-white! text-sm font-semibold hover:opacity-90 disabled:opacity-60 disabled:cursor-default"
                 >
                   {inviteStatus === 'saving' ? 'Sending...' : 'Send Invite'}
                 </button>
