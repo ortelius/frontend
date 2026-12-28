@@ -1,8 +1,11 @@
 'use client'
 
-import React, { Suspense } from 'react'
+import React, { Suspense, useMemo } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import ProductBackLink from '@/components/ProductBackLink'
+import OrgBackLink from '@/components/OrgBackLink'
 import SearchResults from '@/components/SearchResults'
+import { useReportScope } from '@/lib/reportScope'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
 
 // This screen has no sidebar, so there are no sidebar filters to apply.
@@ -29,6 +32,14 @@ function ReleasesAndDeploymentsContent() {
   const groupBy: 'release' | 'endpoint' =
     searchParams.get('group') === 'endpoint' ? 'endpoint' : 'release'
 
+  // ?product=<key> limits the screen to that product's components.
+  const scope = useReportScope()
+  const { productKey } = scope
+  const product = useMemo(
+    () => scope.names && { name: scope.label, components: scope.names },
+    [scope]
+  )
+
   const handleGroupByChange = (group: 'release' | 'endpoint') => {
     if (group === groupBy) return
     const params = new URLSearchParams(searchParams.toString())
@@ -38,20 +49,41 @@ function ReleasesAndDeploymentsContent() {
     router.replace(qs ? `/releases?${qs}` : '/releases', { scroll: false })
   }
 
-  return (
+  const results = (
     <SearchResults
       query={query}
       category={groupBy === 'release' ? 'all' : 'image'}
       filters={NO_FILTERS}
       groupBy={groupBy}
       onGroupByChange={handleGroupByChange}
+      product={product}
     />
+  )
+  if (!productKey) {
+    return (
+      <div className="flex flex-col flex-1 min-w-0 overflow-y-auto bg-brand-bg">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-4">
+          <OrgBackLink org={scope.org} />
+        </div>
+        {results}
+      </div>
+    )
+  }
+
+  // Never fall back to the unfiltered list while the product is unavailable.
+  return (
+    <div className="flex flex-col flex-1 min-w-0 overflow-y-auto bg-brand-bg">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-4">
+        <ProductBackLink productKey={productKey} />
+      </div>
+      {scope.ready ? results : <p role="status" className="px-6 py-6 text-sm text-brand-muted">{scope.message}</p>}
+    </div>
   )
 }
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="p-6 text-gray-600">Loading published releases and deployments...</div>}>
+    <Suspense fallback={<div className="p-6 text-gray-600">Beaming up published releases and deployments...</div>}>
       <ReleasesAndDeploymentsContent />
     </Suspense>
   )

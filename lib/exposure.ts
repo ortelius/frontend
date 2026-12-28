@@ -116,11 +116,11 @@ export const ECOSYSTEMS = ['npm', 'pypi', 'maven', 'golang', 'cargo', 'nuget', '
 const REPORT_QUERY = `
   query PostReleaseExposure(
     $period: String, $start: String, $end: String, $project: String, $org: String,
-    $ecosystem: String, $severities: [String], $mine: Boolean, $dependency: String
+    $ecosystem: String, $severities: [String], $mine: Boolean, $dependency: String, $names: [String!]
   ) {
     postReleaseExposure(
       period: $period, start: $start, end: $end, project: $project, org: $org,
-      ecosystem: $ecosystem, severities: $severities, mine: $mine, dependency: $dependency
+      ecosystem: $ecosystem, severities: $severities, mine: $mine, dependency: $dependency, names: $names
     )
   }
 `
@@ -131,7 +131,8 @@ const OPTIONS_QUERY = `
   }
 `
 
-export async function fetchExposureReport (f: ExposureFilters): Promise<ExposureReport> {
+// names limits the report to one product's components.
+export async function fetchExposureReport (f: ExposureFilters, names?: string[]): Promise<ExposureReport> {
   const data = await graphqlQuery<{ postReleaseExposure: Partial<ExposureReport> }>(REPORT_QUERY, {
     period: f.period,
     start: f.start,
@@ -141,7 +142,8 @@ export async function fetchExposureReport (f: ExposureFilters): Promise<Exposure
     ecosystem: f.ecosystem,
     severities: f.severities,
     mine: f.mine,
-    dependency: f.dependency
+    dependency: f.dependency,
+    names
   })
   const r = data.postReleaseExposure
   return { summary: r.summary as Summary, curve: r.curve ?? [], disclosures: { weekly: r.disclosures?.weekly ?? [] } }

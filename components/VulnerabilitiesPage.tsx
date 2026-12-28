@@ -105,7 +105,7 @@ export default function VulnerabilitiesPage() {
         <Sidebar filters={filters} setFilters={setFilters} selectedCategory="plugin" />
         <div className="flex-1 flex items-center justify-center p-6 bg-brand-card">
           <div className="text-center">
-            <p className="mt-4 text-gray-600">Loading vulnerabilities...</p>
+            <p className="mt-4 text-gray-600">Beaming up vulnerabilities...</p>
           </div>
         </div>
       </>
@@ -118,7 +118,7 @@ export default function VulnerabilitiesPage() {
         <Sidebar filters={filters} setFilters={setFilters} selectedCategory="plugin" />
         <div className="flex-1 p-6 bg-brand-card">
           <div className="max-w-7xl mx-auto py-12">
-            <h1 className="text-2xl font-bold text-red-600">Error loading vulnerabilities</h1>
+            <h1 className="text-2xl font-bold text-red-600">Error beaming up vulnerabilities</h1>
             <p className="mt-2 text-gray-600">{error}</p>
             <button
               onClick={() => window.location.reload()}

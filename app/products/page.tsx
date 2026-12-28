@@ -1,30 +1,25 @@
 'use client'
 
-import React, { Suspense, useEffect, useState } from 'react'
+import React, { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import ComponentTable from '@/components/ComponentTable'
+import ProductList from '@/components/ProductList'
 import SuggestedReleases from '@/components/SuggestedReleases'
 import { useAuth } from '@/context/AuthContext'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
 import {
   addProductRelease, deleteProduct, fetchProduct,
-  removeProductRelease, searchReleases, LATEST,
+  removeProductRelease, searchReleases, updateProduct, LATEST,
   type Product, type ProductRelease, type ReleaseCandidate
 } from '@/lib/products'
 
 const CARD = 'rounded-xl border border-brand-border bg-brand-card p-4'
 const INPUT = 'rounded-md border border-brand-border bg-brand-card px-3 py-1.5 text-sm text-brand-text'
 const BUTTON = 'px-3 py-1.5 rounded-md border border-brand-border bg-brand-card text-sm font-semibold text-brand-text-soft hover:bg-brand-raised disabled:opacity-60 disabled:cursor-default'
-const SEVERITIES = ['critical', 'high', 'medium', 'low'] as const
-const SEVERITY_CLASS = {
-  critical: 'bg-sev-critical-bg text-sev-critical-text border-sev-critical-border',
-  high: 'bg-sev-high-bg text-sev-high-text border-sev-high-border',
-  medium: 'bg-sev-medium-bg text-sev-medium-text border-sev-medium-border',
-  low: 'bg-sev-low-bg text-sev-low-text border-sev-low-border'
-}
+const HEADER_BUTTON = 'px-4 py-2 rounded-md bg-brand-nav text-sm font-semibold text-white! hover:opacity-90 disabled:opacity-50 disabled:cursor-default'
 
-const releaseId = (r: Pick<ProductRelease, 'name' | 'version'>) => `${r.name}@${r.version}`
 const message = (e: unknown) => e instanceof Error ? e.message : 'Request failed'
 
 function ProductDetail ({ id }: { id: string }) {
@@ -35,6 +30,9 @@ function ProductDetail ({ id }: { id: string }) {
   // Version picked per release name; unpicked releases follow @latest.
   const [picked, setPicked] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
+  const suggestions = useRef<HTMLDivElement>(null)
+  // Unsaved name and description while editing, otherwise null.
+  const [draft, setDraft] = useState<{ name: string, description: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -61,11 +59,26 @@ function ProductDetail ({ id }: { id: string }) {
     })
   }
 
+  // Focus moves too, so keyboard and screen reader users follow the jump.
+  const jumpToSuggestions = () => {
+    suggestions.current?.focus({ preventScroll: true })
+    suggestions.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  const save = (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!draft) return
+    void run(async () => {
+      setProduct(await updateProduct(id, draft.name, draft.description))
+      setDraft(null)
+    })
+  }
+
   const remove = () => {
-    if (!window.confirm(`Delete the product "${product?.name}"? Its releases are not affected.`)) return
+    if (!window.confirm(`Delete the product "${product?.name}"? Its components are not affected.`)) return
     void run(async () => {
       await deleteProduct(id)
-      router.push('/?view=mine')
+      router.push('/products')
     })
   }
 
@@ -75,67 +88,102 @@ function ProductDetail ({ id }: { id: string }) {
 
   return (
     <>
-      <Link href="/?view=mine" className="flex items-center gap-1 text-sm font-medium text-brand-link hover:text-brand-link-hover">
+      <Link href="/products" className="flex items-center gap-1 text-sm font-medium text-brand-link hover:text-brand-link-hover">
         <ArrowBackIcon sx={{ fontSize: 16 }} />
-        My Software
+        My Products
       </Link>
       {error && <p role="alert" className="bg-sev-critical-bg text-sev-critical-text p-4 rounded-lg text-sm">{error}</p>}
-      {!product && !error && <p role="status" className="text-sm text-brand-muted">Loading product…</p>}
+      {!product && !error && <p role="status" className="text-sm text-brand-muted">Beaming up product…</p>}
 
       {product && (
         <>
           <header className="flex flex-wrap items-start gap-3">
-            <div>
-              <h1 className="text-2xl font-bold text-brand-text break-all">{product.name}</h1>
-              {product.description && <p className="text-sm text-brand-text-soft">{product.description}</p>}
-              <p className="text-sm text-brand-muted">Releases: {product.release_count} · Organizations: {orgCount}</p>
+            <div className="flex-1 min-w-64">
+              {draft
+                ? (
+                  <form onSubmit={save} onKeyDown={e => { if (e.key === 'Escape') setDraft(null) }} className="flex max-w-3xl flex-col gap-2">
+                    <input
+                      className={INPUT} value={draft.name} aria-label="Product name" placeholder="Product name" required autoFocus
+                      onChange={e => setDraft({ ...draft, name: e.target.value })}
+                    />
+                    <textarea
+                      className={INPUT} value={draft.description} aria-label="Description" placeholder="Description (optional)" rows={3}
+                      onChange={e => setDraft({ ...draft, description: e.target.value })}
+                    />
+                    <div className="flex gap-2">
+                      <button type="submit" className={BUTTON} disabled={busy || draft.name.trim() === ''}>Save</button>
+                      <button type="button" className={BUTTON} onClick={() => setDraft(null)} disabled={busy}>Cancel</button>
+                    </div>
+                  </form>
+                  )
+                : (
+                  <>
+                    <h1 className="text-2xl font-bold text-brand-text break-all">{product.name}</h1>
+                    <p className="text-sm text-brand-text-soft whitespace-pre-line">{product.description || 'No description provided.'}</p>
+                  </>
+                  )}
+              <p className="text-sm text-brand-muted">Components: {product.release_count} · Organizations: {orgCount}</p>
             </div>
-            <button type="button" className={`${BUTTON} ml-auto`} onClick={remove} disabled={busy}>Delete product</button>
+            <div className="ml-auto flex flex-wrap justify-end gap-2">
+              <Link href={`/releases?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
+                Product Published Releases and Deployments
+              </Link>
+              <Link href={`/post-deployment?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
+                Product Post-Deployment CVE Exposure
+              </Link>
+              <Link href={`/cve-metrics?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
+                Product CVE Metrics
+              </Link>
+              <button
+                type="button" className={HEADER_BUTTON} disabled={product.releases.length === 0}
+                title={product.releases.length === 0 ? 'Add a component first. Suggestions come from its SBOM.' : undefined}
+                onClick={jumpToSuggestions}
+              >
+                Suggest components
+              </button>
+              {!draft && (
+                <button type="button" className={HEADER_BUTTON} onClick={() => setDraft({ name: product.name, description: product.description ?? '' })}>
+                  Edit
+                </button>
+              )}
+              <button type="button" className={HEADER_BUTTON} onClick={remove} disabled={busy}>Delete product</button>
+            </div>
           </header>
 
-          <ul className="space-y-2">
-            {product.releases.map(r => (
-              <li key={releaseId(r)} className={`${CARD} flex flex-wrap items-center gap-3`}>
-                {r.available
-                  ? (
-                    <Link href={`/release/${encodeURIComponent(r.name)}?version=${encodeURIComponent(r.resolved_version ?? r.version)}`} className="font-semibold text-brand-link break-all">
-                      {r.name} {r.version}
-                    </Link>
-                    )
-                  : <span className="text-brand-muted break-all">{r.name} {r.version} (no longer available)</span>}
-                <span className="text-xs text-brand-muted">
-                  {r.version !== LATEST ? 'pinned' : r.available ? `currently ${r.resolved_version}` : ''}
-                </span>
-                {SEVERITIES.filter(s => r[s]).map(s => (
-                  <span key={s} className={`px-2 py-0.5 rounded border text-xs font-semibold ${SEVERITY_CLASS[s]}`}>{r[s]} {s}</span>
-                ))}
-                <button
-                  type="button" className={`${BUTTON} ml-auto`} disabled={busy}
-                  onClick={() => { void run(async () => setProduct(await removeProductRelease(id, r))) }}
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
-            {product.releases.length === 0 && <li className="text-sm text-brand-muted">No releases yet. Search below to add some.</li>}
-          </ul>
+          <h2 className="text-xl font-bold text-brand-text break-all">{product.name} Tech Stack</h2>
+
+          {product.releases.length === 0
+            ? <p className="text-sm text-brand-muted">No components yet. Search below to build your tech stack.</p>
+            : (
+              <ComponentTable
+                releases={product.releases} reportScope={`product=${encodeURIComponent(id)}`} disabled={busy}
+                onRemove={r => { void run(async () => setProduct(await removeProductRelease(id, r))) }}
+              />
+              )}
 
           {product.releases.length > 0 && (
-            <SuggestedReleases
-              productKey={id}
-              contents={product.releases.map(r => `${r.name}@${r.resolved_version ?? r.version}`).join()}
-              disabled={busy}
-              onAdd={release => { void run(async () => setProduct(await addProductRelease(id, release))) }}
-            />
+            <div id="suggested-releases" ref={suggestions} tabIndex={-1} className="scroll-mt-4 focus:outline-none">
+              <SuggestedReleases
+                productKey={id}
+                contents={product.releases.map(r => `${r.name}@${r.resolved_version ?? r.version}`).join()}
+                disabled={busy}
+                onAdd={release => { void run(async () => setProduct(await addProductRelease(id, release))) }}
+              />
+            </div>
           )}
 
           <section className={`${CARD} space-y-3`}>
-            <h2 className="text-lg font-semibold text-brand-text">Add releases</h2>
+            <div>
+              <h2 className="text-lg font-semibold text-brand-text">Add components</h2>
+              <p className="text-sm text-brand-muted">
+                Search for the public and private components your product uses and add them to its tech stack. Choose a specific version, or @latest to follow the newest version automatically.
+              </p>
+            </div>
             <form onSubmit={find} className="flex gap-2">
-              <input className={`${INPUT} flex-1`} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by org, name or version" aria-label="Search releases" />
+              <input className={`${INPUT} flex-1`} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by org, name or version" aria-label="Search components" />
               <button type="submit" className={BUTTON} disabled={busy}>Search</button>
             </form>
-            {results?.length === 0 && <p className="text-sm text-brand-muted">No matching releases.</p>}
+            {results?.length === 0 && <p className="text-sm text-brand-muted">No matching components.</p>}
             {results?.length === 50 && <p className="text-sm text-brand-muted">Showing the first 50 matches. Refine the search to see others.</p>}
             <ul className="divide-y divide-brand-border">
               {results?.map(c => {
@@ -174,18 +222,13 @@ function ProductDetail ({ id }: { id: string }) {
 function ProductsContent () {
   useHideSidebarToggle(true)
   const id = useSearchParams().get('id')
-  const router = useRouter()
   const { user, isLoading } = useAuth()
-
-  useEffect(() => {
-    if (!id) router.replace('/?view=mine')
-  }, [id, router])
 
   return (
     <main className="flex-1 overflow-y-auto bg-brand-bg w-full">
-      <div className="max-w-4xl mx-auto px-6 py-6 space-y-4">
+      <div className="max-w-7xl mx-auto px-6 py-6 space-y-4">
         {!isLoading && !user && <p className={`${CARD} text-sm text-brand-text-soft`}>Sign in to manage your products.</p>}
-        {user && id && <ProductDetail key={id} id={id} />}
+        {user && (id ? <ProductDetail key={id} id={id} /> : <ProductList />)}
       </div>
     </main>
   )
@@ -193,7 +236,7 @@ function ProductsContent () {
 
 export default function Page () {
   return (
-    <Suspense fallback={<div className="p-6 text-gray-600">Loading products...</div>}>
+    <Suspense fallback={<div className="p-6 text-gray-600">Beaming up products...</div>}>
       <ProductsContent />
     </Suspense>
   )

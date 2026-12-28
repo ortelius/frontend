@@ -42,7 +42,7 @@ export default function ExposureFilterSidebar ({ filters, setFilters, options, c
 
   const hasActiveFilters =
     filters.period !== DEFAULT_FILTERS.period || filters.start !== '' || filters.end !== '' ||
-    filters.project !== '' || filters.severities.length > 0
+    filters.org !== '' || filters.project !== '' || filters.severities.length > 0
 
   const allSelected = filters.severities.length === SEVERITIES.length
   const someSelected = filters.severities.length > 0 && !allSelected

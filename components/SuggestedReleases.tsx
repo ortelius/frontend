@@ -41,7 +41,7 @@ function Card ({ suggestion: s, children, note }: {
       </div>
       <p className="mt-1 text-sm text-brand-muted">
         {s.package_count > 0
-          ? `${plural(s.package_count, 'package')} used by ${plural(s.used_by.length, 'release')}` +
+          ? `${plural(s.package_count, 'package')} used by ${plural(s.used_by.length, 'component')}` +
             (s.vulnerability_count > 0 ? `, with ${plural(s.vulnerability_count, 'known vulnerability', 'known vulnerabilities')}` : '') +
             (s.sbom_version ? `. You are using version ${s.sbom_version}.` : '')
           : 'From an organization already in this product'}
@@ -121,18 +121,23 @@ export default function SuggestedReleases ({ productKey, contents, disabled, onA
 
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-bold text-brand-text">Suggested releases</h2>
+      <div>
+        <h2 className="text-xl font-bold text-brand-text">Suggested Additions to Your Product Tech Stack</h2>
+        <p className="mt-1 max-w-3xl text-brand-text-soft">
+          Build a complete view of your product&apos;s tech stack by adding the public and private software it depends on. Monitor newly disclosed vulnerabilities across your entire stack in one place.
+        </p>
+      </div>
       {loading && <p role="status" className="text-sm text-brand-muted">Reading the SBOMs in this product…</p>}
       {error && <p role="alert" className="bg-sev-critical-bg text-sev-critical-text p-4 rounded-lg text-sm">{error}</p>}
       {report && !error && (
         <>
           <p className="text-sm text-brand-text-soft">
-            Based on {plural(report.releases_analyzed, 'release')} in this product.
-            The SBOMs identify a source repository for {report.packages_mapped.toLocaleString('en-US')} of {plural(report.packages_total, 'package')};
-            the rest are not covered by these suggestions.
-            {report.releases_without_sbom > 0 && ` ${plural(report.releases_without_sbom, 'release')} had no SBOM.`}
+            Suggestions are based on {plural(report.releases_analyzed, 'component')} in your tech stack.
+            Source repositories were identified for {report.packages_mapped.toLocaleString('en-US')} of {plural(report.packages_total, 'package')} in the associated SBOMs.
+            Packages without identified source repositories are not included in these recommendations.
+            {report.releases_without_sbom > 0 && ` ${plural(report.releases_without_sbom, 'component')} had no SBOM.`}
           </p>
-          {section('Ready to add', 'Already published in Ortelius, so vulnerability data is available now.', 'Nothing new to add.',
+          {section('Ready to Add', "These public and private components are already tracked in the Ortelius Digital Twin. Add them to your product's tech stack for immediate access to vulnerability data.", 'Nothing new to add.',
             report.available.map(s => {
               const version = picked[s.name] ?? (s.sbom_version || LATEST)
               return (
@@ -152,7 +157,7 @@ export default function SuggestedReleases ({ productKey, contents, disabled, onA
                 </Card>
               )
             }))}
-          {section('Not yet in Ortelius', 'Adding the org starts monitoring it and scans the listed repository. The release moves to Ready to add after the scan.', 'No other source repositories were found.',
+          {section('Expand Your Tech Stack Coverage', 'The following organizations provide software your tech stack relies on but are not yet tracked in the Ortelius Digital Twin. Add them to begin monitoring for newly disclosed vulnerabilities.', 'No other source repositories were found.',
             report.not_tracked.map(s => {
               const state = states[s.name]
               return (

@@ -157,7 +157,7 @@ export default function EndpointDetailPage() {
         <div className="flex-1 px-6 py-12">
           <div className="flex items-center justify-center py-12">
             <div className="text-center">
-              <p className="mt-4 text-gray-600">Loading endpoint details...</p>
+              <p className="mt-4 text-gray-600">Beaming up endpoint details...</p>
             </div>
           </div>
         </div>

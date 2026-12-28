@@ -233,7 +233,7 @@ export default function ReleaseVersionDetailPage() {
   if (loading) return renderLayout(
     <div className="flex items-center justify-center h-full">
       <div className="text-center">
-        <p className="mt-4 text-gray-600">Loading release details...</p>
+        <p className="mt-4 text-gray-600">Beaming up release details...</p>
       </div>
     </div>
   )

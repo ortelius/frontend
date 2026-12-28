@@ -47,6 +47,8 @@ interface SearchResultsProps {
   // Group by toggle switches between the release view and the endpoint view.
   groupBy?: 'release' | 'endpoint'
   onGroupByChange?: (group: 'release' | 'endpoint') => void
+  // Limits the combined screen to one product's components.
+  product?: { name: string, components: string[] }
 }
 
 type DeploymentFilter = 'all' | 'deployed' | 'undeployed'
@@ -110,7 +112,7 @@ function ReleaseLogo({ name, size = 32 }: { name: string; size?: number }) {
   )
 }
 
-export default function SearchResults({ query, category, filters, groupBy, onGroupByChange }: SearchResultsProps) {
+export default function SearchResults({ query, category, filters, groupBy, onGroupByChange, product }: SearchResultsProps) {
   const router = useRouter()
   const isCombined = onGroupByChange !== undefined
   const { selectedOrg } = useOrg()
@@ -140,7 +142,8 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
         setLoading(true)
         setError(null)
 
-        const orgParam = selectedOrg || ""
+        // A product spans organizations, so the selected org does not apply.
+        const orgParam = product ? "" : selectedOrg || ""
 
         if (isCombined) {
           // Combined screen: load releases and endpoints together so switching
@@ -152,11 +155,13 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
             ),
             graphqlQuery<GetSyncedEndpointsResponse>(
               GET_SYNCED_ENDPOINTS,
-              { limit: 1000, org: orgParam }
+              { limit: 1000, org: orgParam, names: product?.components }
             ),
           ])
-          setResults(transformAffectedReleasesToImageData(releasesResponse.affectedReleases))
-          setReleaseSearchIndex(buildReleaseSearchIndex(releasesResponse.affectedReleases))
+          const components = product && new Set(product.components)
+          const releases = releasesResponse.affectedReleases.filter(r => !components || components.has(r.release_name))
+          setResults(transformAffectedReleasesToImageData(releases))
+          setReleaseSearchIndex(buildReleaseSearchIndex(releases))
           setEndpointResults(endpointsResponse.syncedEndpoints)
           return
         }
@@ -201,7 +206,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
     }
 
     fetchDataForCategory()
-  }, [isCombined ? 'combined' : category, selectedOrg])
+  }, [isCombined ? 'combined' : category, selectedOrg, product])
 
   useEffect(() => {
     setCurrentPage(1)
@@ -507,7 +512,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
       <div className="px-6 py-6 flex-1 bg-brand-bg">
         <div className="flex-1 flex items-center justify-center py-12">
           <div className="text-center">
-            <p className="mt-4 text-gray-600">Loading {getCategoryTitle().toLowerCase()}...</p>
+            <p className="mt-4 text-gray-600">Beaming up {getCategoryTitle().toLowerCase()}...</p>
           </div>
         </div>
       </div>
@@ -522,7 +527,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
             <svg className="mx-auto h-12 w-12 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
-            <h3 className="mt-2 text-sm font-medium text-gray-900">Error loading data</h3>
+            <h3 className="mt-2 text-sm font-medium text-gray-900">Error beaming up data</h3>
             <p className="mt-1 text-sm text-gray-500">{error}</p>
             <button
               onClick={() => window.location.reload()}
@@ -551,10 +556,17 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
               {query
                 ? `Search results for "${query}"`
                 : category === 'all' || category === 'image'
-                  ? `${getCategoryTitle()} For${selectedOrg ? ` ${selectedOrg}` : ''}`
+                  ? `${getCategoryTitle()} For${product ? ` ${product.name}` : selectedOrg ? ` ${selectedOrg}` : ''}`
                   : getCategoryTitle()}
             </span>
           </h2>
+          {isCombined && !query && (
+            <p className="mt-1 max-w-3xl text-gray-600">
+              {product
+                ? 'See the latest published release of each component in this product, the endpoints where it is deployed, and the vulnerabilities that affect it. Group by release or by endpoint.'
+                : 'Explore the software projects across your monitored organizations, including their latest published releases, deployment endpoints, and associated vulnerabilities. Group by release or endpoint to understand your vulnerability exposure.'}
+            </p>
+          )}
           <p className="text-sm text-gray-600 mt-1">
             {filteredData.length.toLocaleString()} {isCombined ? (category === 'all' ? 'releases' : 'endpoints') : 'results'}
             {filteredData.length > itemsPerPage && category !== 'mitigations' && (
@@ -952,7 +964,8 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                   const deployments = [...(endpointsByRelease.get(result.name) ?? [])]
                     .sort((a, b) => a.endpoint.endpoint_name.localeCompare(b.endpoint.endpoint_name))
                   const expandKey = `release:${result.name}`
-                  const expanded = expandedKeys.has(expandKey)
+                  // Endpoint lists start open, so a toggled key means closed.
+                  const expanded = !expandedKeys.has(expandKey)
                   const endpointCount = new Set(deployments.map(d => d.endpoint.endpoint_name)).size
 
                   if (deployments.length === 0) {

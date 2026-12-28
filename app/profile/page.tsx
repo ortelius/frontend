@@ -725,7 +725,7 @@ export default function ProfilePage() {
                               My Software
                             </p>
                             {loadingTracked ? (
-                              <p className={`text-xs ${mutedClass}`}>Loading…</p>
+                              <p className={`text-xs ${mutedClass}`}>Beaming up…</p>
                             ) : favoriteTrackedRepos.length === 0 ? (
                               <p className={`text-xs ${mutedClass}`}>No public software in My Software yet.</p>
                             ) : (
@@ -893,7 +893,7 @@ export default function ProfilePage() {
                                 {isScannerOpen && (
                                 <div className="mt-3 space-y-3">
                                 {loadingOrgStatus[org] ? (
-                                  <p className={`text-xs ${mutedClass}`}>Loading connection status…</p>
+                                  <p className={`text-xs ${mutedClass}`}>Beaming up connection status…</p>
                                 ) : orgStatusError[org] ? (
                                   <div className={`p-3 rounded-lg border text-xs ${isDark ? 'bg-red-900/10 border-red-900/40 text-red-300' : 'bg-red-50 border-red-200 text-red-700'}`}>
                                     {orgStatusError[org]}
@@ -1263,7 +1263,7 @@ export default function ProfilePage() {
                           Refresh Repository List
                         </button>
                       )}
-                      {loadingRepos && <div className="text-sm text-gray-500">Loading repositories...</div>}
+                      {loadingRepos && <div className="text-sm text-gray-500">Beaming up repositories...</div>}
                       {repos.length > 0 && (
                         <div>
                           <h3 className={`text-sm font-semibold mb-2 ${textClass}`}>Connected Repositories:</h3>

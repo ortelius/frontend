@@ -5,7 +5,7 @@ import Tooltip from '@mui/material/Tooltip'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import GppMaybeIcon from '@mui/icons-material/GppMaybe'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
 import ExposureFilterSidebar from '@/components/exposure/ExposureFilterSidebar'
 import ExposureCurve from '@/components/exposure/ExposureCurve'
@@ -16,6 +16,7 @@ import {
   CurveSeries, DEFAULT_FILTERS, SeverityBucket, ExposureFilters, ExposureOptions, Summary,
   fetchExposureOptions, fetchExposureReport, fmtDays, fmtHours, fmtInt, fmtPct
 } from '@/lib/exposure'
+import { useReportScope } from '@/lib/reportScope'
 
 function MetricCard ({ title, value, note, help, tone, children }: {
   title: string; value: string; note?: string; help: string; tone?: string; children?: React.ReactNode
@@ -41,7 +42,15 @@ function MetricCard ({ title, value, note, help, tone, children }: {
 export default function ExposureIndex () {
   const router = useRouter()
   const { user, isLoading: authLoading } = useAuth()
-  const [filters, setFilters] = useState<ExposureFilters>(DEFAULT_FILTERS)
+  // A card's link preselects ?org= or ?project=. all=1 is for an organization
+  // that is not in My Software, so the report has to look at public releases.
+  const params = useSearchParams()
+  const [filters, setFilters] = useState<ExposureFilters>(() => ({
+    ...DEFAULT_FILTERS,
+    org: params.get('org') ?? '',
+    project: params.get('project') ?? '',
+    mine: params.get('all') !== '1'
+  }))
   const [options, setOptions] = useState<ExposureOptions>({ orgs: [], projects: [] })
   const [summary, setSummary] = useState<Summary | null>(null)
   const [curve, setCurve] = useState<CurveSeries[]>([])
@@ -49,34 +58,41 @@ export default function ExposureIndex () {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   useWaitCursor(loading)
+  const scope = useReportScope()
+  const { productKey } = scope
+  const scopeReady = !productKey || scope.ready
   // The report covers My Software only, so nothing is requested until the sign-in check
   // has finished and a user is signed in.
   const signedIn = !authLoading && user != null
   const customReady = filters.period !== 'custom' || (filters.start !== '' && filters.end !== '' && filters.start < filters.end)
 
-  // Project drop-down: only the projects in My Software.
+  // Project drop-down: the product's components, or the projects in My Software.
   useEffect(() => {
-    if (!signedIn) return
+    if (!signedIn || !scopeReady) return
+    if (scope.names) {
+      setOptions({ orgs: [], projects: [...scope.names].sort() })
+      return
+    }
     let cancelled = false
     fetchExposureOptions(filters.mine)
       .then(o => { if (!cancelled) setOptions(o) })
       .catch(e => console.error('Failed to load filter options', e))
     return () => { cancelled = true }
-  }, [filters.mine, signedIn])
+  }, [filters.mine, signedIn, scope, scopeReady])
 
   // One request per filter change.
   useEffect(() => {
     if (!authLoading && user == null) { setLoading(false); return }
-    if (!customReady || !signedIn) return
+    if (!customReady || !signedIn || !scopeReady) return
     let cancelled = false
     setLoading(true)
     setError(null)
-    fetchExposureReport(filters)
+    fetchExposureReport(filters, scope.names)
       .then(r => { if (!cancelled) { setSummary(r.summary); setCurve(r.curve); setWeekly(r.disclosures.weekly) } })
       .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load the summary') })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [filters, customReady, signedIn, authLoading, user])
+  }, [filters, customReady, signedIn, authLoading, user, scope, scopeReady])
 
   const noReleases = summary != null && summary.releases_analyzed === 0
 
@@ -96,9 +112,11 @@ export default function ExposureIndex () {
           </button>
           <h1 className="text-2xl font-bold text-brand-text flex items-center gap-3">
             <GppMaybeIcon sx={{ fontSize: 32 }} className="text-brand-link-hover" />
-            <span>New Open Source CVE Exposure for My Software</span>
+            <span>New Open Source CVE Exposure for {filters.project || filters.org || (productKey ? scope.label : 'My Software')}</span>
           </h1>
         </header>
+
+        {productKey && !scope.ready && <p role="status" className="text-sm text-brand-muted">{scope.message}</p>}
 
         {!authLoading && user == null && (
           <div className="rounded-lg border border-dashed border-brand-border bg-white dark:bg-brand-card px-4 py-6 text-sm text-brand-text-soft">

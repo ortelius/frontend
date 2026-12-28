@@ -32,7 +32,7 @@ function MitigationsContent() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="p-6 text-gray-600">Loading mitigations...</div>}>
+    <Suspense fallback={<div className="p-6 text-gray-600">Beaming up mitigations...</div>}>
       <MitigationsContent />
     </Suspense>
   )

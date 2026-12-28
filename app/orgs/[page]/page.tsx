@@ -101,7 +101,7 @@ export default function OrgSettingsPage() {
     <div className="flex overflow-hidden w-full" style={{ backgroundColor: 'var(--color-brand-bg)' }}>
       <div className="flex-1 flex items-center justify-center">
         <div className="text-center">
-          <p className="mt-4" style={{ color: textSecondary }}>Loading org settings...</p>
+          <p className="mt-4" style={{ color: textSecondary }}>Beaming up org settings...</p>
         </div>
       </div>
     </div>

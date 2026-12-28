@@ -4,6 +4,7 @@
 // Backend: ortelius graphql/modules/products.
 
 import { graphqlQuery } from './graphql'
+import type { OrgAggregatedRelease } from './types'
 
 /** Stored as the version when an entry should follow the newest release. */
 export const LATEST = '@latest'
@@ -18,6 +19,10 @@ export interface ProductRelease {
   high?: number
   medium?: number
   low?: number
+  dependency_count?: number
+  synced_endpoint_count?: number
+  post_deployment?: OrgAggregatedRelease['post_deployment']
+  since_publish?: OrgAggregatedRelease['since_publish']
 }
 
 export interface ReleaseCandidate {
@@ -37,9 +42,21 @@ export interface Product extends ProductSummary {
   releases: ProductRelease[]
 }
 
+const RELEASE_FIELDS = `
+  name version resolved_version org available critical high medium low
+  dependency_count synced_endpoint_count
+  post_deployment {
+    new_total new_critical new_high new_medium new_low known_exploited
+    impacted_endpoints fixes_available last_deployment oldest_unresolved_days
+  }
+  since_publish {
+    new_total new_critical new_high new_medium new_low last_published oldest_unresolved_days
+  }
+`
+
 const PRODUCT_FIELDS = `
   key name description release_count
-  releases { name version resolved_version org available critical high medium low }
+  releases { ${RELEASE_FIELDS} }
 `
 
 export async function fetchProducts (): Promise<ProductSummary[]> {
@@ -54,6 +71,14 @@ export async function fetchProduct (key: string): Promise<Product> {
     `query Product($key: String!) { product(key: $key) { ${PRODUCT_FIELDS} } }`, { key }
   )
   return res.product
+}
+
+/** The latest release of each project in an organization. */
+export async function fetchOrgComponents (org: string): Promise<ProductRelease[]> {
+  const res = await graphqlQuery<{ orgComponents: ProductRelease[] }>(
+    `query OrgComponents($org: String!) { orgComponents(org: $org) { ${RELEASE_FIELDS} } }`, { org }
+  )
+  return res.orgComponents ?? []
 }
 
 export async function searchReleases (search: string): Promise<ReleaseCandidate[]> {
@@ -110,6 +135,15 @@ export async function createProduct (name: string, description: string): Promise
     }`, { name, description }
   )
   return res.createProduct
+}
+
+export async function updateProduct (key: string, name: string, description: string): Promise<Product> {
+  const res = await graphqlQuery<{ updateProduct: Product }>(
+    `mutation UpdateProduct($key: String!, $name: String!, $description: String!) {
+      updateProduct(key: $key, name: $name, description: $description) { ${PRODUCT_FIELDS} }
+    }`, { key, name, description }
+  )
+  return res.updateProduct
 }
 
 export async function deleteProduct (key: string): Promise<void> {

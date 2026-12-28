@@ -240,8 +240,8 @@ export const GET_ORG_AGGREGATED_RELEASES = `
 `
 
 export const GET_SYNCED_ENDPOINTS = `
-  query GetSyncedEndpoints($limit: Int, $org: String) {
-    syncedEndpoints(limit: $limit, org: $org) {
+  query GetSyncedEndpoints($limit: Int, $org: String, $names: [String!]) {
+    syncedEndpoints(limit: $limit, org: $org, names: $names) {
       endpoint_name
       endpoint_url
       endpoint_type
@@ -266,8 +266,8 @@ export const GET_SYNCED_ENDPOINTS = `
 // One flat row per Critical/High vulnerability per endpoint, joined server-side.
 // Replaces one GET_ENDPOINT_DETAILS request per endpoint.
 export const GET_CRITICAL_HIGH_BY_ENDPOINT = `
-  query CriticalHighByEndpoint($org: String) {
-    criticalHighByEndpoint(org: $org) {
+  query CriticalHighByEndpoint($org: String, $names: [String!]) {
+    criticalHighByEndpoint(org: $org, names: $names) {
       endpoint_name
       cve_id
       package
@@ -369,8 +369,8 @@ export const GET_ENDPOINT_DETAILS = `
 `
 
 export const GET_DASHBOARD_VULNERABILITY_TREND = `
-  query GetDashboardVulnerabilityTrend($days: Int, $org: String) {
-    dashboardVulnerabilityTrend(days: $days, org: $org) {
+  query GetDashboardVulnerabilityTrend($days: Int, $org: String, $names: [String!]) {
+    dashboardVulnerabilityTrend(days: $days, org: $org, names: $names) {
       date
       critical
       high
@@ -381,8 +381,8 @@ export const GET_DASHBOARD_VULNERABILITY_TREND = `
 `
 
 export const GET_DASHBOARD_GLOBAL_STATUS = `
-  query DashboardGlobalStatus($org: String) {
-    dashboardGlobalStatus(org: $org) {
+  query DashboardGlobalStatus($org: String, $names: [String!]) {
+    dashboardGlobalStatus(org: $org, names: $names) {
       critical { count delta }
       high { count delta }
       medium { count delta }
@@ -396,8 +396,8 @@ export const GET_DASHBOARD_GLOBAL_STATUS = `
 `
 
 export const GET_MTTR_ANALYSIS = `
-  query MTTRAnalysis($days: Int!, $org: String) {
-    dashboardMTTR(days: $days, org: $org) {
+  query MTTRAnalysis($days: Int!, $org: String, $names: [String!]) {
+    dashboardMTTR(days: $days, org: $org, names: $names) {
       executive_summary {
         total_new_cves
         total_fixed_cves

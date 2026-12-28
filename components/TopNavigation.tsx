@@ -11,61 +11,69 @@ import { useExport } from '@/context/ExportContext'
 import UserMenu from '@/components/UserMenu'
 
 // Material UI Icons
-import Inventory2Icon from '@mui/icons-material/Inventory2'
 import BuildIcon from '@mui/icons-material/Build'
 import LightModeIcon from '@mui/icons-material/LightMode'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
 import MenuIcon from '@mui/icons-material/Menu'
 import DownloadIcon from '@mui/icons-material/Download'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
-import AccountTreeIcon from '@mui/icons-material/AccountTree'
 import LayersIcon from '@mui/icons-material/Layers'
 import ExploreIcon from '@mui/icons-material/Explore'
-import GppMaybeIcon from '@mui/icons-material/GppMaybe'
-import GroupAddIcon from '@mui/icons-material/GroupAdd'
+import WidgetsIcon from '@mui/icons-material/Widgets'
 import { ThreatIntelligence } from '@/components/icons'
 
-// Menu link to the New Open Source CVE Exposure. The report covers My Software only,
-// so the link shows on the My Software screen (not Discover Software) and on the report itself.
-function ExposureNavLink () {
+// Tab icons give way to the labels on smaller screens.
+const TAB_ICON = { fontSize: 20, '@media (max-width: 1365px)': { display: 'none' } }
+
+// Hides the organization menu on product screens, their reports, and the
+// organization page, which has its own buttons.
+function HideOnProduct ({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const { selectedOrg } = useOrg()
+  const onProduct = pathname === '/products' || pathname === '/organization' || searchParams.has('product')
+  return onProduct ? null : <>{children}</>
+}
+
+// My Software and My Products (signed-in users) and the Discover Software catalog.
+function SoftwareNavLinks () {
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
   const { user } = useAuth()
-  const onReport = pathname.startsWith('/vulnerability-exposure-index')
-  const onSuggestions = pathname.startsWith('/suggested-organizations')
-  const onMySoftware = pathname === '/' && !selectedOrg && !!user && searchParams.get('view') !== 'discover'
-  if (!onReport && !onSuggestions && !onMySoftware) return null
+  // A screen with a back button to My Software or My Products belongs to it.
+  // Reports scoped to a product count as My Products.
+  const underProducts = pathname === '/products' || searchParams.has('product')
+  const underMine = ['/organization', '/suggested-organizations', '/releases', '/post-deployment', '/cve-metrics', '/vulnerability-exposure-index'].includes(pathname) ||
+    pathname.startsWith('/release/') || pathname.startsWith('/endpoint/')
+  // Signed-out visitors only have the catalog, whatever the URL says.
+  const view = underProducts ? 'products'
+    : underMine ? 'mine'
+      : pathname !== '/' ? null : !user || searchParams.get('view') === 'discover' ? 'discover' : 'mine'
+  const links = [
+    ...(user ? [
+      { id: 'mine', label: 'My Software', href: '/?view=mine', icon: LayersIcon },
+      { id: 'products', label: 'My Products', href: '/products', icon: WidgetsIcon },
+    ] : []),
+    { id: 'discover', label: 'Discover Software', href: '/?view=discover', icon: ExploreIcon },
+  ]
   return (
     <>
-    <Link
-      href="/vulnerability-exposure-index"
-      aria-current={onReport ? 'page' : undefined}
-      className={`
-        group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap
-        ${onReport
-          ? 'border-brand-accent text-sky-300!'
-          : 'border-transparent text-slate-100! hover:text-white! hover:border-slate-500'
-        }
-      `}
-    >
-      <GppMaybeIcon sx={{ fontSize: 20 }} />
-      <span className="font-semibold">New Open Source CVE Exposure</span>
-    </Link>
-    <Link
-      href="/suggested-organizations"
-      aria-current={onSuggestions ? 'page' : undefined}
-      className={`
-        group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap
-        ${onSuggestions
-          ? 'border-brand-accent text-sky-300!'
-          : 'border-transparent text-slate-100! hover:text-white! hover:border-slate-500'
-        }
-      `}
-    >
-      <GroupAddIcon sx={{ fontSize: 20 }} />
-      <span className="font-semibold">Suggested Organizations</span>
-    </Link>
+      {links.map(({ id, label, href, icon: Icon }) => (
+        <Link
+          key={id}
+          href={href}
+          aria-current={view === id ? 'page' : undefined}
+          className={`
+            group flex items-center gap-1.5 px-2 h-full text-sm font-medium border-b-2 transition-colors leading-tight
+            ${view === id
+              ? 'border-brand-accent text-sky-300!'
+              : 'border-transparent text-slate-100! hover:text-white! hover:border-slate-500'
+            }
+          `}
+        >
+          <Icon sx={TAB_ICON} />
+          <span className="font-semibold">{label}</span>
+        </Link>
+      ))}
     </>
   )
 }
@@ -91,7 +99,6 @@ export default function TopNavigation() {
 
   // Detail pages highlight the tab of the list page they belong to
   const DETAIL_ROUTE_PREFIX: Record<string, string[]> = {
-    '/releases': ['/release/', '/endpoint/'],
     '/vulnerabilities': ['/vulnerability/'],
   }
 
@@ -103,8 +110,6 @@ export default function TopNavigation() {
 
   // Always show all nav items, but disable them when no org is selected
   const contextNavItems = [
-    { label: 'Published Releases and Deployments', icon: Inventory2Icon, path: '/releases' },
-    { label: 'Post-Deployment CVE Exposure', icon: GppMaybeIcon, path: '/post-deployment' },
     { label: 'Mitigations', icon: BuildIcon, path: '/mitigations', hidden: true },
     { label: 'Vulnerabilities', icon: ThreatIntelligence, path: '/vulnerabilities', hidden: true },
   ]
@@ -116,7 +121,8 @@ export default function TopNavigation() {
     'Mitigations',
     'Vulnerabilities',
     'Organizations',
-    'My Software'
+    'My Software',
+    'My Products'
   ])
 
   // Generate breadcrumbs from pathname
@@ -145,8 +151,13 @@ export default function TopNavigation() {
       } else if (segment === 'suggested-organizations') {
         label = 'Suggested Organizations'
       } else if (segment === 'products') {
+        label = 'My Products'
+        linkPath = '/products'
+      } else if (segment === 'organization') {
         label = 'My Software'
         linkPath = '/?view=mine'
+      } else if (segment === 'cve-metrics') {
+        label = 'CVE Metrics'
       } else if (segment === 'projects') {
         label = 'Organizations'
       } else if (segment === 'mitigations') {
@@ -236,33 +247,11 @@ export default function TopNavigation() {
 
           {/* Primary navigation tabs */}
           <div className="flex items-center gap-1 h-full flex-1 min-w-0 overflow-x-auto">
-            {/* Organizations screen (no org selected): Add Organization sits where the tabs appear once an org is chosen */}
-            {pathname === '/' && !selectedOrg && (
-              <span
-                className="flex h-full"
-                title={!user ? 'You need to log in first to add a project' : undefined}
-              >
-                <button
-                  onClick={() => router.push('/welcome')}
-                  disabled={!user}
-                  className={`
-                    group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap
-                    border-transparent
-                    ${user
-                      ? 'text-slate-100! hover:text-white! hover:border-slate-500'
-                      : 'text-blue-100/60! cursor-not-allowed'
-                    }
-                  `}
-                >
-                  <AccountTreeIcon sx={{ fontSize: 20 }} />
-                  <span className="font-semibold">Add Organization</span>
-                </button>
-              </span>
-            )}
-            {/* Organization-level menu item, next to Add Organization. Only for My Software. */}
             <Suspense fallback={null}>
-              <ExposureNavLink />
+              <SoftwareNavLinks />
             </Suspense>
+            <Suspense fallback={null}>
+            <HideOnProduct>
             {contextNavItems.map((item) => {
               const Icon = item.icon
               const active = isActive(item.path)
@@ -279,41 +268,21 @@ export default function TopNavigation() {
                   href={item.path}
                   aria-current={active ? 'page' : undefined}
                   className={`
-                    group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap
+                    group flex items-center gap-1.5 px-2 h-full text-sm font-medium border-b-2 transition-colors leading-tight
                     ${active
                       ? 'border-brand-accent text-sky-300!'
                       : 'border-transparent text-slate-100! hover:text-white! hover:border-slate-500'
                     }
                   `}
                 >
-                  <Icon sx={{ fontSize: 20 }} />
+                  <Icon sx={TAB_ICON} />
                   <span className="font-semibold">{item.label}</span>
                 </Link>
               )
             })}
+            </HideOnProduct>
+            </Suspense>
 
-            {/* Everywhere except the software list screen: links back to My Software
-                (signed-in users) and the shared Discover Software catalog. */}
-            {pathname !== '/' && !pathname.startsWith('/vulnerability-exposure-index') && user && (
-              <Link
-                href="/?view=mine"
-                title="My Software"
-                className="group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap border-transparent text-slate-100! hover:text-white! hover:border-slate-500"
-              >
-                <LayersIcon sx={{ fontSize: 20 }} />
-                <span className="font-semibold">My Software</span>
-              </Link>
-            )}
-            {pathname !== '/' && (
-              <Link
-                href="/?view=discover"
-                title="Discover Software"
-                className="group flex items-center gap-2 px-4 h-full text-sm font-medium border-b-2 transition-colors whitespace-nowrap border-transparent text-slate-100! hover:text-white! hover:border-slate-500"
-              >
-                <ExploreIcon sx={{ fontSize: 20 }} />
-                <span className="font-semibold">Discover Software</span>
-              </Link>
-            )}
           </div>
 
           {/* Actions */}

@@ -13,7 +13,7 @@ import {
   Bar,
   Legend
 } from 'recharts'
-import { useOrg } from '@/context/OrgContext'
+import type { ReportScope } from '@/lib/reportScope'
 
 import {
   graphqlQuery, 
@@ -265,8 +265,7 @@ const SmPanel = ({
   )
 }
 
-export default function Dashboard({ embedded = false }: { embedded?: boolean } = {}) {
-  const { selectedOrg } = useOrg()
+export default function Dashboard({ embedded = false, scope }: { embedded?: boolean, scope: ReportScope }) {
 
   const [trendData, setTrendData] = useState<VulnerabilityTrend[]>([])
   const [loadingTrend, setLoadingTrend] = useState(true)
@@ -289,15 +288,15 @@ export default function Dashboard({ embedded = false }: { embedded?: boolean } =
   const [viewMode, setViewMode] = useState<'deployed' | 'released'>('deployed')
   const [viewModeTouched, setViewModeTouched] = useState(false)
 
-  // 1. Fetch Metrics (MTTR) - Depends on selectedOrg
+  // 1. Fetch Metrics (MTTR) - Depends on the report scope
   useEffect(() => {
-    // Guard: selectedOrg can transiently become null while this component
+    // Guard: the organization can transiently become null while this component
     // is still mounted (e.g. "Switch Org" clears context state before the
-    // route change unmounts us). Without this guard, `selectedOrg || ""`
-    // below turned that into a real org:"" request — the most expensive
+    // route change unmounts us). Without this guard, an empty string
+    // turned that into a real org:"" request — the most expensive
     // query shape on the backend, since it scans across all orgs instead
     // of one. Skip the fetch entirely until there's a real org.
-    if (!selectedOrg) return
+    if (!scope.ready) return
 
     const fetchMetrics = async () => {
       try {
@@ -305,7 +304,7 @@ export default function Dashboard({ embedded = false }: { embedded?: boolean } =
         setMttrData(null)  // Clear immediately so cards don't show stale org data
         const response = await graphqlQuery<GetMTTRAnalysisResponse>(
           GET_MTTR_ANALYSIS, 
-          { days: 180, org: selectedOrg }
+          { days: 180, org: scope.org, names: scope.names }
         )
         setMttrData(response.dashboardMTTR)
       } catch (err) {
@@ -316,12 +315,12 @@ export default function Dashboard({ embedded = false }: { embedded?: boolean } =
       }
     }
     fetchMetrics()
-  }, [selectedOrg])
+  }, [scope])
 
-  // 2. Fetch Global Status - Depends on selectedOrg
+  // 2. Fetch Global Status - Depends on the report scope
   useEffect(() => {
     // See guard comment on the MTTR effect above — same reasoning applies here.
-    if (!selectedOrg) return
+    if (!scope.ready) return
 
     const fetchGlobalStatus = async () => {
       try {
@@ -329,7 +328,7 @@ export default function Dashboard({ embedded = false }: { embedded?: boolean } =
         setGlobalStatus(null)  // Clear immediately so status cards don't show stale org data
         const response = await graphqlQuery<GetDashboardGlobalStatusResponse>(
           GET_DASHBOARD_GLOBAL_STATUS,
-          { org: selectedOrg }
+          { org: scope.org, names: scope.names }
         )
         setGlobalStatus(response.dashboardGlobalStatus)
       } catch (err) {
@@ -339,12 +338,12 @@ export default function Dashboard({ embedded = false }: { embedded?: boolean } =
       }
     }
     fetchGlobalStatus()
-  }, [selectedOrg])
+  }, [scope])
 
-  // 3. Fetch Trend - Depends on selectedOrg
+  // 3. Fetch Trend - Depends on the report scope
   useEffect(() => {
     // See guard comment on the MTTR effect above — same reasoning applies here.
-    if (!selectedOrg) return
+    if (!scope.ready) return
 
     const fetchTrend = async () => {
       try {
@@ -352,7 +351,7 @@ export default function Dashboard({ embedded = false }: { embedded?: boolean } =
         setTrendData([])  // Clear immediately so chart doesn't show stale org data
         const response = await graphqlQuery<GetVulnerabilityTrendResponse>(
           GET_DASHBOARD_VULNERABILITY_TREND,
-          { days: 180, org: selectedOrg }
+          { days: 180, org: scope.org, names: scope.names }
         )
         
         const rawData = response.dashboardVulnerabilityTrend
@@ -375,7 +374,7 @@ export default function Dashboard({ embedded = false }: { embedded?: boolean } =
       }
     }
     fetchTrend()
-  }, [selectedOrg])
+  }, [scope])
 
   const formatDate = (dateStr: string) => {
     try {
@@ -427,8 +426,7 @@ export default function Dashboard({ embedded = false }: { embedded?: boolean } =
     return (
       <div className={embedded ? 'flex-1 py-10 flex items-center justify-center font-sans' : 'flex-1 p-6 bg-brand-bg h-full flex items-center justify-center font-sans'}>
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-link"></div>
-          <p className="mt-4 text-gray-600">{embedded ? 'Loading CVE metrics...' : 'Loading dashboard...'}</p>
+          <p className="mt-4 text-gray-600">{embedded ? 'Beaming up CVE metrics...' : 'Beaming up dashboard...'}</p>
         </div>
       </div>
     )
@@ -438,7 +436,7 @@ export default function Dashboard({ embedded = false }: { embedded?: boolean } =
     return (
       <div className="p-8 text-center">
         <div className="bg-red-50 text-red-800 p-4 rounded-lg inline-block">
-          <h3 className="font-bold">Error Loading Dashboard</h3>
+          <h3 className="font-bold">Error Beaming up Dashboard</h3>
           <p>{error || 'No data available'}</p>
         </div>
       </div>
@@ -467,7 +465,7 @@ export default function Dashboard({ embedded = false }: { embedded?: boolean } =
                 {viewMode === 'released'
                   ? 'Published Release CVE Metrics For'
                   : 'Deployed OSS CVE Metrics For'}
-                {selectedOrg ? ` ${selectedOrg}` : ''}
+                {scope.label ? ` ${scope.label}` : ''}
               </span>
             </h1>
           </div>
@@ -806,7 +804,7 @@ export default function Dashboard({ embedded = false }: { embedded?: boolean } =
             <div className="flex-1 flex flex-col justify-between">
               {loadingTrend ? (
                 <div className="flex items-center justify-center h-full text-gray-400 text-sm">
-                  Loading trend...
+                  Beaming up trend...
                 </div>
               ) : (
                 SM_PANELS.map((panel, idx) => (

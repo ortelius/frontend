@@ -264,8 +264,7 @@ export default function OrgMembers({ orgName, isOwner, currentUsername }: OrgMem
 
       {loading ? (
         <div className="flex items-center gap-2 text-sm py-4" style={{ color: textSecondary }}>
-          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-brand-link" />
-          Loading members...
+          Beaming up members...
         </div>
       ) : (
         <>

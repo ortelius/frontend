@@ -16,12 +16,12 @@ function EndpointsRedirect() {
     router.replace(`/releases?${params.toString()}`)
   }, [router, searchParams])
 
-  return <div className="p-6 text-gray-600">Loading deployment endpoints...</div>
+  return <div className="p-6 text-gray-600">Beaming up deployment endpoints...</div>
 }
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="p-6 text-gray-600">Loading deployment endpoints...</div>}>
+    <Suspense fallback={<div className="p-6 text-gray-600">Beaming up deployment endpoints...</div>}>
       <EndpointsRedirect />
     </Suspense>
   )

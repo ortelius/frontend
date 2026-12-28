@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useOrg } from '@/context/OrgContext'
+import type { ReportScope } from '@/lib/reportScope'
 import {
   graphqlQuery,
   GET_SYNCED_ENDPOINTS,
@@ -40,14 +40,13 @@ const isStale = (lastSync: string | null | undefined) => {
   return Date.now() - t > STALE_DAYS * 24 * 60 * 60 * 1000
 }
 
-export default function CriticalHighEndpointTable() {
-  const { selectedOrg } = useOrg()
+export default function CriticalHighEndpointTable({ scope }: { scope: ReportScope }) {
   const [groups, setGroups] = useState<EndpointGroup[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!selectedOrg) return
+    if (!scope.ready) return
     let cancelled = false
 
     const load = async () => {
@@ -60,11 +59,11 @@ export default function CriticalHighEndpointTable() {
         const [list, flat] = await Promise.all([
           graphqlQuery<GetSyncedEndpointsResponse>(
             GET_SYNCED_ENDPOINTS,
-            { limit: 1000, org: selectedOrg }
+            { limit: 1000, org: scope.org, names: scope.names }
           ),
           graphqlQuery<GetCriticalHighByEndpointResponse>(
             GET_CRITICAL_HIGH_BY_ENDPOINT,
-            { org: selectedOrg }
+            { org: scope.org, names: scope.names }
           )
         ])
 
@@ -129,7 +128,7 @@ export default function CriticalHighEndpointTable() {
 
     load()
     return () => { cancelled = true }
-  }, [selectedOrg])
+  }, [scope])
 
   const totalFindings = groups.reduce((s, g) => s + g.findings.length, 0)
   const thClass = 'px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider'
@@ -147,8 +146,7 @@ export default function CriticalHighEndpointTable() {
 
       {loading ? (
         <div className="flex items-center gap-3 py-6 text-sm text-gray-500">
-          <div className="inline-block animate-spin rounded-full h-5 w-5 border-b-2 border-brand-link"></div>
-          Loading critical and high risk vulnerabilities...
+          Beaming up critical and high risk vulnerabilities...
         </div>
       ) : error ? (
         <p className="py-4 text-sm text-red-700">{error}</p>

@@ -15,7 +15,7 @@ export default function UfoWaitCursor({ active }: { active: boolean }) {
   return (
     <div
       role="status"
-      aria-label="Loading"
+      aria-label="Beaming up"
       style={{
         position: 'fixed',
         left: '50%',

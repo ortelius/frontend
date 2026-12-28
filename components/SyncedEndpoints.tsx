@@ -115,14 +115,13 @@ export default function EndpointsModal({ isOpen, onClose, releaseName, releaseVe
               {loading ? (
                 <div className="flex items-center justify-center py-12">
                   <div className="text-center">
-                    <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-brand-link"></div>
-                    <p className="mt-4 text-gray-600">Loading endpoints...</p>
+                    <p className="mt-4 text-gray-600">Beaming up endpoints...</p>
                   </div>
                 </div>
               ) : error ? (
                 <div className="text-center py-12">
                   <ErrorOutlineIcon sx={{ color: 'rgb(248, 113, 113)' }} className="mx-auto h-12 w-12 text-red-400" />
-                  <h3 className="mt-2 text-sm font-medium text-gray-900">Error loading endpoints</h3>
+                  <h3 className="mt-2 text-sm font-medium text-gray-900">Error beaming up endpoints</h3>
                   <p className="mt-1 text-sm text-gray-500">{error}</p>
                   <button
                     onClick={handleRetry}

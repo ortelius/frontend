@@ -20,8 +20,9 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   // Initialize from localStorage on mount
   useEffect(() => {
     const storedState = localStorage.getItem('ortelius_sidebar_collapsed')
-    // If stored state says "collapsed", set expanded to false
-    if (storedState === 'true') {
+    // If stored state says "collapsed", set expanded to false. Phone-width
+    // screens always start collapsed, so the sidebar does not cover the page.
+    if (storedState === 'true' || window.matchMedia('(max-width: 767px)').matches) {
       setIsExpanded(false)
     }
   }, [])

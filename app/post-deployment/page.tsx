@@ -1,9 +1,11 @@
 'use client'
 
 import { useWaitCursor } from '@/context/WaitCursorContext'
-import React, { useEffect, useState } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useOrg } from '@/context/OrgContext'
+import ProductBackLink from '@/components/ProductBackLink'
+import OrgBackLink from '@/components/OrgBackLink'
+import { useReportScope } from '@/lib/reportScope'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
 import {
   graphqlQuery,
@@ -16,11 +18,10 @@ import {
   SyncedEndpoint
 } from '@/lib/types'
 import CriticalHighEndpointTable from '@/components/CriticalHighEndpointTable'
-import Dashboard from '@/components/Dashboard'
 
 import GppMaybeIcon from '@mui/icons-material/GppMaybe'
-import DashboardIcon from '@mui/icons-material/Dashboard'
 import HubIcon from '@mui/icons-material/Hub'
+import Inventory2Icon from '@mui/icons-material/Inventory2'
 import WarningAmberIcon from '@mui/icons-material/WarningAmber'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import SyncProblemIcon from '@mui/icons-material/SyncProblem'
@@ -52,11 +53,11 @@ const isStale = (lastSync: string | null | undefined) => {
   return Date.now() - t > STALE_DAYS * 24 * 60 * 60 * 1000
 }
 
-export default function PostDeploymentExposurePage() {
+function PostDeploymentExposure() {
   // Like the dashboard, this page has no sidebar
   useHideSidebarToggle(true)
 
-  const { selectedOrg } = useOrg()
+  const scope = useReportScope()
   const [endpoints, setEndpoints] = useState<SyncedEndpoint[]>([])
   const [changes, setChanges] = useState<ReleaseChange[]>([])
   const [loading, setLoading] = useState(true)
@@ -64,7 +65,7 @@ export default function PostDeploymentExposurePage() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!selectedOrg) return
+    if (!scope.ready) return
     let cancelled = false
 
     const load = async () => {
@@ -74,7 +75,7 @@ export default function PostDeploymentExposurePage() {
 
         const list = await graphqlQuery<GetSyncedEndpointsResponse>(
           GET_SYNCED_ENDPOINTS,
-          { limit: 1000, org: selectedOrg }
+          { limit: 1000, org: scope.org, names: scope.names }
         )
         const eps = list.syncedEndpoints || []
 
@@ -146,7 +147,7 @@ export default function PostDeploymentExposurePage() {
 
     load()
     return () => { cancelled = true }
-  }, [selectedOrg])
+  }, [scope])
 
   const totalCritical = endpoints.reduce((s, e) => s + (e.total_vulnerabilities?.critical ?? 0), 0)
   const totalHigh = endpoints.reduce((s, e) => s + (e.total_vulnerabilities?.high ?? 0), 0)
@@ -170,18 +171,30 @@ export default function PostDeploymentExposurePage() {
   return (
     <div className="flex-1 px-6 py-6 overflow-y-auto bg-brand-bg space-y-6">
       <div>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          {scope.productKey ? <ProductBackLink productKey={scope.productKey} /> : <OrgBackLink org={scope.org} />}
+          <Link
+            href={scope.productKey ? `/releases?product=${encodeURIComponent(scope.productKey)}` : '/releases'}
+            className="inline-flex items-center gap-1.5 rounded-md bg-brand-nav px-4 py-2 text-sm font-semibold text-white! hover:opacity-90"
+          >
+            <Inventory2Icon sx={{ fontSize: 18 }} aria-hidden="true" />
+            {scope.productKey ? 'Product Published Releases and Deployments' : 'Published Releases and Deployments'}
+          </Link>
+        </div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
           <GppMaybeIcon sx={{ fontSize: 32 }} className="text-brand-link-hover" />
-          <span>Post-Deployment CVE Exposure For{selectedOrg ? ` ${selectedOrg}` : ''}</span>
+          <span>Post-Deployment CVE Exposure For{scope.label ? ` ${scope.label}` : ''}</span>
         </h1>
         <p className="text-sm text-gray-600 mt-1">
           Counts only software deployed to your endpoints. Published releases that are not deployed are not included.
         </p>
       </div>
 
-      {loading ? (
+      {scope.message ? (
+        <p role="status" className="text-sm text-brand-muted">{scope.message}</p>
+      ) : loading ? (
         <div className="flex items-center gap-3 py-12 text-sm text-gray-600">
-          Loading post-deployment exposure...
+          Beaming up post-deployment exposure...
         </div>
       ) : error ? (
         <div className="bg-red-50 text-red-800 p-4 rounded-lg">{error}</div>
@@ -220,7 +233,7 @@ export default function PostDeploymentExposurePage() {
           </div>
 
           {/* Critical & High findings grouped by endpoint (counts, last sync, CVE, package, link) */}
-          <CriticalHighEndpointTable />
+          <CriticalHighEndpointTable scope={scope} />
 
           {/* Change since the previous release */}
           <div className="bg-brand-card rounded-xl border border-brand-border shadow-sm p-5">
@@ -280,16 +293,15 @@ export default function PostDeploymentExposurePage() {
           </div>
         </>
       )}
-
-      {/* Second report on the same screen: CVE metrics (formerly the Total CVE Metrics tab) */}
-      <hr className="border-t border-brand-border" />
-      <section aria-label="CVE Metrics" className="space-y-6">
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-          <DashboardIcon sx={{ fontSize: 32 }} className="text-brand-link-hover" />
-          <span>CVE Metrics</span>
-        </h1>
-        <Dashboard embedded />
-      </section>
     </div>
+  )
+}
+
+// useReportScope reads the URL, which needs a Suspense boundary.
+export default function PostDeploymentExposurePage() {
+  return (
+    <Suspense fallback={null}>
+      <PostDeploymentExposure />
+    </Suspense>
   )
 }
