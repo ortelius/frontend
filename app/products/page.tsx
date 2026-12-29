@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ComponentTable from '@/components/ComponentTable'
 import ProductList from '@/components/ProductList'
@@ -10,7 +10,7 @@ import SuggestedReleases from '@/components/SuggestedReleases'
 import { useAuth } from '@/context/AuthContext'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
 import {
-  addProductRelease, deleteProduct, fetchProduct,
+  addProductRelease, fetchProduct,
   removeProductRelease, searchReleases, updateProduct, LATEST,
   type Product, type ProductRelease, type ReleaseCandidate
 } from '@/lib/products'
@@ -23,7 +23,6 @@ const HEADER_BUTTON = 'px-4 py-2 rounded-md bg-brand-nav text-sm font-semibold t
 const message = (e: unknown) => e instanceof Error ? e.message : 'Request failed'
 
 function ProductDetail ({ id }: { id: string }) {
-  const router = useRouter()
   const [product, setProduct] = useState<Product | null>(null)
   const [search, setSearch] = useState('')
   const [results, setResults] = useState<ReleaseCandidate[] | null>(null)
@@ -74,14 +73,6 @@ function ProductDetail ({ id }: { id: string }) {
     })
   }
 
-  const remove = () => {
-    if (!window.confirm(`Delete the product "${product?.name}"? Its components are not affected.`)) return
-    void run(async () => {
-      await deleteProduct(id)
-      router.push('/products')
-    })
-  }
-
   // Version each release name currently has in this product.
   const included = new Map(product?.releases.map(r => [r.name, r.version]))
   const orgCount = new Set(product?.releases.map(r => r.org).filter(Boolean)).size
@@ -118,7 +109,7 @@ function ProductDetail ({ id }: { id: string }) {
                   )
                 : (
                   <>
-                    <h1 className="text-2xl font-bold text-brand-text break-all">{product.name}</h1>
+                    <h1 className="text-2xl font-bold text-brand-text break-words">{product.name}</h1>
                     <p className="text-sm text-brand-text-soft whitespace-pre-line">{product.description || 'No description provided.'}</p>
                   </>
                   )}
@@ -126,13 +117,13 @@ function ProductDetail ({ id }: { id: string }) {
             </div>
             <div className="ml-auto flex flex-wrap justify-end gap-2">
               <Link href={`/releases?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
-                Product Published Releases and Deployments
+                Published Releases and Deployments
               </Link>
               <Link href={`/post-deployment?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
-                Product Post-Deployment CVE Exposure
+                Post-Deployment CVE Exposure
               </Link>
               <Link href={`/cve-metrics?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
-                Product CVE Metrics
+                CVE Metrics
               </Link>
               <button
                 type="button" className={HEADER_BUTTON} disabled={product.releases.length === 0}
@@ -146,7 +137,6 @@ function ProductDetail ({ id }: { id: string }) {
                   Edit
                 </button>
               )}
-              <button type="button" className={HEADER_BUTTON} onClick={remove} disabled={busy}>Delete product</button>
             </div>
           </header>
 

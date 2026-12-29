@@ -5,6 +5,7 @@ import React, { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import ProductBackLink from '@/components/ProductBackLink'
 import OrgBackLink from '@/components/OrgBackLink'
+import ReportNav from '@/components/ReportNav'
 import { useReportScope } from '@/lib/reportScope'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
 import {
@@ -21,7 +22,6 @@ import CriticalHighEndpointTable from '@/components/CriticalHighEndpointTable'
 
 import GppMaybeIcon from '@mui/icons-material/GppMaybe'
 import HubIcon from '@mui/icons-material/Hub'
-import Inventory2Icon from '@mui/icons-material/Inventory2'
 import WarningAmberIcon from '@mui/icons-material/WarningAmber'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import SyncProblemIcon from '@mui/icons-material/SyncProblem'
@@ -173,13 +173,7 @@ function PostDeploymentExposure() {
       <div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           {scope.productKey ? <ProductBackLink productKey={scope.productKey} /> : <OrgBackLink org={scope.org} />}
-          <Link
-            href={scope.productKey ? `/releases?product=${encodeURIComponent(scope.productKey)}` : '/releases'}
-            className="inline-flex items-center gap-1.5 rounded-md bg-brand-nav px-4 py-2 text-sm font-semibold text-white! hover:opacity-90"
-          >
-            <Inventory2Icon sx={{ fontSize: 18 }} aria-hidden="true" />
-            {scope.productKey ? 'Product Published Releases and Deployments' : 'Published Releases and Deployments'}
-          </Link>
+          <ReportNav current="/post-deployment" productKey={scope.productKey} />
         </div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
           <GppMaybeIcon sx={{ fontSize: 32 }} className="text-brand-link-hover" />

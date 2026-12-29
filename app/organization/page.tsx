@@ -45,7 +45,7 @@ function OrganizationContent () {
         <MySoftwareBackLink />
         <header className="flex flex-wrap items-start gap-3">
           <div className="flex-1 min-w-64">
-            <h1 className="text-2xl font-bold text-brand-text break-all">{org ? `Organization Details for ${org}` : 'No organization selected'}</h1>
+            <h1 className="text-2xl font-bold text-brand-text break-words">{org ? `Organization Details for ${org}` : 'No organization selected'}</h1>
             <p className="text-sm text-brand-text-soft">Vulnerability details for the latest published release of each project in this organization.</p>
             {releases && <p className="text-sm text-brand-muted">Projects: {releases.length}</p>}
           </div>

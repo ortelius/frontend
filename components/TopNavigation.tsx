@@ -46,7 +46,7 @@ function SoftwareNavLinks () {
     pathname.startsWith('/release/') || pathname.startsWith('/endpoint/')
   // Signed-out visitors only have the catalog, whatever the URL says.
   const view = underProducts ? 'products'
-    : underMine ? 'mine'
+    : underMine ? (user ? 'mine' : 'discover')
       : pathname !== '/' ? null : !user || searchParams.get('view') === 'discover' ? 'discover' : 'mine'
   const links = [
     ...(user ? [

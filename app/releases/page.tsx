@@ -4,6 +4,7 @@ import React, { Suspense, useMemo } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import ProductBackLink from '@/components/ProductBackLink'
 import OrgBackLink from '@/components/OrgBackLink'
+import ReportNav from '@/components/ReportNav'
 import SearchResults from '@/components/SearchResults'
 import { useReportScope } from '@/lib/reportScope'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
@@ -64,6 +65,7 @@ function ReleasesAndDeploymentsContent() {
       <div className="flex flex-col flex-1 min-w-0 overflow-y-auto bg-brand-bg">
         <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-4">
           <OrgBackLink org={scope.org} />
+          <ReportNav current="/releases" />
         </div>
         {results}
       </div>
@@ -75,6 +77,7 @@ function ReleasesAndDeploymentsContent() {
     <div className="flex flex-col flex-1 min-w-0 overflow-y-auto bg-brand-bg">
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-4">
         <ProductBackLink productKey={productKey} />
+        <ReportNav current="/releases" productKey={productKey} />
       </div>
       {scope.ready ? results : <p role="status" className="px-6 py-6 text-sm text-brand-muted">{scope.message}</p>}
     </div>

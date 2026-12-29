@@ -28,7 +28,8 @@ export default function ComponentCard ({ release, reportScope, linkLabel }: {
   linkLabel?: string // label of the card's main button
 }) {
   const [logoFailed, setLogoFailed] = useState(false)
-  const { name, org, available } = release
+  const { name, available, pending } = release
+  const org = release.org ?? (pending ? name.split('/')[0] : undefined)
   const version = release.resolved_version ?? release.version
   const href = `/release/${encodeURIComponent(name)}?version=${encodeURIComponent(version)}`
   const endpoints = release.synced_endpoint_count ?? 0
@@ -49,10 +50,12 @@ export default function ComponentCard ({ release, reportScope, linkLabel }: {
           <p className="text-sm text-brand-muted break-all">
             {available
               ? `${version}${release.version === LATEST ? ' (latest)' : ' (pinned)'} · ${formatCount(endpoints)} live ${pluralize(endpoints, 'endpoint', 'endpoints')}`
-              : `${release.version} is no longer available`}
+              : pending ? 'Awaiting first scan' : `${release.version} is no longer available`}
           </p>
         </div>
       </div>
+
+      {pending && <p className="text-sm text-brand-muted">No releases imported yet. Figures appear after the scanner imports one.</p>}
 
       {available && (
         <ExposureSummary

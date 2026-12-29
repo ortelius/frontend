@@ -53,14 +53,14 @@ const worstFirst = (a: ProductRelease, b: ProductRelease) => {
   return i < 0 ? a.name.localeCompare(b.name) : y[i] - x[i]
 }
 
-function CountCell ({ counts }: { counts: Counts | null }) {
+function CountCell ({ counts, always }: { counts: Counts | null, always?: boolean }) {
   if (!counts) return <td className={`${TD} text-right text-brand-muted`}>–</td>
   const { total, critical, high } = counts
   const color = critical > 0 ? 'text-red-600' : high > 0 ? 'text-orange-600' : total === 0 ? 'text-green-600' : ''
   return (
     <td className={`${TD} text-right tabular-nums`}>
       <span className={`font-semibold ${color}`}>{formatCount(total)}</span>
-      {critical + high > 0 && (
+      {(always || critical + high > 0) && (
         <span className="block text-xs text-brand-muted">{formatCount(critical)} critical · {formatCount(high)} high</span>
       )}
     </td>
@@ -150,7 +150,7 @@ export default function ComponentTable ({ releases, reportScope, disabled, onRem
                             <td className={`${TD} text-right tabular-nums`}>{formatCount(r.synced_endpoint_count)}</td>
                             <CountCell counts={sinceDeployment(r)} />
                             <CountCell counts={sincePublish(r)} />
-                            <CountCell counts={open(r)} />
+                            <CountCell counts={open(r)} always />
                           </>
                           )
                         : (
