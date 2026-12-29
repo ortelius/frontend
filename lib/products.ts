@@ -22,6 +22,7 @@ export interface ProductRelease {
   low?: number
   dependency_count?: number
   synced_endpoint_count?: number
+  endpoint_names?: string[]
   post_deployment?: OrgAggregatedRelease['post_deployment']
   since_publish?: OrgAggregatedRelease['since_publish']
 }
@@ -45,7 +46,7 @@ export interface Product extends ProductSummary {
 
 const RELEASE_FIELDS = `
   name version resolved_version org available pending critical high medium low
-  dependency_count synced_endpoint_count
+  dependency_count synced_endpoint_count endpoint_names
   post_deployment {
     new_total new_critical new_high new_medium new_low known_exploited
     impacted_endpoints fixes_available last_deployment oldest_unresolved_days
@@ -168,10 +169,10 @@ export const removeProductRelease = async (key: string, release: ProductRelease)
   await changeRelease('removeProductRelease', key, release)
 
 /** Records the version each component resolves to as deployed on an endpoint. */
-export async function addProductEndpoints (key: string, endpoints: { name: string, endpoint: string }[]): Promise<Product> {
+export async function addProductEndpoints (key: string, endpoints: { name: string, endpoint: string }[], replace: boolean): Promise<Product> {
   const res = await graphqlQuery<{ addProductEndpoints: Product }>(
-    `mutation AddProductEndpoints($key: String!, $endpoints: [ComponentEndpoint!]!) { addProductEndpoints(key: $key, endpoints: $endpoints) { ${PRODUCT_FIELDS} } }`,
-    { key, endpoints }
+    `mutation AddProductEndpoints($key: String!, $endpoints: [ComponentEndpoint!]!, $replace: Boolean) { addProductEndpoints(key: $key, endpoints: $endpoints, replace: $replace) { ${PRODUCT_FIELDS} } }`,
+    { key, endpoints, replace }
   )
   return res.addProductEndpoints
 }

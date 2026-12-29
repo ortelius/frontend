@@ -96,9 +96,9 @@ function ProductDetail ({ id }: { id: string }) {
     })
   }
 
-  const saveEndpoints = (endpoints: { name: string, endpoint: string }[]) => {
+  const saveEndpoints = (endpoints: { name: string, endpoint: string }[], replace: boolean) => {
     void run(async () => {
-      setProduct(await addProductEndpoints(id, endpoints))
+      setProduct(await addProductEndpoints(id, endpoints, replace))
       setSelected(new Set())
       setMapping(false)
     })
@@ -181,7 +181,7 @@ function ProductDetail ({ id }: { id: string }) {
           <h2 className="text-xl font-bold text-brand-text break-all">{product.name} Tech Stack</h2>
 
           {mapping && chosen.length > 0 && (
-            <EndpointMapper names={chosen} deployments={deployments} busy={busy} onSave={saveEndpoints} onRemove={removeEndpoint} onCancel={() => setMapping(false)} />
+            <EndpointMapper names={chosen} deployments={deployments} busy={busy} error={error} onSave={saveEndpoints} onRemove={removeEndpoint} onCancel={() => setMapping(false)} />
           )}
 
           {product.releases.length === 0

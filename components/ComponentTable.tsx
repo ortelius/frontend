@@ -167,7 +167,10 @@ export default function ComponentTable ({ releases, reportScope, disabled, onRem
                         ? (
                           <>
                             <td className={`${TD} whitespace-nowrap`}>{version} <span className="text-brand-muted">{r.version === LATEST ? '(latest)' : '(pinned)'}</span></td>
-                            <td className={`${TD} text-right tabular-nums`}>{formatCount(r.synced_endpoint_count)}</td>
+                            <td className={`${TD} text-right tabular-nums`}>
+                              {formatCount(r.synced_endpoint_count)}
+                              {!!r.endpoint_names?.length && <span className="block text-xs text-brand-muted break-words">{r.endpoint_names.join(', ')}</span>}
+                            </td>
                             <CountCell counts={sinceDeployment(r)} />
                             <CountCell counts={sincePublish(r)} />
                             <CountCell counts={open(r)} always />

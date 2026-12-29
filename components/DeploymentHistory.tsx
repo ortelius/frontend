@@ -3,6 +3,8 @@
 import React from 'react'
 import type { ComponentDeployment } from '@/lib/products'
 
+const LOCKED = 'Cannot be deleted: your organization does not own this endpoint and you did not add it here'
+
 const day = (stamp: string) => stamp ? new Date(stamp).toLocaleDateString() : ''
 
 export default function DeploymentHistory ({ deployments, busy, onRemove }: {
@@ -21,14 +23,13 @@ export default function DeploymentHistory ({ deployments, busy, onRemove }: {
           {current.map(d => (
             <li key={d.endpoint} className="flex items-center gap-2">
               <span className="text-brand-text break-all"><strong>{d.endpoint}</strong> · {d.version} · since {day(d.since)}</span>
-              {d.removable && (
-                <button
-                  type="button" disabled={busy} onClick={() => onRemove(d)} aria-label={`Remove ${d.name} from ${d.endpoint}`} title="Remove from this endpoint"
-                  className="rounded px-1.5 font-bold text-red-700 hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-950/30"
-                >
-                  ×
-                </button>
-              )}
+              <button
+                type="button" disabled={busy || !d.removable} onClick={() => onRemove(d)} aria-label={`Delete ${d.endpoint} from ${d.name}`}
+                title={d.removable ? 'Delete this endpoint from this component' : LOCKED}
+                className="ml-auto shrink-0 rounded border border-red-400 px-2 py-0.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:border-brand-border disabled:text-brand-muted disabled:opacity-60 disabled:cursor-not-allowed dark:text-red-400 dark:hover:bg-red-950/30"
+              >
+                Delete
+              </button>
             </li>
           ))}
         </ul>

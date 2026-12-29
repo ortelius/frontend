@@ -9,15 +9,17 @@ import type { ComponentDeployment } from '@/lib/products'
 const INPUT = 'w-full rounded-md border border-brand-border bg-brand-card px-3 py-1.5 text-sm text-brand-text'
 const LABEL = 'block text-xs font-semibold mb-1 text-brand-text'
 
-export default function EndpointMapper ({ names, deployments, busy, onSave, onRemove, onCancel }: {
+export default function EndpointMapper ({ names, deployments, busy, error, onSave, onRemove, onCancel }: {
   names: string[] // selected components
   deployments: ComponentDeployment[] | null // null while loading
   busy: boolean
   onRemove: (deployment: ComponentDeployment) => void
-  onSave: (endpoints: { name: string, endpoint: string }[]) => void
+  error: string | null
+  onSave: (endpoints: { name: string, endpoint: string }[], replace: boolean) => void
   onCancel: () => void
 }) {
   const [shared, setShared] = useState('')
+  const [replace, setReplace] = useState(false)
   const [own, setOwn] = useState<Record<string, string>>({})
   // A component's own entry wins over the shared one.
   const value = (name: string) => own[name] ?? shared
@@ -26,15 +28,35 @@ export default function EndpointMapper ({ names, deployments, busy, onSave, onRe
   return (
     <form
       className="rounded-xl border border-brand-border bg-brand-card p-4 space-y-3"
-      onSubmit={e => { e.preventDefault(); onSave(filled) }}
+      onSubmit={e => {
+        e.preventDefault()
+        if (replace && !window.confirm('Replace the current endpoints of these components with the ones entered? Every endpoint with an active Delete button that you did not enter is removed. The history is kept.')) return
+        onSave(filled, replace)
+      }}
       onKeyDown={e => { if (e.key === 'Escape') onCancel() }}
     >
       <div>
         <h2 className="text-lg font-semibold text-brand-text">Map Repositories to Runtime Endpoints</h2>
         <p className="text-sm text-brand-muted">
-          Identify where the software is deployed. This allows Ortelius to locate endpoints affected by newly reported vulnerabilities. The version shown in the table is recorded as deployed.
+          Identify where the software is deployed. This allows Ortelius to locate endpoints affected by newly reported vulnerabilities. The version shown in the table is recorded as deployed. Separate several endpoints with commas.
         </p>
       </div>
+
+      <fieldset className="space-y-1 text-sm text-brand-text">
+        <legend className={LABEL}>When saving</legend>
+        {([
+          [false, 'Add', 'keep the current endpoints and add the ones entered'],
+          [true, 'Replace', 'use only the ones entered']
+        ] as const).map(([value, label, help]) => (
+          <label key={label} className="flex items-center gap-2">
+            <input type="radio" name="endpoint-mode" checked={replace === value} onChange={() => setReplace(value)} />
+            <span><strong>{label}</strong>: {help}</span>
+          </label>
+        ))}
+        <p className="text-brand-muted">
+          Each current endpoint below has its own <strong>Delete</strong> button. It is greyed out, and Replace leaves the endpoint in place, unless your organization owns the endpoint or you added it here.
+        </p>
+      </fieldset>
 
       {names.length > 1 && (
         <label className="block max-w-md">
@@ -60,12 +82,14 @@ export default function EndpointMapper ({ names, deployments, busy, onSave, onRe
         ))}
       </ul>
 
+      {error && <p role="alert" className="bg-sev-critical-bg text-sev-critical-text p-3 rounded-lg text-sm">{error}</p>}
+
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onCancel} disabled={busy} className="px-4 py-2 rounded-md border border-brand-border text-sm font-semibold text-brand-text-soft hover:bg-brand-raised disabled:opacity-60">
           Cancel
         </button>
         <button type="submit" disabled={busy || filled.length === 0} className="px-4 py-2 rounded-md bg-brand-nav text-sm font-semibold text-white! hover:opacity-90 disabled:opacity-50 disabled:cursor-default">
-          {busy ? 'Saving…' : 'Save'}
+          {busy ? 'Saving…' : replace ? 'Replace' : 'Add'}
         </button>
       </div>
     </form>
