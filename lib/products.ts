@@ -166,3 +166,38 @@ export const addProductRelease = async (key: string, release: Pick<ProductReleas
 
 export const removeProductRelease = async (key: string, release: ProductRelease) =>
   await changeRelease('removeProductRelease', key, release)
+
+/** Records the version each component resolves to as deployed on an endpoint. */
+export async function addProductEndpoints (key: string, endpoints: { name: string, endpoint: string }[]): Promise<Product> {
+  const res = await graphqlQuery<{ addProductEndpoints: Product }>(
+    `mutation AddProductEndpoints($key: String!, $endpoints: [ComponentEndpoint!]!) { addProductEndpoints(key: $key, endpoints: $endpoints) { ${PRODUCT_FIELDS} } }`,
+    { key, endpoints }
+  )
+  return res.addProductEndpoints
+}
+
+/** Where a component runs now, or ran until it was removed. */
+export interface ComponentDeployment {
+  name: string
+  endpoint: string
+  version: string
+  since: string
+  ended_at: string | null // null while it is running
+  ended_by: string
+  removable: boolean // added by hand by the user or their organization
+}
+
+export async function fetchProductDeployments (key: string): Promise<ComponentDeployment[]> {
+  const res = await graphqlQuery<{ productDeployments: ComponentDeployment[] }>(
+    'query ProductDeployments($key: String!) { productDeployments(key: $key) { name endpoint version since ended_at ended_by removable } }', { key }
+  )
+  return res.productDeployments ?? []
+}
+
+export async function removeProductEndpoint (key: string, name: string, endpoint: string): Promise<Product> {
+  const res = await graphqlQuery<{ removeProductEndpoint: Product }>(
+    `mutation RemoveProductEndpoint($key: String!, $name: String!, $endpoint: String!) { removeProductEndpoint(key: $key, name: $name, endpoint: $endpoint) { ${PRODUCT_FIELDS} } }`,
+    { key, name, endpoint }
+  )
+  return res.removeProductEndpoint
+}

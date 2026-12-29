@@ -1,0 +1,73 @@
+'use client'
+
+// Entry fields for where the selected components are deployed.
+
+import React, { useState } from 'react'
+import DeploymentHistory from '@/components/DeploymentHistory'
+import type { ComponentDeployment } from '@/lib/products'
+
+const INPUT = 'w-full rounded-md border border-brand-border bg-brand-card px-3 py-1.5 text-sm text-brand-text'
+const LABEL = 'block text-xs font-semibold mb-1 text-brand-text'
+
+export default function EndpointMapper ({ names, deployments, busy, onSave, onRemove, onCancel }: {
+  names: string[] // selected components
+  deployments: ComponentDeployment[] | null // null while loading
+  busy: boolean
+  onRemove: (deployment: ComponentDeployment) => void
+  onSave: (endpoints: { name: string, endpoint: string }[]) => void
+  onCancel: () => void
+}) {
+  const [shared, setShared] = useState('')
+  const [own, setOwn] = useState<Record<string, string>>({})
+  // A component's own entry wins over the shared one.
+  const value = (name: string) => own[name] ?? shared
+  const filled = names.map(name => ({ name, endpoint: value(name).trim() })).filter(m => m.endpoint)
+
+  return (
+    <form
+      className="rounded-xl border border-brand-border bg-brand-card p-4 space-y-3"
+      onSubmit={e => { e.preventDefault(); onSave(filled) }}
+      onKeyDown={e => { if (e.key === 'Escape') onCancel() }}
+    >
+      <div>
+        <h2 className="text-lg font-semibold text-brand-text">Map Repositories to Runtime Endpoints</h2>
+        <p className="text-sm text-brand-muted">
+          Identify where the software is deployed. This allows Ortelius to locate endpoints affected by newly reported vulnerabilities. The version shown in the table is recorded as deployed.
+        </p>
+      </div>
+
+      {names.length > 1 && (
+        <label className="block max-w-md">
+          <span className={LABEL}>Same endpoint for all selected</span>
+          <input className={INPUT} value={shared} placeholder="e.g. dh-staging" autoFocus onChange={e => { setShared(e.target.value); setOwn({}) }} />
+        </label>
+      )}
+
+      <ul className="divide-y divide-brand-border rounded-lg border border-brand-border max-h-80 overflow-y-auto">
+        {names.map(name => (
+          <li key={name} className="flex flex-wrap sm:flex-nowrap items-start gap-4 px-4 py-3">
+            <div className="sm:w-1/2 min-w-0">
+              <span className="text-sm font-semibold text-brand-text break-all">{name}</span>
+              {deployments
+                ? <DeploymentHistory deployments={deployments.filter(d => d.name === name)} busy={busy} onRemove={onRemove} />
+                : <p role="status" className="mt-2 text-sm text-brand-muted">Beaming up endpoints…</p>}
+            </div>
+            <label className="flex-1 min-w-[200px] sm:border-l sm:border-brand-border sm:pl-4">
+              <span className={LABEL}>Runtime Endpoint <span className="font-normal text-brand-muted">(where it&apos;s deployed)</span></span>
+              <input className={INPUT} value={value(name)} placeholder="e.g. dh-staging" autoFocus={names.length === 1} onChange={e => setOwn(prev => ({ ...prev, [name]: e.target.value }))} />
+            </label>
+          </li>
+        ))}
+      </ul>
+
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={onCancel} disabled={busy} className="px-4 py-2 rounded-md border border-brand-border text-sm font-semibold text-brand-text-soft hover:bg-brand-raised disabled:opacity-60">
+          Cancel
+        </button>
+        <button type="submit" disabled={busy || filled.length === 0} className="px-4 py-2 rounded-md bg-brand-nav text-sm font-semibold text-white! hover:opacity-90 disabled:opacity-50 disabled:cursor-default">
+          {busy ? 'Saving…' : 'Save'}
+        </button>
+      </div>
+    </form>
+  )
+}

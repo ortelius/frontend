@@ -14,7 +14,7 @@ import { LATEST, type ProductRelease } from '@/lib/products'
 
 type Counts = { total: number, critical: number, high: number }
 
-const COLUMNS = 7
+const COLUMNS = 8
 const TH = 'px-4 py-2 text-left text-xs font-bold uppercase tracking-wider text-brand-muted'
 const TD = 'px-4 py-2 text-sm text-brand-text align-top'
 
@@ -67,11 +67,13 @@ function CountCell ({ counts, always }: { counts: Counts | null, always?: boolea
   )
 }
 
-export default function ComponentTable ({ releases, reportScope, disabled, onRemove }: {
+export default function ComponentTable ({ releases, reportScope, disabled, onRemove, selected, onSelect }: {
   releases: ProductRelease[]
   reportScope: string // query string that scopes the exposure report
   disabled: boolean
   onRemove: (release: ProductRelease) => void
+  selected: Set<string> // component names checked for an endpoint
+  onSelect: (selected: Set<string>) => void
 }) {
   const [closed, setClosed] = useState<Set<string>>(new Set()) // organizations
   const [expanded, setExpanded] = useState<Set<string>>(new Set()) // components
@@ -82,6 +84,15 @@ export default function ComponentTable ({ releases, reportScope, disabled, onRem
       if (!next.delete(key)) next.add(key)
       return next
     })
+
+  // Only components with a release have a version that can be deployed.
+  const selectable = releases.filter(r => r.available).map(r => r.name)
+  const allSelected = selectable.length > 0 && selectable.every(name => selected.has(name))
+  const check = (name: string) => {
+    const next = new Set(selected)
+    if (!next.delete(name)) next.add(name)
+    onSelect(next)
+  }
 
   // Sorting before grouping puts the organization with the worst component first.
   const groups = new Map<string, ProductRelease[]>()
@@ -95,6 +106,12 @@ export default function ComponentTable ({ releases, reportScope, disabled, onRem
       <table className="min-w-full">
         <thead>
           <tr className="border-b border-brand-border">
+            <th scope="col" className={`${TH} w-8`}>
+              <input
+                type="checkbox" aria-label="Select all components" checked={allSelected} disabled={selectable.length === 0}
+                onChange={() => onSelect(new Set(allSelected ? [] : selectable))}
+              />
+            </th>
             <th scope="col" className={TH}>Component</th>
             <th scope="col" className={TH}>Version</th>
             <th scope="col" className={`${TH} text-right`}>Endpoints</th>
@@ -128,6 +145,9 @@ export default function ComponentTable ({ releases, reportScope, disabled, onRem
                   <React.Fragment key={r.name}>
                     <tr className="border-b border-brand-border hover:bg-brand-bg">
                       <td className={TD}>
+                        {r.available && <input type="checkbox" aria-label={`Select ${r.name}`} checked={selected.has(r.name)} onChange={() => check(r.name)} />}
+                      </td>
+                      <td className={TD}>
                         <div className="flex items-center gap-1">
                           {r.available
                             ? (
@@ -154,7 +174,7 @@ export default function ComponentTable ({ releases, reportScope, disabled, onRem
                           </>
                           )
                         : (
-                          <td colSpan={COLUMNS - 2} className={`${TD} text-brand-muted`}>
+                          <td colSpan={COLUMNS - 3} className={`${TD} text-brand-muted`}>
                             {r.pending ? 'Awaiting first scan. Figures appear once it has been imported.' : `${r.version} is no longer available`}
                           </td>
                           )}

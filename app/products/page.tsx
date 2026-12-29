@@ -5,14 +5,15 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ComponentTable from '@/components/ComponentTable'
+import EndpointMapper from '@/components/EndpointMapper'
 import ProductList from '@/components/ProductList'
 import SuggestedReleases from '@/components/SuggestedReleases'
 import { useAuth } from '@/context/AuthContext'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
 import {
-  addProductRelease, fetchProduct,
+  addProductEndpoints, addProductRelease, fetchProductDeployments, removeProductEndpoint, fetchProduct,
   removeProductRelease, searchReleases, updateProduct, LATEST,
-  type Product, type ProductRelease, type ReleaseCandidate
+  type ComponentDeployment, type Product, type ProductRelease, type ReleaseCandidate
 } from '@/lib/products'
 
 const CARD = 'rounded-xl border border-brand-border bg-brand-card p-4'
@@ -33,6 +34,10 @@ function ProductDetail ({ id }: { id: string }) {
   // Unsaved name and description while editing, otherwise null.
   const [draft, setDraft] = useState<{ name: string, description: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Components checked in the table, and whether their endpoints are being entered.
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [mapping, setMapping] = useState(false)
+  const [deployments, setDeployments] = useState<ComponentDeployment[] | null>(null)
 
   useEffect(() => {
     fetchProduct(id).then(setProduct).catch(e => setError(message(e)))
@@ -70,6 +75,32 @@ function ProductDetail ({ id }: { id: string }) {
     void run(async () => {
       setProduct(await updateProduct(id, draft.name, draft.description))
       setDraft(null)
+    })
+  }
+
+  // Checked names that are still in the product.
+  const chosen = product?.releases.filter(r => r.available && selected.has(r.name)).map(r => r.name) ?? []
+
+  // Loaded when the form opens, and again after something is removed.
+  useEffect(() => {
+    if (!mapping) return
+    setDeployments(null)
+    fetchProductDeployments(id).then(setDeployments).catch(e => setError(message(e)))
+  }, [id, mapping])
+
+  const removeEndpoint = (d: ComponentDeployment) => {
+    if (!window.confirm(`Remove ${d.name} from ${d.endpoint}? The history is kept.`)) return
+    void run(async () => {
+      setProduct(await removeProductEndpoint(id, d.name, d.endpoint))
+      setDeployments(await fetchProductDeployments(id))
+    })
+  }
+
+  const saveEndpoints = (endpoints: { name: string, endpoint: string }[]) => {
+    void run(async () => {
+      setProduct(await addProductEndpoints(id, endpoints))
+      setSelected(new Set())
+      setMapping(false)
     })
   }
 
@@ -116,6 +147,13 @@ function ProductDetail ({ id }: { id: string }) {
               <p className="text-sm text-brand-muted">Components: {product.release_count} · Organizations: {orgCount}</p>
             </div>
             <div className="ml-auto flex flex-wrap justify-end gap-2">
+              <button
+                type="button" className={HEADER_BUTTON} disabled={chosen.length === 0}
+                title={chosen.length === 0 ? 'Check one or more components in the table first.' : undefined}
+                onClick={() => setMapping(true)}
+              >
+                Add/Change Endpoint
+              </button>
               <Link href={`/releases?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
                 Published Releases and Deployments
               </Link>
@@ -142,11 +180,16 @@ function ProductDetail ({ id }: { id: string }) {
 
           <h2 className="text-xl font-bold text-brand-text break-all">{product.name} Tech Stack</h2>
 
+          {mapping && chosen.length > 0 && (
+            <EndpointMapper names={chosen} deployments={deployments} busy={busy} onSave={saveEndpoints} onRemove={removeEndpoint} onCancel={() => setMapping(false)} />
+          )}
+
           {product.releases.length === 0
             ? <p className="text-sm text-brand-muted">No components yet. Search below to build your tech stack.</p>
             : (
               <ComponentTable
                 releases={product.releases} reportScope={`product=${encodeURIComponent(id)}`} disabled={busy}
+                selected={selected} onSelect={setSelected}
                 onRemove={r => { void run(async () => setProduct(await removeProductRelease(id, r))) }}
               />
               )}
