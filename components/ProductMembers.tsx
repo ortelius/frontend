@@ -1,0 +1,111 @@
+'use client'
+
+// Who a product is shared with, and their roles.
+import React, { useEffect, useState } from 'react'
+import { useAuth } from '@/context/AuthContext'
+import { fetchProductMembers, setProductMember, type ProductMember } from '@/lib/products'
+import { canAdminister, roleLabel, roleValue, ROLES } from '@/lib/roles'
+
+const INPUT = 'rounded-md border border-brand-border bg-brand-card px-3 py-1.5 text-sm text-brand-text'
+const BUTTON = 'px-3 py-1.5 rounded-md border border-brand-border bg-brand-card text-sm font-semibold text-brand-text-soft hover:bg-brand-raised disabled:opacity-60 disabled:cursor-default'
+
+export default function ProductMembers ({ productKey, role, onLeave }: {
+  productKey: string
+  role?: string // the signed-in user's role
+  onLeave: () => void
+}) {
+  const { user } = useAuth()
+  const [members, setMembers] = useState<ProductMember[] | null>(null)
+  const [username, setUsername] = useState('')
+  const [inviteRole, setInviteRole] = useState('viewer')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const fail = (e: unknown) => setError(e instanceof Error ? e.message : 'Request failed')
+
+  useEffect(() => {
+    fetchProductMembers(productKey).then(setMembers).catch(fail)
+  }, [productKey])
+
+  // My own role, which changes if I demote myself.
+  const mine = members?.find(m => m.username === user?.username)?.role ?? role
+  const manage = canAdminister(mine)
+
+  const change = async (name: string, newRole: string) => {
+    setBusy(true)
+    setError(null)
+    try {
+      const list = await setProductMember(productKey, name, newRole)
+      if (newRole === '' && name === user?.username) onLeave()
+      else setMembers(list)
+      return true
+    } catch (e) {
+      fail(e)
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const invite = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (await change(username.trim(), inviteRole)) setUsername('')
+  }
+
+  return (
+    <div className="space-y-3">
+      {error && <p role="alert" className="bg-sev-critical-bg text-sev-critical-text p-3 rounded-lg text-sm">{error}</p>}
+      {!members && !error && <p role="status" className="text-sm text-brand-muted">Beaming up members…</p>}
+
+      <ul className="divide-y divide-brand-border">
+        {members?.map(m => {
+          const self = m.username === user?.username
+          return (
+            <li key={m.username} className="flex flex-wrap items-center gap-3 py-2 text-sm">
+              <span className="flex-1 min-w-40 font-medium text-brand-text break-all">
+                {m.username}
+                {m.creator && <span className="ml-2 text-xs font-normal text-brand-muted">created this product</span>}
+              </span>
+              {manage && !m.creator && !self
+                ? (
+                  <select className={INPUT} value={roleValue(m.role)} disabled={busy} aria-label={`Role of ${m.username}`} onChange={e => { void change(m.username, e.target.value) }}>
+                    {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+                  </select>
+                  )
+                : <span className="text-brand-text-soft">{roleLabel(m.role)}</span>}
+              {!m.creator && (manage || self) && (
+                <button
+                  type="button" className={BUTTON} disabled={busy}
+                  onClick={() => { if (window.confirm(self ? 'Leave this product?' : `Remove ${m.username} from this product?`)) void change(m.username, '') }}
+                >
+                  {self ? 'Leave' : 'Remove'}
+                </button>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+
+      {manage && (
+        <form onSubmit={invite} className="flex flex-wrap items-end gap-3 border-t border-brand-border pt-3">
+          <label className="text-xs font-semibold text-brand-muted">
+            Username
+            <input className={`${INPUT} mt-1 block`} value={username} onChange={e => setUsername(e.target.value)} required autoComplete="off" />
+          </label>
+          <label className="text-xs font-semibold text-brand-muted">
+            Role
+            <select className={`${INPUT} mt-1 block`} value={inviteRole} onChange={e => setInviteRole(e.target.value)}>
+              {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+            </select>
+          </label>
+          <button type="submit" className="rounded-md bg-brand-nav px-4 py-2 text-sm font-semibold text-white! hover:opacity-90 disabled:opacity-50" disabled={busy || username.trim() === ''}>
+            Invite
+          </button>
+          <p className="w-full text-xs text-brand-muted">
+            The person needs an account that belongs to an organization. To bring in someone new, invite them to one of your organizations first.
+          </p>
+        </form>
+      )}
+    </div>
+  )
+}

@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
 import PersonIcon from '@mui/icons-material/Person'
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts'
+import { roleLabel } from '@/lib/roles'
 import LogoutIcon from '@mui/icons-material/Logout'
 
 // Account menu for the header: avatar button that opens a small dropdown with
@@ -62,7 +64,7 @@ export default function UserMenu() {
               <div className="text-[12px] text-gray-500 truncate">{user.email}</div>
             )}
             <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-              {user.role}
+              {roleLabel(user.role)}
             </div>
           </div>
           <div className="p-1">
@@ -77,6 +79,19 @@ export default function UserMenu() {
               <PersonIcon sx={{ fontSize: 18 }} />
               My profile
             </button>
+            {!!user.orgs?.length && (
+              <button
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false)
+                  router.push('/roles')
+                }}
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-[13px] text-gray-700 hover:bg-gray-100 transition-colors"
+              >
+                <ManageAccountsIcon sx={{ fontSize: 18 }} />
+                User Roles
+              </button>
+            )}
             <button
               role="menuitem"
               onClick={async () => {

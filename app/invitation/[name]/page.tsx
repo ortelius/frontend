@@ -1,5 +1,6 @@
 'use client'
 
+import { roleLabel } from '@/lib/roles'
 import React, { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
@@ -149,7 +150,7 @@ export default function InvitationPage() {
           <>
             <h2 className={`text-2xl font-bold mb-1 ${headingClass}`}>Welcome, {invitation.username}!</h2>
             <p className={`text-sm mb-6 ${mutedClass}`}>
-              Set a password for <strong>{invitation.email}</strong> ({invitation.role}) to activate your account.
+              Set a password for <strong>{invitation.email}</strong> ({roleLabel(invitation.role)}) to activate your account.
             </p>
 
             <form onSubmit={handleAccept} className="space-y-4">

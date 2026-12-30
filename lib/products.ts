@@ -38,6 +38,7 @@ export interface ProductSummary {
   name: string
   description: string
   release_count: number
+  role?: string // the signed-in user's role: owner, editor or viewer
 }
 
 export interface Product extends ProductSummary {
@@ -57,13 +58,13 @@ const RELEASE_FIELDS = `
 `
 
 const PRODUCT_FIELDS = `
-  key name description release_count
+  key name description release_count role
   releases { ${RELEASE_FIELDS} }
 `
 
 export async function fetchProducts (): Promise<ProductSummary[]> {
   const res = await graphqlQuery<{ myProducts: ProductSummary[] }>(
-    'query MyProducts { myProducts { key name description release_count } }'
+    'query MyProducts { myProducts { key name description release_count role } }'
   )
   return res.myProducts ?? []
 }
@@ -201,4 +202,26 @@ export async function removeProductEndpoint (key: string, name: string, endpoint
     { key, name, endpoint }
   )
   return res.removeProductEndpoint
+}
+
+export interface ProductMember {
+  username: string
+  role: string
+  creator: boolean // made the product, so always an Administrator
+}
+
+export async function fetchProductMembers (key: string): Promise<ProductMember[]> {
+  const res = await graphqlQuery<{ productMembers: ProductMember[] }>(
+    'query ProductMembers($key: String!) { productMembers(key: $key) { username role creator } }', { key }
+  )
+  return res.productMembers ?? []
+}
+
+/** Adds a person, changes their role, or with an empty role removes them. */
+export async function setProductMember (key: string, username: string, role: string): Promise<ProductMember[]> {
+  const res = await graphqlQuery<{ setProductMember: ProductMember[] }>(
+    'mutation SetProductMember($key: String!, $username: String!, $role: String!) { setProductMember(key: $key, username: $username, role: $role) { username role creator } }',
+    { key, username, role }
+  )
+  return res.setProductMember ?? []
 }

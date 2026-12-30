@@ -67,6 +67,7 @@ export default function ProductList () {
           </h1>
           <p className="mt-1 text-sm text-brand-muted">Build collections of Organizations to define and monitor a complete product technology stack.</p>
         </div>
+        <Link href="/roles" className={PRIMARY}>User Roles</Link>
         {addButton}
       </div>
 

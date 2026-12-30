@@ -1,5 +1,6 @@
 'use client'
 
+import { canContribute } from '@/lib/roles'
 import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
@@ -598,7 +599,7 @@ export default function ProfilePage() {
                   </label>
 
                   {/* Top-level Monitor Public Repos panel — above org list */}
-                  {(user.role === 'owner' || user.role === 'admin') && user.orgs && user.orgs.length > 0 && (
+                  {canContribute(user.role) && user.orgs && user.orgs.length > 0 && (
                     <div className={`mb-3 rounded-lg border overflow-hidden ${isDark ? 'border-brand-border' : 'border-brand-border'}`}>
                       {/* Header row */}
                       <button

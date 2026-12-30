@@ -17,6 +17,7 @@ import {
   removeProductRelease, searchReleases, updateProduct, LATEST,
   type ComponentDeployment, type Product, type ProductRelease, type ReleaseCandidate
 } from '@/lib/products'
+import { canContribute, roleLabel } from '@/lib/roles'
 
 const CARD = 'rounded-xl border border-brand-border bg-brand-card p-4'
 const INPUT = 'rounded-md border border-brand-border bg-brand-card px-3 py-1.5 text-sm text-brand-text'
@@ -106,6 +107,7 @@ function ProductDetail ({ id }: { id: string }) {
     })
   }
 
+  const editable = canContribute(product?.role)
   // Version each release name currently has in this product.
   const included = new Map(product?.releases.map(r => [r.name, r.version]))
   const orgCount = new Set(product?.releases.map(r => r.org).filter(Boolean)).size
@@ -146,16 +148,16 @@ function ProductDetail ({ id }: { id: string }) {
                     <p className="text-sm text-brand-text-soft whitespace-pre-line">{product.description || 'No description provided.'}</p>
                   </>
                   )}
-              <p className="text-sm text-brand-muted">Components: {product.release_count} · Organizations: {orgCount}</p>
+              <p className="text-sm text-brand-muted">Components: {product.release_count} · Organizations: {orgCount}{product.role && ` · Your role: ${roleLabel(product.role)}`}</p>
             </div>
             <div className="ml-auto flex flex-wrap justify-end gap-2">
-              <button
+              {editable && <button
                 type="button" className={HEADER_BUTTON} disabled={chosen.length === 0}
                 title={chosen.length === 0 ? 'Check one or more components in the table first.' : undefined}
                 onClick={() => setMapping(true)}
               >
                 Add/Change Endpoint
-              </button>
+              </button>}
               <Link href={`/releases?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
                 Published Releases and Deployments
               </Link>
@@ -163,14 +165,17 @@ function ProductDetail ({ id }: { id: string }) {
               <Link href={`/cve-metrics?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
                 CVE Metrics
               </Link>
-              <button
+              {editable && <button
                 type="button" className={HEADER_BUTTON} disabled={product.releases.length === 0}
                 title={product.releases.length === 0 ? 'Add a component first. Suggestions come from its SBOM.' : undefined}
                 onClick={jumpToSuggestions}
               >
                 Suggest components
-              </button>
-              {!draft && (
+              </button>}
+              <Link href={`/roles?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
+                User Roles
+              </Link>
+              {editable && !draft && (
                 <button type="button" className={HEADER_BUTTON} onClick={() => setDraft({ name: product.name, description: product.description ?? '' })}>
                   Edit
                 </button>
@@ -185,16 +190,16 @@ function ProductDetail ({ id }: { id: string }) {
           )}
 
           {product.releases.length === 0
-            ? <p className="text-sm text-brand-muted">No components yet. Search below to build your tech stack.</p>
+            ? <p className="text-sm text-brand-muted">No components yet.{editable && ' Search below to build your tech stack.'}</p>
             : (
               <ComponentTable
                 releases={product.releases} reportScope={`product=${encodeURIComponent(id)}`} disabled={busy}
-                selected={selected} onSelect={setSelected}
+                selected={selected} onSelect={setSelected} readOnly={!editable}
                 onRemove={r => { void run(async () => setProduct(await removeProductRelease(id, r))) }}
               />
               )}
 
-          {product.releases.length > 0 && (
+          {editable && product.releases.length > 0 && (
             <div id="suggested-releases" ref={suggestions} tabIndex={-1} className="scroll-mt-4 focus:outline-none">
               <SuggestedReleases
                 productKey={id}
@@ -206,7 +211,7 @@ function ProductDetail ({ id }: { id: string }) {
             </div>
           )}
 
-          <section className={`${CARD} space-y-3`}>
+          {editable && <section className={`${CARD} space-y-3`}>
             <div>
               <h2 className="text-lg font-semibold text-brand-text">Add components</h2>
               <p className="text-sm text-brand-muted">
@@ -246,7 +251,7 @@ function ProductDetail ({ id }: { id: string }) {
                 )
               })}
             </ul>
-          </section>
+          </section>}
         </>
       )}
     </>

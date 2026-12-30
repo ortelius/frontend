@@ -54,7 +54,7 @@ const getRestEndpoint = async (): Promise<string> => {
 export default function OrgSettingsPage() {
   const params = useParams()
   const router = useRouter()
-  const { user, hasRole, isLoading: authLoading } = useAuth()
+  const { user, isLoading: authLoading } = useAuth()
   const { isDark } = useTheme()
 
   const orgName = typeof params.page === 'string' ? params.page.toLowerCase() : ''
@@ -63,8 +63,6 @@ export default function OrgSettingsPage() {
   const [loading, setLoading] = useState(true)
   useWaitCursor(loading)
   const [error, setError] = useState<string | null>(null)
-
-  const isOwner = hasRole(['owner', 'admin'])
 
   const fetchOrgStatus = useCallback(async () => {
     try {
@@ -139,7 +137,7 @@ export default function OrgSettingsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
           {/* ── Members (always first) ── */}
-          <OrgMembers orgName={orgName} isOwner={isOwner} currentUsername={user?.username} />
+          <OrgMembers orgName={orgName} currentUsername={user?.username} />
 
           {/* ── GKE Audit Log Status ── */}
           {orgStatus && orgStatus.gke_endpoints.length > 0 && (

@@ -67,13 +67,14 @@ function CountCell ({ counts, always }: { counts: Counts | null, always?: boolea
   )
 }
 
-export default function ComponentTable ({ releases, reportScope, disabled, onRemove, selected, onSelect }: {
+export default function ComponentTable ({ releases, reportScope, disabled, onRemove, selected, onSelect, readOnly }: {
   releases: ProductRelease[]
   reportScope: string // query string that scopes the exposure report
   disabled: boolean
   onRemove: (release: ProductRelease) => void
   selected: Set<string> // component names checked for an endpoint
   onSelect: (selected: Set<string>) => void
+  readOnly?: boolean // a Viewer sees the figures but cannot change the stack
 }) {
   const [closed, setClosed] = useState<Set<string>>(new Set()) // organizations
   const [expanded, setExpanded] = useState<Set<string>>(new Set()) // components
@@ -108,7 +109,7 @@ export default function ComponentTable ({ releases, reportScope, disabled, onRem
           <tr className="border-b border-brand-border">
             <th scope="col" className={`${TH} w-8`}>
               <input
-                type="checkbox" aria-label="Select all components" checked={allSelected} disabled={selectable.length === 0}
+                type="checkbox" aria-label="Select all components" checked={allSelected} disabled={readOnly || selectable.length === 0}
                 onChange={() => onSelect(new Set(allSelected ? [] : selectable))}
               />
             </th>
@@ -145,7 +146,7 @@ export default function ComponentTable ({ releases, reportScope, disabled, onRem
                   <React.Fragment key={r.name}>
                     <tr className="border-b border-brand-border hover:bg-brand-bg">
                       <td className={TD}>
-                        {r.available && <input type="checkbox" aria-label={`Select ${r.name}`} checked={selected.has(r.name)} onChange={() => check(r.name)} />}
+                        {r.available && !readOnly && <input type="checkbox" aria-label={`Select ${r.name}`} checked={selected.has(r.name)} onChange={() => check(r.name)} />}
                       </td>
                       <td className={TD}>
                         <div className="flex items-center gap-1">
@@ -182,12 +183,12 @@ export default function ComponentTable ({ releases, reportScope, disabled, onRem
                           </td>
                           )}
                       <td className={`${TD} text-right`}>
-                        <button
+                        {!readOnly && <button
                           type="button" onClick={() => onRemove(r)} disabled={disabled} aria-label={`Remove ${r.name} from this product`} title="Remove from this product"
                           className="inline-flex rounded p-0.5 text-red-700 hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-950/30"
                         >
                           <RemoveCircleOutlinedIcon sx={{ fontSize: 18 }} aria-hidden="true" />
-                        </button>
+                        </button>}
                       </td>
                     </tr>
                     {r.available && isOpen && (

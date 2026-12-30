@@ -16,6 +16,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 import { useTheme } from '@/context/ThemeContext'
+import { canAdminister, roleLabel, roleValue, ROLES } from '@/lib/roles'
 
 import GroupIcon from '@mui/icons-material/Group'
 import PersonAddIcon from '@mui/icons-material/PersonAdd'
@@ -44,13 +45,9 @@ interface PendingInvitation {
 
 interface OrgMembersProps {
   orgName: string
-  /** true when the viewer holds the owner or admin role */
-  isOwner: boolean
   /** the viewer's own username — used to guard self-removal */
   currentUsername?: string
 }
-
-const ROLES = ['viewer', 'editor', 'admin', 'owner'] as const
 
 const getRestEndpoint = async (): Promise<string> => {
   try {
@@ -62,8 +59,11 @@ const getRestEndpoint = async (): Promise<string> => {
   }
 }
 
-export default function OrgMembers({ orgName, isOwner, currentUsername }: OrgMembersProps) {
+export default function OrgMembers({ orgName, currentUsername }: OrgMembersProps) {
   const { isDark } = useTheme()
+  // The viewer's role in this organization, as the server reports it.
+  const [yourRole, setYourRole] = useState('')
+  const isOwner = canAdminister(yourRole)
 
   const [members, setMembers] = useState<OrgMember[]>([])
   const [invitations, setInvitations] = useState<PendingInvitation[]>([])
@@ -104,6 +104,7 @@ export default function OrgMembers({ orgName, isOwner, currentUsername }: OrgMem
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || `Failed to load members (${res.status})`)
       setMembers(data.members || [])
+      setYourRole(data.your_role || '')
       setInvitations(data.invitations || [])
     } catch (err: any) {
       setLoadError(err.message)
@@ -311,21 +312,21 @@ export default function OrgMembers({ orgName, isOwner, currentUsername }: OrgMem
                   {/* Role: select for owners, badge for everyone else */}
                   {isOwner && !isSelf ? (
                     <select
-                      value={m.role}
+                      value={roleValue(m.role)}
                       disabled={actionLoading === `role:${m.username}`}
                       onChange={e => handleRoleChange(m.username, e.target.value)}
                       className="px-2 py-1 rounded-md border text-xs font-medium"
                       style={inputStyle}
                     >
                       {ROLES.map(r => (
-                        <option key={r} value={r}>
-                          {r}
+                        <option key={r.value} value={r.value}>
+                          {r.label}
                         </option>
                       ))}
                     </select>
                   ) : (
                     <span className={`text-xs px-2 py-1 rounded-md font-medium ${roleBadgeClass(m.role)}`}>
-                      {m.role}
+                      {roleLabel(m.role)}
                     </span>
                   )}
 
@@ -425,8 +426,8 @@ export default function OrgMembers({ orgName, isOwner, currentUsername }: OrgMem
                     style={inputStyle}
                   >
                     {ROLES.map(r => (
-                      <option key={r} value={r}>
-                        {r}
+                      <option key={r.value} value={r.value}>
+                        {r.label}
                       </option>
                     ))}
                   </select>

@@ -161,6 +161,8 @@ export default function TopNavigation() {
       } else if (segment === 'organization') {
         label = 'My Software'
         linkPath = '/?view=mine'
+      } else if (segment === 'roles') {
+        label = 'User Roles'
       } else if (segment === 'cve-metrics') {
         label = 'CVE Metrics'
       } else if (segment === 'projects') {

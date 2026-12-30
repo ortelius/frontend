@@ -537,6 +537,12 @@ function ProjectsPageInner() {
                 >
                   Add/View Products
                 </Link>
+                <Link
+                  href="/roles"
+                  className="inline-flex items-center rounded-md bg-brand-nav px-4 py-2 text-sm font-semibold text-white! hover:opacity-90"
+                >
+                  User Roles
+                </Link>
               </div>
             )}
             {view === 'discover' && (
