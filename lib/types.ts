@@ -247,6 +247,7 @@ export interface GetSyncedEndpointsResponse {
 export interface CriticalHighFinding {
   endpoint_name: string
   cve_id: string
+  vuln_id: string
   package: string
   severity_rating: string
   severity_score: number

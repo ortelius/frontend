@@ -277,6 +277,7 @@ export const GET_CRITICAL_HIGH_BY_ENDPOINT = `
     criticalHighByEndpoint(org: $org, names: $names) {
       endpoint_name
       cve_id
+      vuln_id
       package
       severity_rating
       severity_score

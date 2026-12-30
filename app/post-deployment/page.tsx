@@ -18,7 +18,7 @@ import {
   GetReleaseTimelineResponse,
   SyncedEndpoint
 } from '@/lib/types'
-import CriticalHighEndpointTable from '@/components/CriticalHighEndpointTable'
+import CriticalHighEndpointTable, { type UniqueCounts } from '@/components/CriticalHighEndpointTable'
 
 import GppMaybeIcon from '@mui/icons-material/GppMaybe'
 import HubIcon from '@mui/icons-material/Hub'
@@ -63,6 +63,8 @@ function PostDeploymentExposure() {
   const [loading, setLoading] = useState(true)
   useWaitCursor(loading)
   const [error, setError] = useState<string | null>(null)
+  // Worked out by the findings table, which has every vulnerability.
+  const [unique, setUnique] = useState<UniqueCounts | null>(null)
 
   useEffect(() => {
     if (!scope.ready) return
@@ -149,8 +151,6 @@ function PostDeploymentExposure() {
     return () => { cancelled = true }
   }, [scope])
 
-  const totalCritical = endpoints.reduce((s, e) => s + (e.total_vulnerabilities?.critical ?? 0), 0)
-  const totalHigh = endpoints.reduce((s, e) => s + (e.total_vulnerabilities?.high ?? 0), 0)
   const exposedEndpoints = endpoints.filter(e => critHigh(e) > 0)
   const staleEndpoints = endpoints.filter(e => isStale(e.last_sync))
   const netChange = changes.reduce((s, c) => s + (c.delta ?? 0), 0)
@@ -197,9 +197,11 @@ function PostDeploymentExposure() {
           {/* Summary cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Card
-              title="Critical & High on Deployed Endpoints"
-              value={formatNumber(totalCritical + totalHigh)}
-              note={`${formatNumber(totalCritical)} critical · ${formatNumber(totalHigh)} high`}
+              title="Unique Critical & High Deployed"
+              value={unique ? formatNumber(unique.critical + unique.high) : '–'}
+              note={unique
+                ? `${formatNumber(unique.critical)} critical · ${formatNumber(unique.high)} high across all deployed components. Each vulnerability is counted once, however many endpoints or packages have it.`
+                : 'Counted once the list below has loaded'}
               icon={WarningAmberIcon}
               colorClass="text-red-600"
             />
@@ -227,7 +229,7 @@ function PostDeploymentExposure() {
           </div>
 
           {/* Critical & High findings grouped by endpoint (counts, last sync, CVE, package, link) */}
-          <CriticalHighEndpointTable scope={scope} />
+          <CriticalHighEndpointTable scope={scope} onUnique={setUnique} />
 
           {/* Change since the previous release */}
           <div className="bg-brand-card rounded-xl border border-brand-border shadow-sm p-5">

@@ -21,6 +21,12 @@ interface Finding {
   score: number
 }
 
+/** How many different vulnerabilities are deployed, each counted once. */
+export interface UniqueCounts {
+  critical: number
+  high: number
+}
+
 interface EndpointGroup {
   name: string
   type: string
@@ -40,7 +46,10 @@ const isStale = (lastSync: string | null | undefined) => {
   return Date.now() - t > STALE_DAYS * 24 * 60 * 60 * 1000
 }
 
-export default function CriticalHighEndpointTable({ scope }: { scope: ReportScope }) {
+export default function CriticalHighEndpointTable({ scope, onUnique }: {
+  scope: ReportScope
+  onUnique?: (counts: UniqueCounts | null) => void // null while loading
+}) {
   const [groups, setGroups] = useState<EndpointGroup[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -53,6 +62,7 @@ export default function CriticalHighEndpointTable({ scope }: { scope: ReportScop
       try {
         setLoading(true)
         setError(null)
+        onUnique?.(null)
 
         // Two requests regardless of org size: the endpoint list (for the
         // per-endpoint header) and the server-side Critical/High join.
@@ -84,6 +94,9 @@ export default function CriticalHighEndpointTable({ scope }: { scope: ReportScop
         const byName = new Map(collected.map(g => [g.name, g]))
         const seen = new Set<string>()
 
+        // Critical wins when advisories for one vulnerability disagree.
+        const unique = new Map<string, 'critical' | 'high'>()
+
         for (const row of flat.criticalHighByEndpoint || []) {
           const group = byName.get(row.endpoint_name)
           if (!group) continue
@@ -95,6 +108,9 @@ export default function CriticalHighEndpointTable({ scope }: { scope: ReportScop
           const key = `${row.endpoint_name}|${row.cve_id}|${row.package}`
           if (seen.has(key)) continue
           seen.add(key)
+
+          const id = row.vuln_id || row.cve_id
+          if (unique.get(id) !== 'critical') unique.set(id, sev)
 
           group.findings.push({
             cve_id: row.cve_id,
@@ -117,7 +133,11 @@ export default function CriticalHighEndpointTable({ scope }: { scope: ReportScop
           return b.critical + b.high - (a.critical + a.high)
         })
 
-        if (!cancelled) setGroups(collected)
+        if (!cancelled) {
+          setGroups(collected)
+          const critical = [...unique.values()].filter(s => s === 'critical').length
+          onUnique?.({ critical, high: unique.size - critical })
+        }
       } catch (err) {
         console.error('Error loading critical/high summary:', err)
         if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load vulnerabilities')
@@ -128,7 +148,7 @@ export default function CriticalHighEndpointTable({ scope }: { scope: ReportScop
 
     load()
     return () => { cancelled = true }
-  }, [scope])
+  }, [scope, onUnique])
 
   const totalFindings = groups.reduce((s, g) => s + g.findings.length, 0)
   const thClass = 'px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider'
@@ -170,7 +190,7 @@ export default function CriticalHighEndpointTable({ scope }: { scope: ReportScop
                   <td colSpan={4} className="px-4 py-2">
                     <div className="flex items-center gap-3 flex-wrap">
                       <span className="text-sm font-bold text-gray-900">{group.name}</span>
-                      {group.type && (
+                      {group.type && !/^\d+$/.test(group.type) && (
                         <span className="text-xs px-1.5 py-0.5 rounded bg-brand-banner text-brand-link-hover">{group.type}</span>
                       )}
                       <span className="text-xs font-semibold text-sev-critical-solid">{group.critical} critical</span>
