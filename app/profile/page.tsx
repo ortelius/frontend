@@ -631,7 +631,7 @@ export default function ProfilePage() {
                                   onClick={() => { setRepoProvider(p); setSearchResults([]) }}
                                   className={`px-3 py-1.5 capitalize transition-colors ${
                                     repoProvider === p
-                                      ? isDark ? 'bg-blue-700 text-white' : 'bg-brand-solid text-white'
+                                      ? isDark ? 'bg-blue-700 text-white!' : 'bg-brand-solid text-white!'
                                       : isDark ? 'bg-brand-card text-brand-muted hover:text-white' : 'bg-brand-bg text-gray-500 hover:text-gray-800'
                                   }`}
                                 >
@@ -656,7 +656,7 @@ export default function ProfilePage() {
                             <button
                               onClick={searchRepos}
                               disabled={searching || !repoQuery.trim()}
-                              className="px-4 py-1.5 rounded-md bg-brand-solid hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                              className="px-4 py-1.5 rounded-md bg-brand-solid hover:bg-blue-700 disabled:opacity-80 text-white! text-xs font-medium transition-colors"
                             >
                               {searching ? '…' : 'Search'}
                             </button>
@@ -751,6 +751,7 @@ export default function ProfilePage() {
                   )}
 
                   {/* Org list — expandable per row for per-org scanner (PAT) config */}
+                  <p className={`text-xs uppercase font-semibold tracking-wider mb-3 ${labelClass}`}>Organizations you have been invited to</p>
                   {user.orgs && user.orgs.length > 0 ? (
                     <div className="space-y-2">
                       {user.orgs.map((org, idx) => {
@@ -991,11 +992,29 @@ export default function ProfilePage() {
                                         <button
                                           type="submit"
                                           disabled={status === 'saving' || !orgCredToken[org]?.trim()}
-                                          className="px-3 py-1.5 rounded-md bg-brand-solid hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                                          className="px-3 py-1.5 rounded-md bg-brand-solid hover:bg-blue-700 disabled:opacity-80 text-white! text-xs font-medium transition-colors"
                                         >
                                           {status === 'saving' ? 'Saving…' : 'Save Token'}
                                         </button>
                                       </form>
+                                    )}
+
+                                    {isAdmin && (
+                                      <div className={`text-xs space-y-1 ${mutedClass}`}>
+                                        <p className="font-semibold">Permissions the token needs</p>
+                                        {provider === 'github' ? (
+                                          <ul className="list-disc pl-5 space-y-1">
+                                            <li>
+                                              <strong>Fine-grained token (recommended):</strong> set the resource owner to the GitHub organization that owns the repositories, select the repositories to scan, and give read-only access to <strong>Contents</strong>, <strong>Actions</strong> and <strong>Metadata</strong> (added automatically). The GitHub organization may need to approve the token.
+                                            </li>
+                                            <li>
+                                              <strong>Classic token:</strong> select the <code className="font-mono">repo</code> scope. It also allows writing to every repository you can reach, so the fine-grained token is safer.
+                                            </li>
+                                          </ul>
+                                        ) : (
+                                          <p>Select the <code className="font-mono">read_api</code> scope, from an account that can see the projects.</p>
+                                        )}
+                                      </div>
                                     )}
 
                                     {msg && (
@@ -1026,7 +1045,7 @@ export default function ProfilePage() {
                                           <button
                                             onClick={() => handleOrgRepoSearch(org)}
                                             disabled={orgRepoSearching[org] || !orgRepoQuery[org]?.trim()}
-                                            className="px-3 py-1.5 rounded-md bg-brand-solid hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                                            className="px-3 py-1.5 rounded-md bg-brand-solid hover:bg-blue-700 disabled:opacity-80 text-white! text-xs font-medium transition-colors"
                                           >
                                             {orgRepoSearching[org] ? '…' : 'Search'}
                                           </button>
@@ -1129,9 +1148,24 @@ export default function ProfilePage() {
                     </div>
                   ) : (
                     <div className={`p-4 rounded-lg border border-dashed text-center ${isDark ? 'border-brand-border bg-brand-inset' : 'border-brand-border bg-brand-bg'}`}>
-                      <p className={`text-sm ${mutedClass}`}>No organizations assigned</p>
+                      <p className={`text-sm ${mutedClass}`}>You have not been invited to any organizations</p>
                     </div>
                   )}
+
+                  <div className="mt-6">
+                    <p className={`text-xs uppercase font-semibold tracking-wider mb-3 ${labelClass}`}>Organizations you selected to monitor</p>
+                    {monitored.length > 0 ? (
+                      <ul className="rounded-lg border border-brand-border divide-y divide-brand-border">
+                        {monitored.map(({ org }) => (
+                          <li key={org} className="px-3 py-2.5 text-sm">
+                            <Link href={`/organization?org=${encodeURIComponent(org)}`} className="font-medium text-brand-link hover:underline break-all">{org}</Link>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className={`text-sm ${mutedClass}`}>You are not monitoring any organizations.</p>
+                    )}
+                  </div>
 
                   {products.length > 0 && (
                     <div className="mt-6">
@@ -1202,7 +1236,7 @@ export default function ProfilePage() {
                 <button
                   type="submit"
                   disabled={status === 'submitting'}
-                  className="w-full py-2.5 px-4 bg-brand-solid hover:bg-blue-700 text-white font-medium rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-4"
+                  className="w-full py-2.5 px-4 bg-brand-solid hover:bg-blue-700 text-white! font-medium rounded-md transition-colors disabled:opacity-80 disabled:cursor-not-allowed mt-4"
                 >
                   {status === 'submitting' ? 'Updating...' : 'Update Password'}
                 </button>

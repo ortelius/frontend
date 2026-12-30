@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
 import PersonIcon from '@mui/icons-material/Person'
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts'
-import { roleLabel } from '@/lib/roles'
 import LogoutIcon from '@mui/icons-material/Logout'
 
 // Account menu for the header: avatar button that opens a small dropdown with
@@ -63,9 +62,6 @@ export default function UserMenu() {
             {user.email && user.email !== displayName && (
               <div className="text-[12px] text-gray-500 truncate">{user.email}</div>
             )}
-            <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-              {roleLabel(user.role)}
-            </div>
           </div>
           <div className="p-1">
             <button
