@@ -163,7 +163,7 @@ export default function OrgMembers({ orgName, currentUsername }: OrgMembersProps
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed to change role')
-      setActionMessage(`✅ ${data.message}`)
+      setActionMessage(`✅ Role updated: ${username} now has the ${roleLabel(role)} role.`)
       fetchMembers()
     } catch (err: any) {
       setActionMessage(`❌ ${err.message}`)

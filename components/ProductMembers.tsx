@@ -20,6 +20,7 @@ export default function ProductMembers ({ productKey, role, onLeave }: {
   const [inviteRole, setInviteRole] = useState('viewer')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState('')
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : 'Request failed')
 
@@ -34,10 +35,14 @@ export default function ProductMembers ({ productKey, role, onLeave }: {
   const change = async (name: string, newRole: string) => {
     setBusy(true)
     setError(null)
+    setNotice('')
+    // Only a change to someone already listed, not an invitation or removal.
+    const changed = newRole !== '' && members?.some(m => m.username === name)
     try {
       const list = await setProductMember(productKey, name, newRole)
       if (newRole === '' && name === user?.username) onLeave()
       else setMembers(list)
+      if (changed) setNotice(`Role updated: ${name} now has the ${roleLabel(newRole)} role.`)
       return true
     } catch (e) {
       fail(e)
@@ -55,6 +60,7 @@ export default function ProductMembers ({ productKey, role, onLeave }: {
   return (
     <div className="space-y-3">
       {error && <p role="alert" className="bg-sev-critical-bg text-sev-critical-text p-3 rounded-lg text-sm">{error}</p>}
+      {notice && <p role="status" className="rounded-lg border border-green-600/40 bg-green-600/10 p-3 text-sm text-brand-text">✅ {notice}</p>}
       {!members && !error && <p role="status" className="text-sm text-brand-muted">Beaming up members…</p>}
 
       <ul className="divide-y divide-brand-border">
