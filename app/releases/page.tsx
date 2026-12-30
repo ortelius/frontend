@@ -6,6 +6,7 @@ import ProductBackLink from '@/components/ProductBackLink'
 import OrgBackLink from '@/components/OrgBackLink'
 import ReportNav from '@/components/ReportNav'
 import SearchResults from '@/components/SearchResults'
+import { useShowDeployments } from '@/context/DeploymentsContext'
 import { useReportScope } from '@/lib/reportScope'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
 
@@ -30,8 +31,9 @@ function ReleasesAndDeploymentsContent() {
 
   // The Group by toggle lives in the URL (?group=endpoint) so a detail page's
   // breadcrumb, a bookmark or a shared link returns to the same view.
+  const showDeployments = useShowDeployments()
   const groupBy: 'release' | 'endpoint' =
-    searchParams.get('group') === 'endpoint' ? 'endpoint' : 'release'
+    showDeployments && searchParams.get('group') === 'endpoint' ? 'endpoint' : 'release'
 
   // ?product=<key> limits the screen to that product's components.
   const scope = useReportScope()
@@ -56,7 +58,8 @@ function ReleasesAndDeploymentsContent() {
       category={groupBy === 'release' ? 'all' : 'image'}
       filters={NO_FILTERS}
       groupBy={groupBy}
-      onGroupByChange={handleGroupByChange}
+      // Without endpoints there is nothing to group by.
+      onGroupByChange={showDeployments ? handleGroupByChange : undefined}
       product={product}
     />
   )
@@ -65,7 +68,7 @@ function ReleasesAndDeploymentsContent() {
       <div className="flex flex-col flex-1 min-w-0 overflow-y-auto bg-brand-bg">
         <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-4">
           <OrgBackLink org={scope.org} />
-          <ReportNav current="/releases" />
+          <ReportNav current="/releases" org={scope.org} />
         </div>
         {results}
       </div>

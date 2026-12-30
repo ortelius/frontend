@@ -7,6 +7,9 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import ComponentCard from '@/components/ComponentCard'
 import MySoftwareBackLink from '@/components/MySoftwareBackLink'
+import PostDeploymentLink from '@/components/PostDeploymentLink'
+import { anyDeployed } from '@/components/ReportNav'
+import { useShowDeployments } from '@/context/DeploymentsContext'
 import { useAuth } from '@/context/AuthContext'
 import { useOrg } from '@/context/OrgContext'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
@@ -21,6 +24,7 @@ function OrganizationContent () {
   // all=1 marks an organization outside My Software, which the report needs to know.
   const reportScope = `org=${encodeURIComponent(org)}${params.get('all') === '1' ? '&all=1' : ''}`
   const { isLoading: authLoading } = useAuth()
+  const showDeployments = useShowDeployments()
   const { setSelectedOrg } = useOrg()
   const [loaded, setLoaded] = useState<{ org: string, releases: ProductRelease[] }>()
   const [error, setError] = useState<string | null>(null)
@@ -52,11 +56,9 @@ function OrganizationContent () {
           {org && (
             <div className="ml-auto flex flex-wrap justify-end gap-2">
               <Link href="/releases" onClick={select} className={HEADER_BUTTON}>
-                Published Releases and Deployments
+                {showDeployments ? 'Published Releases and Deployments' : 'Published Releases'}
               </Link>
-              <Link href="/post-deployment" onClick={select} className={HEADER_BUTTON}>
-                Post-Deployment CVE Exposure
-              </Link>
+              {showDeployments && <PostDeploymentLink href="/post-deployment" onClick={select} className={HEADER_BUTTON} deployed={!releases || anyDeployed(releases)} />}
               <Link href={`/vulnerability-exposure-index?${reportScope}`} className={HEADER_BUTTON}>
                 Open Source CVE Exposure
               </Link>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useShowDeployments } from '@/context/DeploymentsContext'
 import { useWaitCursor } from '@/context/WaitCursorContext'
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
@@ -116,6 +117,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
   const router = useRouter()
   const isCombined = onGroupByChange !== undefined
   const { selectedOrg } = useOrg()
+  const showDeployments = useShowDeployments()
   
   const [results, setResults] = useState<ImageData[]>([])
   const [releaseSearchIndex, setReleaseSearchIndex] = useState<{
@@ -172,9 +174,10 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
               GET_AFFECTED_RELEASES,
               { severity: 'NONE', limit: 1000, org: orgParam }
             )
-            const imageData = transformAffectedReleasesToImageData(releasesResponse.affectedReleases)
-            setResults(imageData)
-            setReleaseSearchIndex(buildReleaseSearchIndex(releasesResponse.affectedReleases))
+            const names = product && new Set(product.components)
+            const listed = releasesResponse.affectedReleases.filter(r => !names || names.has(r.release_name))
+            setResults(transformAffectedReleasesToImageData(listed))
+            setReleaseSearchIndex(buildReleaseSearchIndex(listed))
             break
 
           case 'image':
@@ -915,14 +918,14 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                     <span className="text-gray-500">Dependencies</span>
                     <span className="font-semibold text-gray-900">{result.dependency_count}</span>
                   </div>
-                  <div className="flex flex-col">
+                  {showDeployments && <div className="flex flex-col">
                     <span className="text-gray-500">{isCombined ? 'Deployed To' : 'Endpoints'}</span>
                     <span className="font-semibold text-gray-900">
                       {isCombined
                         ? new Set((endpointsByRelease.get(result.name) ?? []).map(d => d.endpoint.endpoint_name)).size
                         : result.syncedEndpoints}
                     </span>
-                  </div>
+                  </div>}
                 </div>
 
                 {(result.criticalCves?.length ?? 0) > 0 && (() => {

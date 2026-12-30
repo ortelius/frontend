@@ -7,6 +7,8 @@ import { useTheme } from '@/context/ThemeContext'
 import { useSidebar } from '@/context/SidebarContext'
 import { useOrg } from '@/context/OrgContext'
 import { useAuth } from '@/context/AuthContext'
+import { useShowDeployments } from '@/context/DeploymentsContext'
+import { useMember } from '@/lib/useMember'
 import { useExport } from '@/context/ExportContext'
 import UserMenu from '@/components/UserMenu'
 
@@ -38,18 +40,18 @@ function HideOnProduct ({ children }: { children: React.ReactNode }) {
 function SoftwareNavLinks () {
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const { user } = useAuth()
+  const { isMember } = useMember()
   // A screen with a back button to My Software or My Products belongs to it.
   // Reports scoped to a product count as My Products.
   const underProducts = pathname === '/products' || searchParams.has('product')
   const underMine = ['/organization', '/suggested-organizations', '/releases', '/post-deployment', '/cve-metrics', '/vulnerability-exposure-index'].includes(pathname) ||
     pathname.startsWith('/release/') || pathname.startsWith('/endpoint/')
-  // Signed-out visitors only have the catalog, whatever the URL says.
+  // Without an organization there is only the catalog, whatever the URL says.
   const view = underProducts ? 'products'
-    : underMine ? (user ? 'mine' : 'discover')
-      : pathname !== '/' ? null : !user || searchParams.get('view') === 'discover' ? 'discover' : 'mine'
+    : underMine ? (isMember ? 'mine' : 'discover')
+      : pathname !== '/' ? null : !isMember || searchParams.get('view') === 'discover' ? 'discover' : 'mine'
   const links = [
-    ...(user ? [
+    ...(isMember ? [
       { id: 'mine', label: 'My Software', href: '/?view=mine', icon: LayersIcon },
       { id: 'products', label: 'My Products', href: '/products', icon: WidgetsIcon },
     ] : []),
@@ -85,6 +87,8 @@ export default function TopNavigation() {
   const { toggleSidebar, sidebarToggleHidden } = useSidebar()
   const { selectedOrg } = useOrg()
   const { toggleExportMode } = useExport()
+  const showDeployments = useShowDeployments()
+  const releasesLabel = showDeployments ? 'Published Releases and Deployments' : 'Published Releases'
   const { user, isLoading } = useAuth() // Added auth hook
 
   // Invitation/account-activation flow — suppress breadcrumbs and the
@@ -118,6 +122,7 @@ export default function TopNavigation() {
   const CLICKABLE_LABELS = new Set([
     'Post-Deployment CVE Exposure',
     'Published Releases and Deployments',
+    'Published Releases',
     'Mitigations',
     'Vulnerabilities',
     'Organizations',
@@ -146,7 +151,7 @@ export default function TopNavigation() {
       if (segment === 'dashboard' || segment === 'post-deployment') {
         return
       } else if (segment === 'endpoints' || segment === 'releases') {
-        label = 'Published Releases and Deployments'
+        label = releasesLabel
         linkPath = '/releases'
       } else if (segment === 'suggested-organizations') {
         label = 'Suggested Organizations'
@@ -165,10 +170,10 @@ export default function TopNavigation() {
       } else if (segment === 'vulnerabilities') {
         label = 'Vulnerabilities'
       } else if (segment === 'endpoint') {
-        label = 'Published Releases and Deployments'
+        label = releasesLabel
         linkPath = '/releases?group=endpoint'
       } else if (segment === 'release') {
-        label = 'Published Releases and Deployments'
+        label = releasesLabel
         linkPath = '/releases'
       } else if (segment === 'vulnerability') {
         label = 'Vulnerabilities'

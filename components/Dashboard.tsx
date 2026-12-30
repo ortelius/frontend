@@ -13,6 +13,7 @@ import {
   Bar,
   Legend
 } from 'recharts'
+import { useShowDeployments } from '@/context/DeploymentsContext'
 import type { ReportScope } from '@/lib/reportScope'
 
 import {
@@ -285,7 +286,10 @@ export default function Dashboard({ embedded = false, scope }: { embedded?: bool
   // Auto-defaults to 'released' once we know there are no synced endpoints, so
   // projects like curl/jenkins (released but never deployed by maintainers) don't
   // just show a wall of misleading zeros.
-  const [viewMode, setViewMode] = useState<'deployed' | 'released'>('deployed')
+  const showDeployments = useShowDeployments()
+  const [selectedMode, setViewMode] = useState<'deployed' | 'released'>('deployed')
+  // Without deployments only the release-based figures apply.
+  const viewMode = showDeployments ? selectedMode : 'released'
   const [viewModeTouched, setViewModeTouched] = useState(false)
 
   // 1. Fetch Metrics (MTTR) - Depends on the report scope
@@ -472,7 +476,7 @@ export default function Dashboard({ embedded = false, scope }: { embedded?: bool
           )}
 
           <div className={`flex items-center gap-3 ${embedded ? '' : 'mt-2'}`}>
-            <div className="inline-flex items-center gap-1 bg-brand-bg border border-brand-border rounded-lg p-1">
+            {showDeployments && <div className="inline-flex items-center gap-1 bg-brand-bg border border-brand-border rounded-lg p-1">
               <button
                 onClick={() => handleViewModeChange('deployed')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${viewMode === 'deployed' ? 'bg-brand-card text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
@@ -487,7 +491,7 @@ export default function Dashboard({ embedded = false, scope }: { embedded?: bool
                 <TimerIcon style={{ fontSize: 14 }} />
                 Published
               </button>
-            </div>
+            </div>}
 
             <span className="px-2 py-0.5 bg-brand-banner text-brand-link-hover rounded text-xs font-semibold border border-brand-border">Rolling 180 Days</span>
             
@@ -530,14 +534,14 @@ export default function Dashboard({ embedded = false, scope }: { embedded?: bool
                 </div>
                 
                 <div className="mt-3 pt-2 border-t border-brand-border text-[10px] text-gray-400 italic">
-                  Per NIST SP 800-40 Rev. 4. Clock starts at first detection on a deployed endpoint.
+                  Per NIST SP 800-40 Rev. 4. Clock starts at first detection{showDeployments ? ' on a deployed endpoint' : ''}.
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {noDeployedEndpoints && (
+        {showDeployments && noDeployedEndpoints && (
           <div className="flex items-center gap-2 -mt-4 text-xs text-gray-500 bg-brand-banner border border-brand-border rounded-lg px-3 py-2">
             <WarningAmberIcon style={{ fontSize: 14 }} className="text-brand-link" />
             <span>
@@ -591,7 +595,7 @@ export default function Dashboard({ embedded = false, scope }: { embedded?: bool
               compliance={<a href="#nist-800-218-rv1" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-218 RV.1</a>}
               tooltip={
                 <span>
-                  Currently open vulnerabilities present in published releases, regardless of whether any release has been deployed.<br/>
+                  Currently open vulnerabilities present in published releases{showDeployments ? ', regardless of whether any release has been deployed' : ''}.<br/>
                   <strong>Calculation:</strong> Total New CVEs − Total Fixed CVEs, within the rolling 180-day window.
                 </span>
               }
@@ -624,7 +628,7 @@ export default function Dashboard({ embedded = false, scope }: { embedded?: bool
               compliance={<><a href="#nist-800-218-rv2" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-218 RV.2</a><br/><a href="#nist-800-53-si2" className="text-brand-link underline hover:text-brand-link-hover">NIST 800-53 SI-2</a></>}
               tooltip={
                 <span>
-                  Mean Time To Remediate clocked from the release a CVE was first introduced in, independent of whether it was ever deployed.<br/>
+                  Mean Time To Remediate clocked from the release a CVE was first introduced in{showDeployments ? ', independent of whether it was ever deployed' : ''}.<br/>
                   <strong>Calculation:</strong> Σ(<em>Fix Date</em> - <em>First Introduced Date</em>) / Total Fixed CVEs.<br/>
                   Clock starts at <em>root_introduced_at</em> — the release where the CVE first appeared.
                 </span>
@@ -659,7 +663,7 @@ export default function Dashboard({ embedded = false, scope }: { embedded?: bool
               <span>
                 Percentage of open CVEs exceeding their severity-based SLA.<br/>
                 <strong>Calculation:</strong> (Count of Open CVEs &gt; SLA Days / Total Open CVEs) * 100.<br/>
-                {viewMode === 'released' && <span>Clock basis: release date (<em>root_introduced_at</em>), since no endpoints are deployed for this project.</span>}
+                {showDeployments && viewMode === 'released' && <span>Clock basis: release date (<em>root_introduced_at</em>), since no endpoints are deployed for this project.</span>}
               </span>
             }
           />
@@ -918,7 +922,7 @@ export default function Dashboard({ embedded = false, scope }: { embedded?: bool
                 }
               />
 
-              <ExecutiveCard
+              {showDeployments && <ExecutiveCard
                 title="Shift-Left Success"
                 value={executive_summary.total_new_cves > 0 
                        ? ((1 - (executive_summary.post_deployment_cves / executive_summary.total_new_cves)) * 100).toFixed(1) + '%'
@@ -939,7 +943,7 @@ export default function Dashboard({ embedded = false, scope }: { embedded?: bool
                     </div>
                   </div>
                 }
-              />
+              />}
 
               <ExecutiveCard
                 title="SLA Burn Rate"
@@ -1181,8 +1185,10 @@ export default function Dashboard({ embedded = false, scope }: { embedded?: bool
                   </h4>
                   <p className="text-sm text-gray-700 mt-3"><strong>Dashboard Implementation:</strong></p>
                   <ul className="list-disc list-inside text-sm text-gray-600 space-y-1 ml-2">
-                    <li><strong>MTTR (Post-Deploy):</strong> Tracks remediation time specifically for runtime container vulnerabilities</li>
-                    <li><strong>Post-Deploy CVE Monitoring:</strong> Identifies vulnerabilities in deployed container environments</li>
+                    {showDeployments ? <>
+                      <li><strong>MTTR (Post-Deploy):</strong> Tracks remediation time specifically for runtime container vulnerabilities</li>
+                      <li><strong>Post-Deploy CVE Monitoring:</strong> Identifies vulnerabilities in deployed container environments</li>
+                    </> : <li>Release-based vulnerability tracking</li>}
                   </ul>
                 </div>
               </div>
@@ -1222,7 +1228,7 @@ export default function Dashboard({ embedded = false, scope }: { embedded?: bool
                   <p className="text-sm text-gray-700 mt-3"><strong>Dashboard Implementation:</strong></p>
                   <ul className="list-disc list-inside text-sm text-gray-600 space-y-1 ml-2">
                     <li><strong>Total New CVEs:</strong> Tracks ongoing vulnerability identification within 180-day rolling window</li>
-                    <li><strong>Post-Deploy CVEs:</strong> Monitors vulnerabilities discovered in deployed systems (continuous monitoring)</li>
+                    {showDeployments && <li><strong>Post-Deploy CVEs:</strong> Monitors vulnerabilities discovered in deployed systems (continuous monitoring)</li>}
                     <li><strong>Vulnerability Trend (Small Multiples):</strong> Visualizes detection over time with each severity on its own axis — critical CVEs at 1–2 count remain fully visible alongside high/medium/low counts in the hundreds</li>
                   </ul>
                 </div>
@@ -1242,8 +1248,8 @@ export default function Dashboard({ embedded = false, scope }: { embedded?: bool
                   </ul>
                   <p className="text-sm text-gray-700 mt-3"><strong>Dashboard Implementation:</strong></p>
                   <ul className="list-disc list-inside text-sm text-gray-600 space-y-1 ml-2">
-                    <li><strong>MTTR (Pre + Post Deploy):</strong> Measures average time to remediate all endpoint CVEs (180-day window)</li>
-                    <li><strong>MTTR (Post-Deploy):</strong> Tracks remediation time for mission-critical post-deployment vulnerabilities</li>
+                    {showDeployments && <li><strong>MTTR (Pre + Post Deploy):</strong> Measures average time to remediate all endpoint CVEs (180-day window)</li>}
+                    {showDeployments && <li><strong>MTTR (Post-Deploy):</strong> Tracks remediation time for mission-critical post-deployment vulnerabilities</li>}
                     <li><strong>% Fixed in SLA:</strong> Demonstrates adherence to severity-based remediation timelines</li>
                     <li><strong>% Open &gt; SLA:</strong> Identifies at-risk vulnerabilities exceeding SLA thresholds</li>
                     <li><strong>Severity Breakdown Table:</strong> Prioritizes vulnerabilities by severity with corresponding SLAs</li>

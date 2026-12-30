@@ -6,7 +6,9 @@ import { useSearchParams } from 'next/navigation'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ComponentTable from '@/components/ComponentTable'
 import EndpointMapper from '@/components/EndpointMapper'
+import PostDeploymentLink from '@/components/PostDeploymentLink'
 import ProductList from '@/components/ProductList'
+import { anyDeployed } from '@/components/ReportNav'
 import SuggestedReleases from '@/components/SuggestedReleases'
 import { useAuth } from '@/context/AuthContext'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
@@ -157,9 +159,7 @@ function ProductDetail ({ id }: { id: string }) {
               <Link href={`/releases?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
                 Published Releases and Deployments
               </Link>
-              <Link href={`/post-deployment?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
-                Post-Deployment CVE Exposure
-              </Link>
+              <PostDeploymentLink href={`/post-deployment?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON} deployed={anyDeployed(product.releases)} />
               <Link href={`/cve-metrics?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
                 CVE Metrics
               </Link>

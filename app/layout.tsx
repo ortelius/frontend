@@ -8,14 +8,15 @@ import { AuthProvider } from '@/context/AuthContext'
 import { WaitCursorProvider } from '@/context/WaitCursorContext'
 import ExportManager from '@/components/ExportManager'
 import TopNavigation from '@/components/TopNavigation'
+import { DeploymentsProvider } from '@/context/DeploymentsContext'
 import './globals.css'
 
 export const metadata: Metadata = {
   title: {
-    default: 'Ortelius - Post-Deployment Vulnerability Dashboard',
+    default: 'Ortelius - Vulnerability Dashboard',
     template: '%s | Ortelius'
   },
-  description: 'Track and manage open-source vulnerabilities across deployed endpoints and releases.',
+  description: 'Track and manage open-source vulnerabilities in the software you depend on.',
 }
 
 export const viewport = {
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <ExportProvider>
               <OrgProvider>
                 <SidebarProvider>
+                  <DeploymentsProvider>
                   <div className="flex flex-col h-screen">
                     <TopNavigation />
                     <div className="flex flex-1 min-h-0">
@@ -72,6 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       {children}
                     </div>
                   </div>
+                  </DeploymentsProvider>
                 </SidebarProvider>
               </OrgProvider>
             </ExportProvider>

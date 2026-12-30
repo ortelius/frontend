@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import ExposureSummary, { formatCount, pluralize, type ExposureData } from '@/components/ExposureSummary'
+import { useShowDeployments } from '@/context/DeploymentsContext'
 import { LATEST, type ProductRelease } from '@/lib/products'
 
 /** The vulnerability summary figures of one release. */
@@ -28,6 +29,7 @@ export default function ComponentCard ({ release, reportScope, linkLabel }: {
   linkLabel?: string // label of the card's main button
 }) {
   const [logoFailed, setLogoFailed] = useState(false)
+  const showDeployments = useShowDeployments()
   const { name, available, pending } = release
   const org = release.org ?? (pending ? name.split('/')[0] : undefined)
   const version = release.resolved_version ?? release.version
@@ -49,7 +51,7 @@ export default function ComponentCard ({ release, reportScope, linkLabel }: {
           </h3>
           <p className="text-sm text-brand-muted break-all">
             {available
-              ? `${version}${release.version === LATEST ? ' (latest)' : ' (pinned)'} · ${formatCount(endpoints)} live ${pluralize(endpoints, 'endpoint', 'endpoints')}`
+              ? `${version}${release.version === LATEST ? ' (latest)' : ' (pinned)'}${showDeployments ? ` · ${formatCount(endpoints)} live ${pluralize(endpoints, 'endpoint', 'endpoints')}` : ''}`
               : pending ? 'Awaiting first scan' : `${release.version} is no longer available`}
           </p>
         </div>

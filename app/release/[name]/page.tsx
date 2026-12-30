@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react'
 // --- Component Imports ---
 import Sidebar from '@/components/Sidebar'
 import SyncedEndpoints from '@/components/SyncedEndpoints'
+import { useShowDeployments } from '@/context/DeploymentsContext'
 import { graphqlQuery, GET_RELEASE, GET_RELEASE_TIMELINE } from '@/lib/graphql'
 import { GetReleaseResponse, Release, ReleaseTimelineEntry, GetReleaseTimelineResponse } from '@/lib/types'
 import { getRelativeTime } from '@/lib/dataTransform'
@@ -68,6 +69,7 @@ export default function ReleaseVersionDetailPage() {
   useWaitCursor(loading)
   const [error, setError] = useState<string | null>(null)
   const [isEndpointsModalOpen, setIsEndpointsModalOpen] = useState(false)
+  const showDeployments = useShowDeployments()
   const [timeline, setTimeline] = useState<ReleaseTimelineEntry[]>([])
   const [timelineLoading, setTimelineLoading] = useState(false)
   const [exportingPdf, setExportingPdf] = useState(false)
@@ -490,14 +492,14 @@ export default function ReleaseVersionDetailPage() {
                   style={{ display: 'none', position: 'fixed', zIndex: 9999, width: '480px' }}
                   className="bg-brand-card border border-brand-border rounded-lg shadow-lg overflow-hidden"
                 >
-                  <div className="grid text-xs font-medium text-gray-500 bg-brand-bg border-b border-brand-border px-3 py-2" style={{ gridTemplateColumns: '1fr 72px 36px 36px 36px 36px 52px' }}>
+                  <div className="grid text-xs font-medium text-gray-500 bg-brand-bg border-b border-brand-border px-3 py-2" style={{ gridTemplateColumns: showDeployments ? '1fr 72px 36px 36px 36px 36px 52px' : '1fr 72px 36px 36px 36px 36px' }}>
                     <span>Version</span>
                     <span>Built</span>
                     <span className="text-sev-critical-solid text-center">Crit</span>
                     <span className="text-orange-500 text-center">High</span>
                     <span className="text-sev-medium-solid text-center">Med</span>
                     <span className="text-brand-link text-center">Low</span>
-                    <span className="text-right">Endpoints</span>
+                    {showDeployments && <span className="text-right">Endpoints</span>}
                   </div>
                   <div className="overflow-y-auto" style={{ maxHeight: '320px' }}>
                     {timeline.map((entry) => {
@@ -511,7 +513,7 @@ export default function ReleaseVersionDetailPage() {
                             if (el) el.style.display = 'none'
                           }}
                           className={`grid items-center px-3 py-2 cursor-pointer text-xs border-b border-gray-50 transition-colors ${isSelected ? 'bg-brand-banner' : 'hover:bg-brand-bg'}`}
-                          style={{ gridTemplateColumns: '1fr 72px 36px 36px 36px 36px 52px' }}
+                          style={{ gridTemplateColumns: showDeployments ? '1fr 72px 36px 36px 36px 36px 52px' : '1fr 72px 36px 36px 36px 36px' }}
                         >
                           <span className="flex items-center gap-1.5 font-medium truncate pr-2" style={{ color: isSelected ? 'var(--color-brand-link)' : 'inherit' }}>
                             {isSelected && <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--color-brand-link)', flexShrink: 0 }} />}
@@ -525,7 +527,7 @@ export default function ReleaseVersionDetailPage() {
                           <span className={`text-center font-medium ${entry.high_count > 0 ? 'text-orange-500' : 'text-gray-300'}`}>{entry.high_count || '-'}</span>
                           <span className={`text-center font-medium ${entry.medium_count > 0 ? 'text-sev-medium-solid' : 'text-gray-300'}`}>{entry.medium_count || '-'}</span>
                           <span className={`text-center font-medium ${entry.low_count > 0 ? 'text-brand-link' : 'text-gray-300'}`}>{entry.low_count || '-'}</span>
-                          <span className="text-right text-gray-500">{entry.endpoint_count}</span>
+                          {showDeployments && <span className="text-right text-gray-500">{entry.endpoint_count}</span>}
                         </div>
                       )
                     })}
@@ -548,7 +550,7 @@ export default function ReleaseVersionDetailPage() {
 
 
           {/* SUMMARY GRID - ADDED export-card */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-center bg-brand-card p-4 rounded-lg border border-brand-border shadow-sm export-card">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-center bg-brand-card p-4 rounded-lg border border-brand-border shadow-sm export-card" style={showDeployments ? undefined : { gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
             <div>
               <p className="text-xs text-gray-600 flex justify-center items-center gap-1">
                 <ThreatIntelligence size={16} color="rgb(185, 28, 28)" />
@@ -560,10 +562,10 @@ export default function ReleaseVersionDetailPage() {
               <p className="text-xs text-gray-600 flex justify-center items-center gap-1"><SecurityIcon sx={{ width: 16, height: 16, color: 'rgb(22, 163, 74)' }} /> OpenSSF Score</p>
               <p className="font-medium text-lg text-gray-900">{openssfScore}</p>
             </div>
-            <div>
+            {showDeployments && <div>
               <p className="text-xs text-gray-600 flex justify-center items-center gap-1"><LinkIcon sx={{ width: 16, height: 16, color: 'rgb(37, 99, 235)' }} /> Deployment Endpoints</p>
               <p className="font-medium text-lg text-gray-900">{syncedEndpoints}</p>
-            </div>
+            </div>}
             <div>
               <p className="text-xs text-gray-600 flex justify-center items-center gap-1"><Inventory2Icon sx={{ width: 16, height: 16, color: 'rgb(107, 114, 128)' }} /> Packages</p>
               <p className="font-medium text-lg text-gray-900">{dependencyCount}</p>
@@ -585,7 +587,7 @@ export default function ReleaseVersionDetailPage() {
           </div>
 
           {/* SYNCED ENDPOINTS SECTION - ADDED export-card */}
-          <section className="mt-6 p-4 border rounded-lg bg-brand-card shadow-sm export-card">
+          {showDeployments && <section className="mt-6 p-4 border rounded-lg bg-brand-card shadow-sm export-card">
             <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
               <LinkIcon sx={{ width: 20, height: 20, color: 'rgb(37, 99, 235)' }} /> 
               Deployment Endpoints ({syncedEndpointsList.length})
@@ -634,7 +636,7 @@ export default function ReleaseVersionDetailPage() {
                 </tbody>
               </table>
             </div>
-          </section>
+          </section>}
 
           {/* VULNERABILITY TABLE - ADDED export-card */}
           <div className="overflow-auto border rounded-lg max-h-96 bg-brand-card export-card"> 

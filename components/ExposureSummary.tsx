@@ -1,6 +1,9 @@
+'use client'
+
 // The vulnerability summary shown on a software card, shared by the
 // organization cards and the product component cards.
 
+import { useShowDeployments } from '@/context/DeploymentsContext'
 import React from 'react'
 import Link from 'next/link'
 import TaskAltIcon from '@mui/icons-material/TaskAlt'
@@ -96,6 +99,7 @@ export default function ExposureSummary ({ data, exposureHref, openSubtitle = 'A
   // Post-deployment figures (data.post_deployment) need synced endpoints, so
   // they are missing for open-source projects; those rows show "–" or fall back
   // to the since-publish figures, which only need the release's build date.
+  const showDeployments = useShowDeployments()
   const pd = data.post_deployment
   const hasPD = pd != null
   const deployCount = pd?.new_total ?? 0
@@ -109,7 +113,7 @@ export default function ExposureSummary ({ data, exposureHref, openSubtitle = 'A
     : []
   const sp = data.since_publish
   const hasSince = sp != null
-  const lastPublished = pd?.last_deployment ?? sp?.last_published
+  const lastPublished = (showDeployments ? pd?.last_deployment : undefined) ?? sp?.last_published
   const oldestUnresolvedDays = pd?.oldest_unresolved_days ?? sp?.oldest_unresolved_days
   const sinceCount = sp?.new_total ?? 0
   const sinceSegments = hasSince
@@ -154,7 +158,7 @@ export default function ExposureSummary ({ data, exposureHref, openSubtitle = 'A
         <p className="text-xs font-semibold tracking-wide uppercase text-gray-500 dark:text-brand-muted mb-3">
           Vulnerability Summary
         </p>
-        <ExposureBlock
+        {showDeployments && <ExposureBlock
           title="Post-Deployment Vulnerabilities"
           count={deployCount}
           segments={deploySegments}
@@ -162,8 +166,8 @@ export default function ExposureSummary ({ data, exposureHref, openSubtitle = 'A
           emptyText="No new vulnerabilities since deployment"
           unavailableText="No deployments synced yet"
           labelClass={labelClass}
-        />
-        <div className="mt-5">
+        />}
+        <div className={showDeployments ? 'mt-5' : ''}>
           <ExposureBlock
             title="Post-Published Release Vulnerabilities"
             count={sinceCount}
@@ -189,21 +193,21 @@ export default function ExposureSummary ({ data, exposureHref, openSubtitle = 'A
       </div>
 
       {/* ── Exploited / impacted / fixable ── */}
-      <div className={`grid grid-cols-3 gap-3 py-4 ${dividerClass}`}>
+      <div className={`grid ${showDeployments ? 'grid-cols-3' : 'grid-cols-2'} gap-3 py-4 ${dividerClass}`}>
         <div title="Vulnerabilities on CISA's Known Exploited Vulnerabilities list">
           <p className={labelClass}>Known exploited</p>
           <p className="text-2xl font-medium tabular-nums text-red-600 dark:text-red-500">
             {numberOrDash(pd?.known_exploited)}
           </p>
         </div>
-        <div title="Deployment endpoints affected by newly reported vulnerabilities">
+        {showDeployments && <div title="Deployment endpoints affected by newly reported vulnerabilities">
           <p className={labelClass}>Impacted endpoints</p>
           <p className="text-2xl font-medium tabular-nums text-gray-900 dark:text-[#f0f6fc]">
             {pd?.impacted_endpoints == null
               ? dash
               : `${formatCount(pd.impacted_endpoints)} of ${formatCount(data.synced_endpoint_count)}`}
           </p>
-        </div>
+        </div>}
         <div title="Vulnerabilities that have a fixed version available">
           <p className={labelClass}>Fixes available</p>
           <p className="text-2xl font-medium tabular-nums text-green-600 dark:text-green-500">
@@ -215,7 +219,7 @@ export default function ExposureSummary ({ data, exposureHref, openSubtitle = 'A
       {/* ── Detail rows ── */}
       <div className={`py-3 space-y-3 ${dividerClass}`}>
         <div className="flex items-center justify-between gap-3">
-          <span className={labelClass}>Last Deployment or Publish</span>
+          <span className={labelClass}>{showDeployments ? 'Last Deployment or Publish' : 'Last Publish'}</span>
           <span className={valueClass}>{lastPublished ? getRelativeTime(lastPublished) : dash}</span>
         </div>
         <div className="flex items-center justify-between gap-3">

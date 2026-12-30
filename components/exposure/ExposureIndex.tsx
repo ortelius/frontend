@@ -17,6 +17,8 @@ import {
   fetchExposureOptions, fetchExposureReport, fmtDays, fmtHours, fmtInt, fmtPct
 } from '@/lib/exposure'
 import { useReportScope } from '@/lib/reportScope'
+import { useShowDeployments } from '@/context/DeploymentsContext'
+import { useMember } from '@/lib/useMember'
 
 function MetricCard ({ title, value, note, help, tone, children }: {
   title: string; value: string; note?: string; help: string; tone?: string; children?: React.ReactNode
@@ -41,7 +43,7 @@ function MetricCard ({ title, value, note, help, tone, children }: {
 
 export default function ExposureIndex () {
   const router = useRouter()
-  const { user, isLoading: authLoading } = useAuth()
+  const { isLoading: authLoading } = useAuth()
   // A card's link preselects ?org= or ?project=. all=1 is for an organization
   // that is not in My Software, so the report has to look at public releases.
   const params = useSearchParams()
@@ -61,38 +63,39 @@ export default function ExposureIndex () {
   const scope = useReportScope()
   const { productKey } = scope
   const scopeReady = !productKey || scope.ready
-  // The report covers My Software only, so nothing is requested until the sign-in check
-  // has finished and a user is signed in.
-  const signedIn = !authLoading && user != null
+  // Visitors and users with no organization have no My Software, so their report covers
+  // public releases. Nothing is requested until the sign-in check has finished.
+  const { isMember } = useMember()
+  const mine = filters.mine && isMember
+  const showDeployments = useShowDeployments()
   const customReady = filters.period !== 'custom' || (filters.start !== '' && filters.end !== '' && filters.start < filters.end)
 
   // Project drop-down: the product's components, or the projects in My Software.
   useEffect(() => {
-    if (!signedIn || !scopeReady) return
+    if (authLoading || !scopeReady) return
     if (scope.names) {
       setOptions({ orgs: [], projects: [...scope.names].sort() })
       return
     }
     let cancelled = false
-    fetchExposureOptions(filters.mine)
+    fetchExposureOptions(mine)
       .then(o => { if (!cancelled) setOptions(o) })
       .catch(e => console.error('Failed to load filter options', e))
     return () => { cancelled = true }
-  }, [filters.mine, signedIn, scope, scopeReady])
+  }, [mine, authLoading, scope, scopeReady])
 
   // One request per filter change.
   useEffect(() => {
-    if (!authLoading && user == null) { setLoading(false); return }
-    if (!customReady || !signedIn || !scopeReady) return
+    if (authLoading || !customReady || !scopeReady) return
     let cancelled = false
     setLoading(true)
     setError(null)
-    fetchExposureReport(filters, scope.names)
+    fetchExposureReport({ ...filters, mine }, scope.names)
       .then(r => { if (!cancelled) { setSummary(r.summary); setCurve(r.curve); setWeekly(r.disclosures.weekly) } })
       .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load the summary') })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [filters, customReady, signedIn, authLoading, user, scope, scopeReady])
+  }, [filters, mine, customReady, authLoading, scope, scopeReady])
 
   const noReleases = summary != null && summary.releases_analyzed === 0
 
@@ -103,7 +106,7 @@ export default function ExposureIndex () {
       <div className="max-w-[1400px] mx-auto px-6 py-6 space-y-6">
         <header className="flex items-center gap-4">
           <button
-            onClick={() => (window.history.length > 1 ? router.back() : router.push('/?view=mine'))}
+            onClick={() => (window.history.length > 1 ? router.back() : router.push(isMember ? '/?view=mine' : '/?view=discover'))}
             className="flex items-center gap-1 text-sm font-medium text-brand-link hover:text-brand-link-hover transition-colors flex-shrink-0"
             aria-label="Go back to previous page"
           >
@@ -112,22 +115,17 @@ export default function ExposureIndex () {
           </button>
           <h1 className="text-2xl font-bold text-brand-text flex items-center gap-3">
             <GppMaybeIcon sx={{ fontSize: 32 }} className="text-brand-link-hover" />
-            <span>New Open Source CVE Exposure for {filters.project || filters.org || (productKey ? scope.label : 'My Software')}</span>
+            <span>New Open Source CVE Exposure for {filters.project || filters.org || (productKey ? scope.label : isMember ? 'My Software' : 'Public Software')}</span>
           </h1>
         </header>
 
         {productKey && !scope.ready && <p role="status" className="text-sm text-brand-muted">{scope.message}</p>}
 
-        {!authLoading && user == null && (
-          <div className="rounded-lg border border-dashed border-brand-border bg-white dark:bg-brand-card px-4 py-6 text-sm text-brand-text-soft">
-            Sign in to see the vulnerability exposure of your software. This report covers My Software only.
-          </div>
-        )}
         {error != null && <div role="alert" className="bg-sev-critical-bg text-sev-critical-text p-4 rounded-lg text-sm">{error}</div>}
         {summary == null && loading && (
           // The UFO wait cursor is fixed at the center of the screen, so the message sits just below it.
           <div role="status" className="fixed left-1/2 -translate-x-1/2 text-center text-brand-text-soft pointer-events-none" style={{ top: 'calc(50% + 52px)' }}>
-            Gathering and counting new CVEs since last publish/deployment.
+            Gathering and counting new CVEs since last {showDeployments ? 'publish/deployment' : 'publish'}.
           </div>
         )}
 
@@ -139,18 +137,18 @@ export default function ExposureIndex () {
                 No analyzable releases match these filters. A release needs a publication date and an SBOM to be included.
               </p>
             )}
-            <section aria-label="Since the latest release and deployment" className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <section aria-label={showDeployments ? 'Since the latest release and deployment' : 'Since the latest release'} className={`grid grid-cols-1 ${showDeployments ? 'md:grid-cols-2' : ''} gap-4 mb-4`}>
               <MetricCard title="CVEs Since Last Published Release" value={fmtInt(summary.cves_since_last_release)} tone="text-sev-high-solid"
                 note={`Latest release of ${fmtInt(summary.last_release_projects)} projects`}
                 help="Unique CVEs disclosed after the publication date of each project's most recent release, that affect that release. Counted up to today, so the reporting period does not apply. The same vulnerability published under several ids (GHSA, PYSEC, CVE) counts once.">
                 <ProjectBreakdown label="Projects with new CVEs" projects={summary.last_release_breakdown ?? []} />
               </MetricCard>
-              <MetricCard title="CVEs Since Last Deployment"
+              {showDeployments && <MetricCard title="CVEs Since Last Deployment"
                 value={summary.cves_since_last_deployment == null ? '–' : fmtInt(summary.cves_since_last_deployment)} tone="text-sev-high-solid"
                 note={summary.cves_since_last_deployment == null ? 'No deployments tracked' : `Latest deployment of ${fmtInt(summary.last_deployment_projects)} projects`}
                 help="Unique CVEs disclosed after each project's most recent deployment (the last time a release was synced to an endpoint), that affect the deployed release. Counted up to today, so the reporting period does not apply. Shows a dash when none of these projects has a tracked deployment.">
                 <ProjectBreakdown label="Deployed projects with new CVEs" projects={summary.last_deployment_breakdown ?? []} />
-              </MetricCard>
+              </MetricCard>}
             </section>
             <section aria-label="Executive summary" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               <MetricCard title="Projects Monitored" value={fmtInt(summary.projects_monitored)}

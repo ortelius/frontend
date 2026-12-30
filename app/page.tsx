@@ -61,19 +61,23 @@ function OrgCard({
   onClick,
   isMonitoring,
   onToggleMonitoring,
+  canMonitor,
   onSettingsClick,
   onRescan,
   actionsInMenu = false,
   inMySoftware,
+  fromDiscover,
 }: {
   org: OrgAggregatedRelease
   onClick: () => void
   isMonitoring: boolean
   onToggleMonitoring: (orgName: string) => void
+  canMonitor: boolean // false for a signed-in user with no organization
   onSettingsClick?: (orgName: string) => void
   onRescan?: (orgName: string) => void
   actionsInMenu?: boolean // My Software keeps card actions in a three-dot menu
   inMySoftware: boolean // monitored or owned, so the exposure report covers it
+  fromDiscover: boolean // listed in Discover Software
 }) {
   const isImportPending = org.import_pending === true
   const isPending = org.pending_scan === true || isImportPending
@@ -82,7 +86,7 @@ function OrgCard({
   const logoUrl = org.org_name ? `https://github.com/${encodeURIComponent(org.org_name)}.png?size=80` : null
 
   const menuItems = [
-    ...(isImportPending ? [] : [{ label: isMonitoring ? 'Stop Monitoring' : 'Start Monitoring', onSelect: () => onToggleMonitoring(org.org_name) }]),
+    ...(isImportPending || !canMonitor ? [] : [{ label: isMonitoring ? 'Stop Monitoring' : 'Start Monitoring', onSelect: () => onToggleMonitoring(org.org_name) }]),
     ...(!isImportPending && onRescan ? [{ label: 'Rescan', onSelect: () => onRescan(org.org_name) }] : []),
     ...(!isPending && onSettingsClick ? [{ label: 'Org settings', onSelect: () => onSettingsClick(org.org_name) }] : []),
   ]
@@ -155,7 +159,7 @@ function OrgCard({
                 ? 'Waiting on import…'
                 : isPending
                   ? org.scan_errors?.length ? 'Not scanned yet' : 'Queued for scan'
-                  : `${formatCount(org.total_releases)} tracked ${pluralize(org.total_releases, 'release', 'releases')} · ${formatCount(org.synced_endpoint_count)} live ${pluralize(org.synced_endpoint_count, 'endpoint', 'endpoints')}`}
+                  : `${formatCount(org.total_releases)} tracked ${pluralize(org.total_releases, 'release', 'releases')}${fromDiscover ? '' : ` · ${formatCount(org.synced_endpoint_count)} live ${pluralize(org.synced_endpoint_count, 'endpoint', 'endpoints')}`}`}
             </p>
           </div>
         </div>
@@ -178,7 +182,7 @@ function OrgCard({
                 Hidden for import-pending placeholders since the org doesn't
                 exist as a real backend record yet to monitor. State is conveyed
                 by icon + text + aria-pressed, never by color alone. */}
-            {!isImportPending && (
+            {!isImportPending && canMonitor && (
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onToggleMonitoring(org.org_name) }}
@@ -234,7 +238,7 @@ function OrgCard({
         <ExposureSummary
           data={org}
           linkLabel="View Organization Details"
-          exposureHref={`/organization?org=${encodeURIComponent(org.org_name)}${inMySoftware ? '' : '&all=1'}`}
+          exposureHref={`/organization?org=${encodeURIComponent(org.org_name)}${inMySoftware ? '' : '&all=1'}${fromDiscover ? '&from=discover' : ''}`}
         />
       )}
     </div>
@@ -265,11 +269,13 @@ function ProjectsPageInner() {
   })
 
   const isLoggedIn = !!user
+  // My Software needs an organization.
+  const isMember = !!user?.orgs?.length
 
   // My Software is the default landing view for signed-in users; Discover
-  // Software is the shared catalog and the only view for signed-out visitors.
+  // Software is the shared catalog and the only view without an organization.
   const requestedView = searchParams.get('view')
-  const view: 'mine' | 'discover' = !isLoggedIn
+  const view: 'mine' | 'discover' = !isMember
     ? 'discover'
     : requestedView === 'discover' ? 'discover' : 'mine'
   useWaitCursor(loading)
@@ -537,8 +543,8 @@ function ProjectsPageInner() {
               <button
                 type="button"
                 onClick={() => router.push('/welcome')}
-                disabled={!user}
-                title={user ? undefined : 'You need to log in first to add an organization'}
+                disabled={!isMember}
+                title={isMember ? undefined : user ? 'You need to belong to an organization to add one' : 'You need to log in first to add an organization'}
                 className="inline-flex items-center gap-1 rounded-md bg-brand-nav px-4 py-2 text-sm font-semibold text-white! hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <AddIcon sx={{ fontSize: 18 }} aria-hidden="true" />
@@ -618,10 +624,12 @@ function ProjectsPageInner() {
                   org={org}
                   onClick={() => handleOrgClick(org.org_name, org.pending_scan === true || org.import_pending === true)}
                   isMonitoring={favorites.includes(org.org_name)}
+                  canMonitor={!user || isMember}
                   onToggleMonitoring={handleMonitoringClick}
                   onSettingsClick={user?.orgs?.includes(org.org_name) ? (name) => router.push(`/orgs/${name}`) : undefined}
                   actionsInMenu={view === 'mine'}
                   onRescan={view === 'mine' ? handleRescan : undefined}
+                  fromDiscover={view === 'discover'}
                   inMySoftware={favorites.includes(org.org_name) || !!user?.orgs?.includes(org.org_name)}
                 />
               ))}
