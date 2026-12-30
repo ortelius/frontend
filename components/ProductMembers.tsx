@@ -108,7 +108,7 @@ export default function ProductMembers ({ productKey, role, onLeave }: {
             Invite
           </button>
           <p className="w-full text-xs text-brand-muted">
-            The person needs an account that belongs to an organization. To bring in someone new, invite them to one of your organizations first.
+            The person needs an Ortelius account. To bring in someone new, invite them to one of your organizations or ask them to sign up.
           </p>
         </form>
       )}

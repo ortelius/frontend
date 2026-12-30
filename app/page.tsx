@@ -269,11 +269,11 @@ function ProjectsPageInner() {
   })
 
   const isLoggedIn = !!user
-  // My Software needs an organization.
-  const isMember = !!user?.orgs?.length
+  // Anyone signed in has their own My Software.
+  const isMember = !!user
 
   // My Software is the default landing view for signed-in users; Discover
-  // Software is the shared catalog and the only view without an organization.
+  // Software is the shared catalog and the only view when signed out.
   const requestedView = searchParams.get('view')
   const view: 'mine' | 'discover' = !isMember
     ? 'discover'
@@ -550,7 +550,7 @@ function ProjectsPageInner() {
                 type="button"
                 onClick={() => router.push('/welcome')}
                 disabled={!isMember}
-                title={isMember ? undefined : user ? 'You need to belong to an organization to add one' : 'You need to log in first to add an organization'}
+                title={isMember ? undefined : 'You need to log in first to add an organization'}
                 className="inline-flex items-center gap-1 rounded-md bg-brand-nav px-4 py-2 text-sm font-semibold text-white! hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <AddIcon sx={{ fontSize: 18 }} aria-hidden="true" />

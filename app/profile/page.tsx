@@ -143,9 +143,7 @@ export default function ProfilePage() {
       .catch((e) => console.error('Failed to fetch favorites', e))
     // The panel starts open, so its list is loaded with the page.
     fetchTrackedRepos()
-    if (user.orgs?.length) {
-      fetchProducts().then(setProducts).catch((e) => console.error('Failed to fetch products', e))
-    }
+    fetchProducts().then(setProducts).catch((e) => console.error('Failed to fetch products', e))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
 
@@ -619,7 +617,7 @@ export default function ProfilePage() {
                           {/* Explanation */}
                           <p className={`text-xs ${mutedClass}`}>
                             Repositories are grouped by their owner. For example, <code className="font-mono">curl/curl</code> appears under &quot;curl&quot; in My Software, not under your own organization.
-                            Monitoring is by organization, as on My Software. Stopping removes the organization from your My Software only; its repositories are still scanned.{!canAddRepos && ' As a Viewer you can stop monitoring, but only Contributors and Administrators can add repositories.'}
+                            Monitoring is by organization, as on My Software. Stopping removes the organization from your My Software only; its repositories are still scanned.{!canAddRepos && user.orgs?.length > 0 && ' As a Viewer you can stop monitoring, but only Contributors and Administrators can add repositories.'}
                           </p>
 
                           {/* Ortelius org selector + provider toggle */}

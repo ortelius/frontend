@@ -1,6 +1,6 @@
 'use client'
 
-// Sends everyone without an organization to Discover Software.
+// Sends signed-out visitors to Discover Software.
 
 import React, { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
