@@ -8,6 +8,8 @@ export interface AuthUser {
   email: string
   role: string
   orgs: string[]
+  /** The role held in each organization: owner, editor or viewer. */
+  org_roles?: Record<string, string>
   github_connected?: boolean
   /** True when the backend reports this account has not completed onboarding
    *  (brand-new signup, or reactivated after being removed/deactivated) */
@@ -57,6 +59,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           email: data.email,
           role: data.role,
           orgs: data.orgs ?? [],
+          org_roles: data.org_roles,
           github_connected: data.github_connected,
           needs_onboarding: data.needs_onboarding,
         }
@@ -141,6 +144,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email: data.email,
         role: data.role,
         orgs: data.orgs ?? [],
+        org_roles: data.org_roles,
         github_connected: data.github_connected,
         needs_onboarding: data.needs_onboarding,
       })

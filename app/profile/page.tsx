@@ -1,6 +1,8 @@
 'use client'
 
-import { canContribute } from '@/lib/roles'
+import { canAdminister, canContribute, roleLabel } from '@/lib/roles'
+import { fetchProducts, type ProductSummary } from '@/lib/products'
+import Link from 'next/link'
 import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
@@ -21,7 +23,7 @@ import CloudIcon from '@mui/icons-material/Cloud'
 import SyncIcon from '@mui/icons-material/Sync'
 
 export default function ProfilePage() {
-  const { user, hasRole } = useAuth()
+  const { user } = useAuth()
   const { isDark } = useTheme()
   const router = useRouter()
   
@@ -51,7 +53,8 @@ export default function ProfilePage() {
   const [trackedRepos, setTrackedRepos] = useState<any[]>([])
   const [favoriteOrgs, setFavoriteOrgs] = useState<string[]>([])
   const [loadingTracked, setLoadingTracked] = useState(false)
-  const [untrackingKey, setUntrackingKey] = useState<string | null>(null)
+  const [stoppingOrg, setStoppingOrg] = useState<string | null>(null)
+  const [products, setProducts] = useState<ProductSummary[]>([])
 
   // Per-org scanner config (PAT) — org rows expand to reveal this
   const [expandedOrgRow, setExpandedOrgRow] = useState<string | null>(null)
@@ -95,7 +98,13 @@ export default function ProfilePage() {
     return ''
   }
 
-  const favoriteTrackedRepos = trackedRepos.filter(repo => favoriteOrgs.includes(getRepoOwner(repo)))
+  // The public repositories behind My Software, by organization. An organization
+  // can also be monitored without any repository having been added here.
+  const monitored = [...favoriteOrgs]
+    .sort((a, b) => a.localeCompare(b))
+    .map(org => ({ org, repos: trackedRepos.filter(repo => getRepoOwner(repo) === org) }))
+  const monitoredRepos = monitored.filter(m => m.repos.length > 0)
+  const withoutRepos = monitored.filter(m => m.repos.length === 0).map(m => m.org)
 
   const ensureFavoriteOrg = async (orgName: string) => {
     if (!orgName || favoriteOrgs.includes(orgName)) return favoriteOrgs
@@ -105,40 +114,16 @@ export default function ProfilePage() {
     return updatedFavorites
   }
 
-  const removeFavoriteOrg = async (orgName: string) => {
-    if (!orgName || !favoriteOrgs.includes(orgName)) return favoriteOrgs
-
-    const updatedFavorites = await toggleFavoriteOrgOnServer(orgName)
-    setFavoriteOrgs(updatedFavorites)
-    return updatedFavorites
-  }
-
-  const handleUntrackRepo = async (repo: any) => {
-    setUntrackingKey(repo.key)
+  const handleStopMonitoring = async (orgName: string) => {
+    setStoppingOrg(orgName)
     setTrackMsg(null)
-
-    const owner = getRepoOwner(repo)
-
     try {
-      // Favorites drive the user-visible list and org-card monitoring state.
-      // The tracked-repos backend remains the scanning implementation behind the scenes.
-      await removeFavoriteOrg(owner)
-      setTrackedRepos(prev => prev.filter(r => r.key !== repo.key))
-      setTrackMsg({ org: 'system', msg: `${repo.owner}/${repo.name} has been removed from My Software.`, ok: true })
-
-      try {
-        const endpoint = await getEndpoint()
-        await fetch(`${endpoint}/tracked-repos/${repo.key}`, {
-          method: 'DELETE',
-          credentials: 'include',
-        })
-      } catch (e) {
-        console.warn('Favorite removed, but tracked repo cleanup failed', e)
-      }
-    } catch (e) {
+      setFavoriteOrgs(await toggleFavoriteOrgOnServer(orgName))
+      setTrackMsg({ org: 'system', msg: `${orgName} has been removed from My Software.`, ok: true })
+    } catch {
       setTrackMsg({ org: 'system', msg: 'Could not remove from My Software', ok: false })
     } finally {
-      setUntrackingKey(null)
+      setStoppingOrg(null)
     }
   }
 
@@ -156,6 +141,12 @@ export default function ProfilePage() {
     fetchFavoriteOrgs()
       .then(setFavoriteOrgs)
       .catch((e) => console.error('Failed to fetch favorites', e))
+    // The panel starts open, so its list is loaded with the page.
+    fetchTrackedRepos()
+    if (user.orgs?.length) {
+      fetchProducts().then(setProducts).catch((e) => console.error('Failed to fetch products', e))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
 
   // Prefetch scan status for every org up front so collapsed rows can show
@@ -532,10 +523,10 @@ export default function ProfilePage() {
 
   if (!user) return null
 
-  // Mirrors backend route gating: credentials + tracked-repos require owner;
-  // hidden-repos allows owner or admin.
-  const canManageOrgCredentials = hasRole(['owner'])
-  const canHideOrgRepos = hasRole(['owner', 'admin'])
+  // Roles differ between organizations. Contributors in any of them may add
+  // public repositories.
+  const roleIn = (org: string) => user.org_roles?.[org] ?? user.role
+  const canAddRepos = user.orgs.some(org => canContribute(roleIn(org)))
 
   const pageBackground = isDark ? 'bg-brand-bg' : 'bg-brand-bg'
   const cardStyle = {
@@ -599,7 +590,7 @@ export default function ProfilePage() {
                   </label>
 
                   {/* Top-level Monitor Public Repos panel — above org list */}
-                  {canContribute(user.role) && user.orgs && user.orgs.length > 0 && (
+                  {user.orgs && user.orgs.length > 0 && (
                     <div className={`mb-3 rounded-lg border overflow-hidden ${isDark ? 'border-brand-border' : 'border-brand-border'}`}>
                       {/* Header row */}
                       <button
@@ -627,12 +618,12 @@ export default function ProfilePage() {
 
                           {/* Explanation */}
                           <p className={`text-xs ${mutedClass}`}>
-                            The repo's native org is preserved — <code className="font-mono">curl/curl</code> releases group under <code className="font-mono">curl</code> in the dashboard.
-                            Monitoring a public repo automatically keeps it watched and scanned behind the scenes. Stopping monitoring only removes it from My Software; removal may be blocked while the repo is actively deployed to endpoints.
+                            Repositories are grouped by their owner. For example, <code className="font-mono">curl/curl</code> appears under &quot;curl&quot; in My Software, not under your own organization.
+                            Monitoring is by organization, as on My Software. Stopping removes the organization from your My Software only; its repositories are still scanned.{!canAddRepos && ' As a Viewer you can stop monitoring, but only Contributors and Administrators can add repositories.'}
                           </p>
 
                           {/* Ortelius org selector + provider toggle */}
-                          <div className="flex gap-2 flex-wrap">
+                          {canAddRepos && <div className="flex gap-2 flex-wrap">
                             {/* Provider toggle */}
                             <div className={`flex rounded-md border overflow-hidden text-xs font-medium ${isDark ? 'border-brand-border' : 'border-brand-border'}`}>
                               {(['github', 'gitlab'] as const).map(p => (
@@ -670,7 +661,7 @@ export default function ProfilePage() {
                             >
                               {searching ? '…' : 'Search'}
                             </button>
-                          </div>
+                          </div>}
 
                           {/* Results */}
                           {searchResults.length > 0 && (
@@ -723,40 +714,36 @@ export default function ProfilePage() {
                           {/* Favorite repos */}
                           <div>
                             <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${isDark ? 'text-brand-muted' : 'text-gray-500'}`}>
-                              My Software
+                              Monitored in My Software
                             </p>
                             {loadingTracked ? (
                               <p className={`text-xs ${mutedClass}`}>Beaming up…</p>
-                            ) : favoriteTrackedRepos.length === 0 ? (
-                              <p className={`text-xs ${mutedClass}`}>No public software in My Software yet.</p>
+                            ) : monitoredRepos.length === 0 ? (
+                              <p className={`text-xs ${mutedClass}`}>No public repositories in My Software yet.</p>
                             ) : (
-                              <div className={`rounded-md border divide-y max-h-48 overflow-y-auto ${isDark ? 'border-brand-border divide-brand-border' : 'border-brand-border divide-gray-100'}`}>
-                                {favoriteTrackedRepos.map((r, i) => (
-                                  <div key={i} className={`flex items-center justify-between px-3 py-2 text-sm ${isDark ? 'bg-brand-card' : 'bg-brand-card'}`}>
+                              <ul className="rounded-md border border-brand-border divide-y divide-brand-border max-h-72 overflow-y-auto">
+                                {monitoredRepos.map(({ org: owner, repos: ownerRepos }) => (
+                                  <li key={owner} className="flex items-start justify-between gap-3 px-3 py-2 text-sm bg-brand-card">
                                     <div className="min-w-0">
-                                      <span className={`font-semibold ${textClass}`}>{r.owner}/{r.name}</span>
-                                      <span className={`ml-2 text-xs ${mutedClass}`}>{r.provider}</span>
-                                      {r.active_sync_count > 0 && (
-                                        <span className={`ml-2 text-xs ${isDark ? 'text-yellow-400' : 'text-yellow-600'}`}>
-                                          {r.active_sync_count} endpoint{r.active_sync_count !== 1 ? 's' : ''}
-                                        </span>
-                                      )}
+                                      <span className={`font-semibold ${textClass}`}>{owner}</span>
+                                      <span className={`ml-2 text-xs ${mutedClass}`}>{ownerRepos.length} {ownerRepos.length === 1 ? 'repository' : 'repositories'}</span>
+                                      <p className={`text-xs break-all ${mutedClass}`}>{ownerRepos.map(r => r.name).sort().join(', ')}</p>
                                     </div>
                                     <button
-                                      onClick={() => handleUntrackRepo(r)}
-                                      disabled={untrackingKey === r.key}
-                                      title={r.active_sync_count > 0 ? `Deployed to ${r.active_sync_count} endpoint(s) — remove syncs first` : 'Stop Monitoring'}
-                                      className={`ml-3 shrink-0 text-xs px-2 py-1 rounded border transition-colors disabled:opacity-50 ${
-                                        isDark
-                                          ? 'border-red-800 text-red-400 hover:bg-red-900/30'
-                                          : 'border-red-200 text-red-600 hover:bg-red-50'
-                                      }`}
+                                      onClick={() => handleStopMonitoring(owner)}
+                                      disabled={stoppingOrg === owner}
+                                      className="shrink-0 text-xs px-2 py-1 rounded border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 disabled:opacity-50"
                                     >
-                                      {untrackingKey === r.key ? '…' : 'Remove'}
+                                      {stoppingOrg === owner ? '…' : 'Stop Monitoring'}
                                     </button>
-                                  </div>
+                                  </li>
                                 ))}
-                              </div>
+                              </ul>
+                            )}
+                            {!loadingTracked && withoutRepos.length > 0 && (
+                              <p className={`mt-2 text-xs ${mutedClass}`}>
+                                Also monitored, with no public repository added here: {withoutRepos.join(', ')}.
+                              </p>
                             )}
                           </div>
                         </div>
@@ -769,6 +756,8 @@ export default function ProfilePage() {
                     <div className="space-y-2">
                       {user.orgs.map((org, idx) => {
                         const isRowOpen = expandedOrgRow === org
+                        const isAdmin = canAdminister(roleIn(org))
+                        const isContributor = canContribute(roleIn(org))
                         const orgStatus = orgStatusMap[org]
                         const provider = orgCredProvider[org] || 'github'
                         const status = orgCredStatus[org]
@@ -824,7 +813,7 @@ export default function ProfilePage() {
                                 <div className="flex items-center gap-1.5">
                                   <VerifiedUserIcon className={isDark ? 'text-green-400' : 'text-green-600'} sx={{ fontSize: 16 }} />
                                   <span className={`text-xs uppercase font-bold ${isDark ? 'text-green-400' : 'text-green-700'}`}>
-                                    {user.role}
+                                    {roleLabel(roleIn(org))}
                                   </span>
                                 </div>
                                 {isRowOpen ? (
@@ -837,6 +826,13 @@ export default function ProfilePage() {
 
                             {isRowOpen && (
                               <div className={`border-t p-4 space-y-3 ${isDark ? 'border-brand-border bg-brand-inset/60' : 'border-brand-border bg-brand-card'}`}>
+                                <p className={`text-xs ${mutedClass}`}>
+                                  {isAdmin ? 'You manage this organization and its users.' : isContributor ? 'You can add and hide its repositories.' : 'You have view-only access.'}
+                                  {' '}
+                                  <Link href={`/roles?org=${encodeURIComponent(org)}`} className="font-semibold text-brand-link hover:underline">
+                                    {isAdmin ? 'Manage users' : 'View members'}
+                                  </Link>
+                                </p>
 
                                 {/* GKE Audit Log status — informs scanner setup whether deployments already sync via GKE, independent of PAT/App connection */}
                                 {!loadingOrgStatus[org] && !orgStatusError[org] && orgStatus?.gke_endpoints?.length > 0 && (
@@ -911,7 +907,7 @@ export default function ProfilePage() {
                                       <div className={`p-3 rounded-lg border text-xs ${isDark ? 'bg-green-900/10 border-green-900/40 text-green-300' : 'bg-green-50 border-green-200 text-green-800'}`}>
                                         GitHub App installed — all public and private repos are accessible for this org. No PAT needed.
                                       </div>
-                                    ) : (
+                                    ) : isAdmin && (
                                       <div className={`p-3 rounded-lg border text-xs ${isDark ? 'bg-blue-900/10 border-blue-900/40 text-blue-300' : 'bg-brand-banner border-brand-border text-brand-link-hover'}`}>
                                         Connect the GitHub App for full private + public repo access on this org. A PAT below is only needed for private repos without the app.
                                       </div>
@@ -930,7 +926,7 @@ export default function ProfilePage() {
                                           }`}>
                                             {orgStatus.token_status || 'unverified'}
                                           </span>
-                                          {canManageOrgCredentials && (
+                                          {isAdmin && (
                                             <button
                                               onClick={() => handleDeleteOrgCredential(org, 'github')}
                                               className="text-red-500 hover:text-red-700"
@@ -951,7 +947,7 @@ export default function ProfilePage() {
                                           }`}>
                                             {orgStatus.token_status || 'unverified'}
                                           </span>
-                                          {canManageOrgCredentials && (
+                                          {isAdmin && (
                                             <button
                                               onClick={() => handleDeleteOrgCredential(org, 'gitlab')}
                                               className="text-red-500 hover:text-red-700"
@@ -964,8 +960,8 @@ export default function ProfilePage() {
                                       )}
                                     </div>
 
-                                    {/* PAT form — owners only, mirrors backend RequireRole("owner") */}
-                                    {canManageOrgCredentials && (
+                                    {/* PAT form — Administrators only, as the backend requires */}
+                                    {isAdmin && (
                                       <form onSubmit={(e) => handleSaveOrgCredential(org, e)} className="flex gap-2 items-end flex-wrap">
                                         <div>
                                           <label className={`block text-xs font-medium mb-1 ${labelClass}`}>Provider</label>
@@ -1009,8 +1005,8 @@ export default function ProfilePage() {
                                       </p>
                                     )}
 
-                                    {/* Repo search — find repos to scan under this org's PAT/App connection. Owners only, mirrors backend RequireRole("owner") on TrackRepo. */}
-                                    {canManageOrgCredentials && (
+                                    {/* Repo search — find repos to scan under this org's PAT/App connection. Contributors and Administrators, as the backend requires. */}
+                                    {isContributor && (
                                       <div className={`pt-3 border-t ${isDark ? 'border-brand-border' : 'border-brand-border'}`}>
                                         <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${mutedClass}`}>
                                           Add a Repo to Scan
@@ -1103,7 +1099,7 @@ export default function ProfilePage() {
                                                   </span>
                                                   <span className={`font-medium truncate ${textClass}`}>{r.owner}/{r.name}</span>
                                                 </div>
-                                                {canHideOrgRepos && (
+                                                {isContributor && (
                                                   <button
                                                     onClick={() => handleOrgHideRepo(org, r)}
                                                     disabled={orgRepoHiding === hideKey}
@@ -1135,6 +1131,20 @@ export default function ProfilePage() {
                   ) : (
                     <div className={`p-4 rounded-lg border border-dashed text-center ${isDark ? 'border-brand-border bg-brand-inset' : 'border-brand-border bg-brand-bg'}`}>
                       <p className={`text-sm ${mutedClass}`}>No organizations assigned</p>
+                    </div>
+                  )}
+
+                  {products.length > 0 && (
+                    <div className="mt-6">
+                      <p className={`text-xs uppercase font-semibold tracking-wider mb-3 ${labelClass}`}>Products & Access</p>
+                      <ul className="rounded-lg border border-brand-border divide-y divide-brand-border">
+                        {products.map(p => (
+                          <li key={p.key} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
+                            <Link href={`/products?id=${encodeURIComponent(p.key)}`} className="font-medium text-brand-link hover:underline break-all">{p.name}</Link>
+                            <span className={`shrink-0 text-xs uppercase font-bold ${mutedClass}`}>{roleLabel(p.role ?? 'owner')}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   )}
                 </div>
@@ -1216,7 +1226,7 @@ export default function ProfilePage() {
                     <button
                       onClick={handleConnectGitHub}
                       className={`px-4 py-2 rounded-md transition-colors text-sm font-medium ${
-                        isDark ? 'bg-[#238636] text-white hover:bg-[#2ea043]' : 'bg-brand-solid text-white hover:bg-blue-700'
+                        isDark ? 'bg-[#238636] text-white! hover:bg-[#2ea043]' : 'bg-brand-solid text-white! hover:bg-blue-700'
                       }`}
                     >
                       Connect GitHub Account

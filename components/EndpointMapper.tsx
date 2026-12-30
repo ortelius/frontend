@@ -38,7 +38,7 @@ export default function EndpointMapper ({ names, deployments, busy, error, onSav
       <div>
         <h2 className="text-lg font-semibold text-brand-text">Map Repositories to Runtime Endpoints</h2>
         <p className="text-sm text-brand-muted">
-          Identify where the software is deployed. This allows Ortelius to locate endpoints affected by newly reported vulnerabilities. The version shown in the table is recorded as deployed. Separate several endpoints with commas.
+          Specify the endpoints where this software is deployed using the format &lt;endpoint name&gt;/&lt;namespace&gt;. Ortelius maps the selected software version to these endpoints, providing visibility into which deployments are affected by newly disclosed vulnerabilities, without connecting to or scanning the endpoints. Separate multiple endpoints with commas.
         </p>
       </div>
 
