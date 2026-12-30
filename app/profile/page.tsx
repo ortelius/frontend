@@ -909,7 +909,10 @@ export default function ProfilePage() {
                                       </div>
                                     ) : isAdmin && (
                                       <div className={`p-3 rounded-lg border text-xs ${isDark ? 'bg-blue-900/10 border-blue-900/40 text-blue-300' : 'bg-brand-banner border-brand-border text-brand-link-hover'}`}>
-                                        Connect the GitHub App for full private + public repo access on this org. A PAT below is only needed for private repos without the app.
+                                        To monitor private GitHub repositories without a token, add them on the Add Private Repositories screen. A token is needed only for private repositories added here.
+                                        <Link href="/welcome" className="mt-2 flex w-fit rounded-md bg-brand-solid px-3 py-1.5 font-medium text-white! hover:opacity-90">
+                                          Add Private Repositories
+                                        </Link>
                                       </div>
                                     )}
 
