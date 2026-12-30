@@ -23,6 +23,17 @@ const CARD = 'rounded-xl border border-brand-border bg-brand-card p-4'
 const INPUT = 'rounded-md border border-brand-border bg-brand-card px-3 py-1.5 text-sm text-brand-text'
 const BUTTON = 'px-3 py-1.5 rounded-md border border-brand-border bg-brand-card text-sm font-semibold text-brand-text-soft hover:bg-brand-raised disabled:opacity-60 disabled:cursor-default'
 const HEADER_BUTTON = 'px-4 py-2 rounded-md bg-brand-nav text-sm font-semibold text-white! hover:opacity-90 disabled:opacity-50 disabled:cursor-default'
+const EMPTY_HINT = 'Add a component to the tech stack first.'
+
+/** A header menu link, greyed out while the product has no components. */
+function HeaderLink ({ href, empty, children }: { href: string, empty: boolean, children: React.ReactNode }) {
+  if (!empty) return <Link href={href} className={HEADER_BUTTON}>{children}</Link>
+  return (
+    <span role="link" aria-disabled="true" title={EMPTY_HINT} className={`${HEADER_BUTTON} opacity-50 cursor-default hover:opacity-50!`}>
+      {children}
+    </span>
+  )
+}
 
 const message = (e: unknown) => e instanceof Error ? e.message : 'Request failed'
 
@@ -108,6 +119,7 @@ function ProductDetail ({ id }: { id: string }) {
   }
 
   const editable = canContribute(product?.role)
+  const empty = product?.releases.length === 0
   // Version each release name currently has in this product.
   const included = new Map(product?.releases.map(r => [r.name, r.version]))
   const orgCount = new Set(product?.releases.map(r => r.org).filter(Boolean)).size
@@ -153,30 +165,30 @@ function ProductDetail ({ id }: { id: string }) {
             <div className="ml-auto flex flex-wrap justify-end gap-2">
               {editable && <button
                 type="button" className={HEADER_BUTTON} disabled={chosen.length === 0}
-                title={chosen.length === 0 ? 'Check one or more components in the table first.' : undefined}
+                title={empty ? EMPTY_HINT : chosen.length === 0 ? 'Check one or more components in the table first.' : undefined}
                 onClick={() => setMapping(true)}
               >
                 Add/Change Endpoint
               </button>}
-              <Link href={`/releases?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
+              <HeaderLink empty={empty} href={`/releases?product=${encodeURIComponent(id)}`}>
                 Published Releases and Deployments
-              </Link>
+              </HeaderLink>
               <PostDeploymentLink href={`/post-deployment?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON} deployed={anyDeployed(product.releases)} />
-              <Link href={`/cve-metrics?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
+              <HeaderLink empty={empty} href={`/cve-metrics?product=${encodeURIComponent(id)}`}>
                 CVE Metrics
-              </Link>
+              </HeaderLink>
               {editable && <button
-                type="button" className={HEADER_BUTTON} disabled={product.releases.length === 0}
-                title={product.releases.length === 0 ? 'Add a component first. Suggestions come from its SBOM.' : undefined}
+                type="button" className={HEADER_BUTTON} disabled={empty}
+                title={empty ? 'Add a component first. Suggestions come from its SBOM.' : undefined}
                 onClick={jumpToSuggestions}
               >
                 Suggest components
               </button>}
-              <Link href={`/roles?product=${encodeURIComponent(id)}`} className={HEADER_BUTTON}>
+              <HeaderLink empty={empty} href={`/roles?product=${encodeURIComponent(id)}`}>
                 User Roles
-              </Link>
+              </HeaderLink>
               {editable && !draft && (
-                <button type="button" className={HEADER_BUTTON} onClick={() => setDraft({ name: product.name, description: product.description ?? '' })}>
+                <button type="button" className={HEADER_BUTTON} disabled={empty} title={empty ? EMPTY_HINT : undefined} onClick={() => setDraft({ name: product.name, description: product.description ?? '' })}>
                   Edit
                 </button>
               )}

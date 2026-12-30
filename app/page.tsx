@@ -13,6 +13,7 @@ import { useAuth } from '@/context/AuthContext'
 import MainLayoutWrapper from '@/components/MainLayoutWrapper'
 import CardMenu from '@/components/CardMenu'
 import { fetchFavoriteOrgs, toggleFavoriteOrgOnServer } from '@/lib/favorites'
+import { fetchOrgTags, saveOrgTags, type OrgTags } from '@/lib/orgTags'
 import { getPendingOrgImports, clearPendingOrgImport } from '@/lib/pendingImports'
 import ExposureSummary, { formatCount, pluralize } from '@/components/ExposureSummary'
 
@@ -67,8 +68,12 @@ function OrgCard({
   actionsInMenu = false,
   inMySoftware,
   fromDiscover,
+  tags = [],
+  onEditTags,
 }: {
   org: OrgAggregatedRelease
+  tags?: string[]
+  onEditTags?: (orgName: string) => void
   onClick: () => void
   isMonitoring: boolean
   onToggleMonitoring: (orgName: string) => void
@@ -87,6 +92,7 @@ function OrgCard({
 
   const menuItems = [
     ...(isImportPending || !canMonitor ? [] : [{ label: isMonitoring ? 'Stop Monitoring' : 'Start Monitoring', onSelect: () => onToggleMonitoring(org.org_name) }]),
+    ...(onEditTags ? [{ label: 'Edit tags', onSelect: () => onEditTags(org.org_name) }] : []),
     ...(!isImportPending && onRescan ? [{ label: 'Rescan', onSelect: () => onRescan(org.org_name) }] : []),
     ...(!isPending && onSettingsClick ? [{ label: 'Org settings', onSelect: () => onSettingsClick(org.org_name) }] : []),
   ]
@@ -210,6 +216,14 @@ function OrgCard({
         </div>
       </div>
 
+      {tags.length > 0 && (
+        <ul aria-label="Tags" className="mb-3 flex flex-wrap gap-1.5">
+          {tags.map(tag => (
+            <li key={tag} className="rounded-full border border-brand-border bg-brand-banner px-2.5 py-0.5 text-xs font-semibold text-brand-link-hover">{tag}</li>
+          ))}
+        </ul>
+      )}
+
       {org.scan_errors && org.scan_errors.length > 0 && <ScanFailed errors={org.scan_errors} />}
 
       {isImportPending ? (
@@ -259,6 +273,9 @@ function ProjectsPageInner() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [favorites, setFavorites] = useState<string[]>([])
+  const [orgTags, setOrgTags] = useState<OrgTags>({})
+  const [tagFilter, setTagFilter] = useState('')
+  const [tagEdit, setTagEdit] = useState<{ org: string, text: string } | null>(null)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
 
   const [filters, setFilters] = useState({
@@ -300,7 +317,24 @@ function ProjectsPageInner() {
       return
     }
     fetchFavoriteOrgs().then(setFavorites)
+    fetchOrgTags().then(setOrgTags).catch(err => console.error('Failed to load tags:', err))
   }, [isLoggedIn])
+
+  // Every tag in use, and the one filtering the list (if it is still in use).
+  const allTags = [...new Set(Object.values(orgTags).flat())].sort((a, b) => a.localeCompare(b))
+  const activeTag = view === 'mine' && allTags.includes(tagFilter) ? tagFilter : ''
+
+  const saveTags = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!tagEdit) return
+    try {
+      setOrgTags(await saveOrgTags(tagEdit.org, tagEdit.text.split(',')))
+      setTagEdit(null)
+    } catch (err) {
+      console.error('Failed to save tags:', err)
+      setToastMessage(err instanceof Error ? err.message : 'Could not save the tags')
+    }
+  }
 
   // "Monitoring" is the user-facing name for the existing favorite-orgs list.
   // Stopping monitoring only changes this user's own list; the shared catalog,
@@ -457,6 +491,8 @@ function ProjectsPageInner() {
 
     if (!visibilityMatch) return false
 
+    if (activeTag && !orgTags[org.org_name]?.includes(activeTag)) return false
+
     if (filters.name && !org.org_name.toLowerCase().includes(filters.name.toLowerCase())) {
       return false
     }
@@ -572,6 +608,25 @@ function ProjectsPageInner() {
             </div>
           )}
 
+          {view === 'mine' && allTags.length > 0 && (
+            <div role="group" aria-label="Filter by tag" className="mb-4 flex flex-wrap items-center gap-2">
+              <span className="text-sm font-semibold text-brand-muted">Filter by tag:</span>
+              {['', ...allTags].map(tag => (
+                <button
+                  key={tag}
+                  type="button"
+                  aria-pressed={activeTag === tag}
+                  onClick={() => setTagFilter(tag)}
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${activeTag === tag
+                    ? 'border-brand-nav bg-brand-nav text-white!'
+                    : 'border-brand-border bg-brand-card text-brand-text hover:bg-brand-raised'}`}
+                >
+                  {tag || 'All'}
+                </button>
+              ))}
+            </div>
+          )}
+
           {loading || authLoading ? (
             <div className={`flex items-center justify-center ${view === 'mine' ? 'min-h-64' : 'min-h-[calc(100vh-120px)]'}`}>
                 <p role="status" className="fixed left-1/2 text-center text-base font-medium text-gray-700 dark:text-brand-text pointer-events-none"
@@ -635,6 +690,8 @@ function ProjectsPageInner() {
                   onSettingsClick={user?.orgs?.includes(org.org_name) ? (name) => router.push(`/orgs/${name}`) : undefined}
                   actionsInMenu={view === 'mine'}
                   onRescan={view === 'mine' ? handleRescan : undefined}
+                  tags={view === 'mine' ? orgTags[org.org_name] : undefined}
+                  onEditTags={view === 'mine' ? name => setTagEdit({ org: name, text: (orgTags[name] ?? []).join(', ') }) : undefined}
                   fromDiscover={view === 'discover'}
                   inMySoftware={favorites.includes(org.org_name) || !!user?.orgs?.includes(org.org_name)}
                 />
@@ -687,6 +744,38 @@ function ProjectsPageInner() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {tagEdit && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+          onClick={() => setTagEdit(null)}
+          onKeyDown={(e) => { if (e.key === 'Escape') setTagEdit(null) }}
+        >
+          <form
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-tags-title"
+            onSubmit={saveTags}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-xl border border-brand-border bg-brand-card p-6 shadow-xl"
+          >
+            <h2 id="edit-tags-title" className="text-lg font-semibold text-brand-text break-all">Tags for {tagEdit.org}</h2>
+            <p className="mt-1 text-sm text-brand-muted">Separate tags with commas. Only you see them.</p>
+            <input
+              autoFocus
+              aria-label="Tags"
+              placeholder="e.g. production, vendor"
+              value={tagEdit.text}
+              onChange={e => setTagEdit({ ...tagEdit, text: e.target.value })}
+              className="mt-3 w-full rounded-md border border-brand-border bg-brand-card px-3 py-2 text-sm text-brand-text"
+            />
+            <div className="mt-5 flex justify-end gap-3">
+              <button type="button" onClick={() => setTagEdit(null)} className="rounded-md border border-brand-border bg-brand-card px-4 py-2 text-sm font-semibold text-brand-text">Cancel</button>
+              <button type="submit" className="rounded-md bg-brand-nav px-4 py-2 text-sm font-semibold text-white! hover:opacity-90">Save</button>
+            </div>
+          </form>
         </div>
       )}
 
