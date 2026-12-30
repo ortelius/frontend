@@ -2,6 +2,17 @@ apiVersion: v1
 entries:
   frontend:
   - apiVersion: v2
+    appVersion: 12.0.1727
+    created: "2026-12-30T19:59:45.169480563Z"
+    description: Frontend microservice
+    digest: 3cd3f565a1992954e1d71cf3db819eaa678d6fed39bd253da038fe9248e22fb3
+    icon: https://ortelius.github.io/parent-charts/ortelius.svg
+    name: frontend
+    type: application
+    urls:
+    - https://github.com/ortelius/frontend/releases/download/v12.0.1727/frontend-12.0.1727.tgz
+    version: 12.0.1727
+  - apiVersion: v2
     appVersion: 12.0.1726
     created: "2026-12-30T19:52:23.40783213Z"
     description: Frontend microservice
@@ -1222,4 +1233,4 @@ entries:
     urls:
     - https://github.com/ortelius/frontend/releases/download/v12.0.1605/frontend-12.0.1605.tgz
     version: 12.0.1605
-generated: "2026-12-30T19:52:23.407311537Z"
+generated: "2026-12-30T19:59:45.169028525Z"
