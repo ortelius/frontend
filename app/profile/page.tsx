@@ -21,6 +21,7 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
 import SettingsIcon from '@mui/icons-material/Settings'
 import CloudIcon from '@mui/icons-material/Cloud'
 import SyncIcon from '@mui/icons-material/Sync'
+import GitHubConnectError from '@/components/GitHubConnectError'
 
 export default function ProfilePage() {
   const { user } = useAuth()
@@ -1208,6 +1209,7 @@ export default function ProfilePage() {
               </form>
             </div>
 
+            <GitHubConnectError />
             {/* 3. GitHub Integration */}
             <div className={`rounded-xl border shadow-sm transition-colors flex flex-col lg:col-span-2 w-full overflow-hidden ${isDark ? 'bg-brand-card border-brand-border' : 'bg-brand-card border-brand-border'}`}>
               <div

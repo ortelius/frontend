@@ -17,6 +17,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined'
 import { setAllOrgVisibilityChecked } from '@/lib/Orgvisibilityfilter'
 import { addPendingOrgImports } from '@/lib/pendingImports'
 import { fetchFavoriteOrgs, toggleFavoriteOrgOnServer } from '@/lib/favorites'
+import GitHubConnectError from '@/components/GitHubConnectError'
 
 interface GitHubAppRepo {
   id: number
@@ -515,6 +516,7 @@ export default function WelcomePage() {
   return (
     <div className={`flex-1 overflow-y-auto ${pageBg}`}>
       <div className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-start">
+        <GitHubConnectError />
 
         <h1 className={`md:col-span-2 text-2xl font-bold ${headingClass}`}>
           Add a Private or Public Repository for Post-Deployment CVE Reporting
