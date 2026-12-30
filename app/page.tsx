@@ -561,7 +561,7 @@ function ProjectsPageInner() {
             {view === 'mine' && (
               <div className="flex flex-wrap gap-2">
                 <Link
-                  href="/?view=discover"
+                  href="/welcome"
                   className="inline-flex items-center gap-1 rounded-md bg-brand-nav px-4 py-2 text-sm font-semibold text-white! hover:opacity-90"
                 >
                   <AddIcon sx={{ fontSize: 18 }} aria-hidden="true" />
