@@ -50,7 +50,7 @@ const RELEASE_FIELDS = `
   dependency_count synced_endpoint_count endpoint_names
   post_deployment {
     new_total new_critical new_high new_medium new_low known_exploited
-    impacted_endpoints fixes_available last_deployment oldest_unresolved_days
+    impacted_endpoints impacted_endpoint_names fixes_available last_deployment oldest_unresolved_days
   }
   since_publish {
     new_total new_critical new_high new_medium new_low last_published oldest_unresolved_days

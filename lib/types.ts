@@ -376,6 +376,7 @@ export interface OrgPostDeployment {
   known_exploited?: number | null
   /** Endpoints affected by at least one new vulnerability */
   impacted_endpoints?: number | null
+  impacted_endpoint_names?: string[]
   /** New vulnerabilities that already have a fixed version */
   fixes_available?: number | null
   /** ISO timestamp of the most recent deployment */

@@ -1,12 +1,12 @@
 'use client'
 
-// The My Products screen: compact rows plus a create dialog.
+// The My Products screen: product cards plus a create dialog.
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import AddIcon from '@mui/icons-material/Add'
-import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import WidgetsIcon from '@mui/icons-material/Widgets'
+import ProductCard from '@/components/ProductCard'
 import { createProduct, fetchProducts, type ProductSummary } from '@/lib/products'
 
 const INPUT = 'mt-1 w-full rounded-md border border-brand-border bg-brand-card px-3 py-2 text-sm font-normal text-brand-text'
@@ -84,23 +84,8 @@ export default function ProductList () {
       )}
 
       {!!products?.length && (
-        <ul className="divide-y divide-brand-border overflow-hidden rounded-xl border border-brand-border bg-brand-card">
-          {products.map(p => (
-            <li key={p.key}>
-              <Link href={`/products?id=${encodeURIComponent(p.key)}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-brand-raised focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-link">
-                <WidgetsIcon sx={{ fontSize: 22 }} className="text-brand-nav dark:text-brand-link" aria-hidden="true" />
-                <span className="min-w-0 flex-1 basis-48">
-                  <span className="block font-semibold text-brand-text break-all">{p.name}</span>
-                  {p.description && <span className="block truncate text-sm text-brand-muted">{p.description}</span>}
-                </span>
-                <span className="text-sm text-brand-muted">{p.release_count} {p.release_count === 1 ? 'component' : 'components'}</span>
-                <span className="ml-auto inline-flex items-center text-sm font-semibold text-brand-link">
-                  View Tech Stack
-                  <ChevronRightIcon sx={{ fontSize: 20 }} aria-hidden="true" />
-                </span>
-              </Link>
-            </li>
-          ))}
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(360px,100%),1fr))] gap-5 pb-6">
+          {products.map(p => <ProductCard key={p.key} product={p} onDeleted={key => setProducts(list => (list ?? []).filter(x => x.key !== key))} />)}
         </ul>
       )}
 
