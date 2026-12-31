@@ -20,6 +20,7 @@ import { GET_ORG_AGGREGATED_RELEASES, graphqlQuery } from '@/lib/graphql'
 import { searchReleases, type ReleaseCandidate } from '@/lib/products'
 import { canAdminister, canContribute, roleLabel } from '@/lib/roles'
 import type { GetOrgAggregatedReleasesResponse, OrgAggregatedRelease } from '@/lib/types'
+import { useWaitCursor } from '@/context/WaitCursorContext'
 
 const CARD = 'rounded-xl border border-brand-border bg-brand-card p-4'
 const INPUT = 'rounded-md border border-brand-border bg-brand-card px-3 py-1.5 text-sm text-brand-text'
@@ -67,6 +68,7 @@ function CollectionList () {
   const [creating, setCreating] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  useWaitCursor(!list && !error)
 
   useEffect(() => {
     fetchCollections().then(setList).catch(e => setError(message(e)))
@@ -211,6 +213,7 @@ function CollectionDetail ({ id }: { id: string }) {
   const [sharing, setSharing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  useWaitCursor(!collection && !error)
 
   useEffect(() => {
     fetchCollection(id).then(setCollection).catch(e => setError(message(e)))

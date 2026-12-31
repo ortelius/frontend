@@ -42,6 +42,7 @@ import RouterIcon from '@mui/icons-material/Router'
 import TimerIcon from '@mui/icons-material/Timer'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import DashboardIcon from '@mui/icons-material/Dashboard'
+import { useWaitCursor } from '@/context/WaitCursorContext'
 
 // --- Constants ---
 const COLORS = {
@@ -276,6 +277,7 @@ export default function Dashboard({ embedded = false, scope }: { embedded?: bool
   
   const [globalStatus, setGlobalStatus] = useState<DashboardGlobalStatus | null>(null)
   const [loadingGlobalStatus, setLoadingGlobalStatus] = useState(true)
+  useWaitCursor(loadingMttr || loadingGlobalStatus)
   
   const [error, setError] = useState<string | null>(null)
 

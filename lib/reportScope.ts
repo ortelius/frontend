@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
 import { useOrg } from '@/context/OrgContext'
 import { fetchProduct } from './products'
+import { useWaitCursor } from '@/context/WaitCursorContext'
 
 export interface ReportScope {
   productKey: string | null
@@ -36,6 +37,7 @@ export function useReportScope (): ReportScope {
   }, [productKey, user])
 
   const signedOut = !isLoading && !user
+  useWaitCursor(!!productKey && !signedOut && !error && product?.key !== productKey)
 
   // Memoized so reports can use the scope as an effect dependency.
   return useMemo(() => {

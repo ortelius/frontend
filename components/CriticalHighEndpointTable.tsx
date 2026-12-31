@@ -13,6 +13,7 @@ import { getRelativeTime } from '@/lib/dataTransform'
 
 import WhatshotIcon from '@mui/icons-material/Whatshot'
 import { Bomb } from '@/components/icons'
+import { useWaitCursor } from '@/context/WaitCursorContext'
 
 interface Finding {
   cve_id: string
@@ -52,6 +53,7 @@ export default function CriticalHighEndpointTable({ scope, onUnique }: {
 }) {
   const [groups, setGroups] = useState<EndpointGroup[]>([])
   const [loading, setLoading] = useState(true)
+  useWaitCursor(loading)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {

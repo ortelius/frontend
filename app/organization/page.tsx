@@ -14,6 +14,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useOrg } from '@/context/OrgContext'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
 import { fetchOrgComponents, type ProductRelease } from '@/lib/products'
+import { useWaitCursor } from '@/context/WaitCursorContext'
 
 const HEADER_BUTTON = 'px-4 py-2 rounded-md bg-brand-nav text-sm font-semibold text-white! hover:opacity-90'
 
@@ -28,6 +29,7 @@ function OrganizationContent () {
   const { setSelectedOrg } = useOrg()
   const [loaded, setLoaded] = useState<{ org: string, releases: ProductRelease[] }>()
   const [error, setError] = useState<string | null>(null)
+  useWaitCursor(!!org && loaded?.org !== org && !error)
 
   useEffect(() => {
     if (authLoading || !org) return

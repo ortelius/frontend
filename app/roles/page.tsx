@@ -8,6 +8,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts'
 import OrgMembers from '@/components/OrgMembers'
 import ProductMembers from '@/components/ProductMembers'
+import { useWaitCursor } from '@/context/WaitCursorContext'
 import { useAuth } from '@/context/AuthContext'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
 import { fetchProducts, type ProductSummary } from '@/lib/products'
@@ -41,6 +42,7 @@ function Roles () {
   const { user } = useAuth()
   const [products, setProducts] = useState<ProductSummary[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  useWaitCursor(!products && !error)
 
   const load = () => {
     fetchProducts().then(setProducts).catch(e => setError(e instanceof Error ? e.message : 'Request failed'))

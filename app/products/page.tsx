@@ -18,6 +18,7 @@ import {
   type ComponentDeployment, type Product, type ProductRelease, type ReleaseCandidate
 } from '@/lib/products'
 import { canContribute, roleLabel } from '@/lib/roles'
+import { useWaitCursor } from '@/context/WaitCursorContext'
 
 const CARD = 'rounded-xl border border-brand-border bg-brand-card p-4'
 const INPUT = 'rounded-md border border-brand-border bg-brand-card px-3 py-1.5 text-sm text-brand-text'
@@ -52,6 +53,7 @@ function ProductDetail ({ id }: { id: string }) {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [mapping, setMapping] = useState(false)
   const [deployments, setDeployments] = useState<ComponentDeployment[] | null>(null)
+  useWaitCursor(!product && !error)
 
   useEffect(() => {
     fetchProduct(id).then(setProduct).catch(e => setError(message(e)))

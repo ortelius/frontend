@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import { fetchProductMembers, setProductMember, type ProductMember } from '@/lib/products'
 import { canAdminister, roleLabel, roleValue, ROLES } from '@/lib/roles'
+import { useWaitCursor } from '@/context/WaitCursorContext'
 
 const INPUT = 'rounded-md border border-brand-border bg-brand-card px-3 py-1.5 text-sm text-brand-text'
 const BUTTON = 'px-3 py-1.5 rounded-md border border-brand-border bg-brand-card text-sm font-semibold text-brand-text-soft hover:bg-brand-raised disabled:opacity-60 disabled:cursor-default'
@@ -24,6 +25,7 @@ export default function ProductMembers ({ productKey, role, onLeave, noun = 'pro
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
+  useWaitCursor(!members && !error)
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : 'Request failed')
 

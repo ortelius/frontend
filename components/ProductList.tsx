@@ -8,6 +8,7 @@ import AddIcon from '@mui/icons-material/Add'
 import WidgetsIcon from '@mui/icons-material/Widgets'
 import ProductCard from '@/components/ProductCard'
 import { createProduct, fetchProducts, type ProductSummary } from '@/lib/products'
+import { useWaitCursor } from '@/context/WaitCursorContext'
 
 const INPUT = 'mt-1 w-full rounded-md border border-brand-border bg-brand-card px-3 py-2 text-sm font-normal text-brand-text'
 const PRIMARY = 'inline-flex items-center gap-1 rounded-md bg-brand-nav px-4 py-2 text-sm font-semibold text-white! hover:opacity-90 disabled:opacity-50 disabled:cursor-default'
@@ -23,6 +24,7 @@ export default function ProductList () {
   const [description, setDescription] = useState('')
   const [busy, setBusy] = useState(false)
   const [createError, setCreateError] = useState<string | null>(null)
+  useWaitCursor(!products && !loadError)
 
   useEffect(() => {
     fetchProducts().then(setProducts).catch(e => setLoadError(message(e)))

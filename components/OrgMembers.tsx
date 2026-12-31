@@ -24,6 +24,7 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import MailOutlineIcon from '@mui/icons-material/MailOutlined'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
+import { useWaitCursor } from '@/context/WaitCursorContext'
 
 interface OrgMember {
   username: string
@@ -68,6 +69,7 @@ export default function OrgMembers({ orgName, currentUsername }: OrgMembersProps
   const [members, setMembers] = useState<OrgMember[]>([])
   const [invitations, setInvitations] = useState<PendingInvitation[]>([])
   const [loading, setLoading] = useState(true)
+  useWaitCursor(loading)
   const [loadError, setLoadError] = useState('')
 
   // Invite form

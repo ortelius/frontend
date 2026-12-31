@@ -8,6 +8,7 @@ import { getRelativeTime } from '@/lib/dataTransform'
 // --- Material UI Icon Imports ---
 import CloseIcon from '@mui/icons-material/Close'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlined'
+import { useWaitCursor } from '@/context/WaitCursorContext'
 import Inventory2Icon from '@mui/icons-material/Inventory2' // Used for empty state
 
 interface EndpointsModalProps {
@@ -21,6 +22,7 @@ export default function EndpointsModal({ isOpen, onClose, releaseName, releaseVe
   const [endpoints, setEndpoints] = useState<AffectedEndpoint[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  useWaitCursor(loading)
 
   // Ref to track the last fetched parameters to prevent duplicate calls (e.g. React Strict Mode)
   const lastFetchParams = useRef<string | null>(null)

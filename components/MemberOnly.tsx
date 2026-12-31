@@ -5,10 +5,12 @@
 import React, { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useMember } from '@/lib/useMember'
+import { useWaitCursor } from '@/context/WaitCursorContext'
 
 export default function MemberOnly ({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const { isMember, isLoading } = useMember()
+  useWaitCursor(isLoading)
 
   useEffect(() => {
     if (!isLoading && !isMember) router.replace('/?view=discover')
