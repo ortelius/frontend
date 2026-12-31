@@ -85,11 +85,11 @@ export async function fetchCollectionMembers (key: string): Promise<ProductMembe
 }
 
 /** Invites, changes a role, or with an empty role removes. */
-export async function setCollectionMember (key: string, username: string, role: string): Promise<ProductMember[]> {
+export async function setCollectionMember (key: string, username: string, role: string, email?: string): Promise<ProductMember[]> {
   const res = await graphqlQuery<{ setCollectionMember: ProductMember[] }>(
-    `mutation SetCollectionMember($key: String!, $username: String!, $role: String!) {
-       setCollectionMember(key: $key, username: $username, role: $role) { ${MEMBER_FIELDS} }
-     }`, { key, username, role }
+    `mutation SetCollectionMember($key: String!, $username: String!, $role: String!, $email: String) {
+       setCollectionMember(key: $key, username: $username, role: $role, email: $email) { ${MEMBER_FIELDS} }
+     }`, { key, username, role, email }
   )
   return res.setCollectionMember
 }

@@ -218,10 +218,10 @@ export async function fetchProductMembers (key: string): Promise<ProductMember[]
 }
 
 /** Adds a person, changes their role, or with an empty role removes them. */
-export async function setProductMember (key: string, username: string, role: string): Promise<ProductMember[]> {
+export async function setProductMember (key: string, username: string, role: string, email?: string): Promise<ProductMember[]> {
   const res = await graphqlQuery<{ setProductMember: ProductMember[] }>(
-    'mutation SetProductMember($key: String!, $username: String!, $role: String!) { setProductMember(key: $key, username: $username, role: $role) { username role creator } }',
-    { key, username, role }
+    'mutation SetProductMember($key: String!, $username: String!, $role: String!, $email: String) { setProductMember(key: $key, username: $username, role: $role, email: $email) { username role creator } }',
+    { key, username, role, email }
   )
   return res.setProductMember ?? []
 }

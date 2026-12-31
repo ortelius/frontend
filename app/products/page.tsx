@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
 import ComponentTable from '@/components/ComponentTable'
 import EndpointMapper from '@/components/EndpointMapper'
 import PostDeploymentLink from '@/components/PostDeploymentLink'
@@ -18,6 +19,7 @@ import {
   type ComponentDeployment, type Product, type ProductRelease, type ReleaseCandidate
 } from '@/lib/products'
 import { canContribute, roleLabel } from '@/lib/roles'
+import { exportTechStackSbom } from '@/lib/sbomExport'
 import { useWaitCursor } from '@/context/WaitCursorContext'
 
 const CARD = 'rounded-xl border border-brand-border bg-brand-card p-4'
@@ -53,7 +55,8 @@ function ProductDetail ({ id }: { id: string }) {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [mapping, setMapping] = useState(false)
   const [deployments, setDeployments] = useState<ComponentDeployment[] | null>(null)
-  useWaitCursor(!product && !error)
+  const [exporting, setExporting] = useState(false)
+  useWaitCursor((!product && !error) || exporting)
 
   useEffect(() => {
     fetchProduct(id).then(setProduct).catch(e => setError(message(e)))
@@ -68,6 +71,19 @@ function ProductDetail ({ id }: { id: string }) {
       setError(message(e))
     } finally {
       setBusy(false)
+    }
+  }
+
+  const exportSbom = async () => {
+    if (!product) return
+    setExporting(true)
+    setError(null)
+    try {
+      await exportTechStackSbom(product)
+    } catch (e) {
+      setError(`PDF export failed: ${message(e)}`)
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -197,7 +213,18 @@ function ProductDetail ({ id }: { id: string }) {
             </div>
           </header>
 
-          <h2 className="text-xl font-bold text-brand-text break-all">{product.name} Tech Stack</h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-xl font-bold text-brand-text break-all">{product.name} Tech Stack</h2>
+            <button
+              type="button" onClick={() => { void exportSbom() }}
+              disabled={exporting || !product.releases.some(r => r.available)}
+              className="ml-auto flex items-center gap-2 px-4 py-2 rounded-md border border-red-300 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-400 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Export one SBOM report covering every component in this tech stack"
+            >
+              <PictureAsPdfIcon sx={{ width: 18, height: 18 }} />
+              {exporting ? 'Generating PDF…' : 'Export SBOM PDF'}
+            </button>
+          </div>
 
           {mapping && chosen.length > 0 && (
             <EndpointMapper names={chosen} deployments={deployments} busy={busy} error={error} onSave={saveEndpoints} onRemove={removeEndpoint} onCancel={() => setMapping(false)} />

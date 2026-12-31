@@ -443,7 +443,7 @@ export default function OrgMembers({ orgName, currentUsername }: OrgMembersProps
                 </button>
               </form>
               <p className="text-xs mt-2" style={{ color: textSecondary }}>
-                New users get an email invitation to set their password. Existing users are added to the org immediately — no email needed.
+                New users get an email invitation to set their password. Existing users are added to the org immediately and told by email.
               </p>
               {inviteMessage && (
                 <p

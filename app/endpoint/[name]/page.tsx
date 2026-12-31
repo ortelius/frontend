@@ -14,7 +14,6 @@ import StarIcon from '@mui/icons-material/Star'
 import WhatshotIcon from '@mui/icons-material/Whatshot'
 import NotificationsIcon from '@mui/icons-material/Notifications'
 import WarningIcon from '@mui/icons-material/Warning'
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
 
 // --- Local SVG Icon Imports ---
 import { Bomb } from '@/components/icons'
@@ -66,7 +65,6 @@ export default function EndpointDetailPage() {
   const [loading, setLoading] = useState(true)
   useWaitCursor(loading)
   const [error, setError] = useState<string | null>(null)
-  const [exportingPdf, setExportingPdf] = useState(false)
 
   const endpointName = decodeURIComponent(params.name as string)
 
@@ -102,53 +100,6 @@ export default function EndpointDetailPage() {
       fetchEndpoint()
     }
   }, [endpointName])
-
-  const handleExportPdf = async () => {
-    if (!endpoint) return
-    setExportingPdf(true)
-    try {
-      const payload = {
-        endpoint_name: endpoint.endpoint_name,
-        endpoint_type: endpoint.endpoint_type,
-        environment: endpoint.environment,
-        last_sync: endpoint.last_sync,
-        releases: (endpoint.releases || []).map(r => ({
-          release_name: r.release_name,
-          release_version: r.release_version,
-          vulnerabilities: (r.vulnerabilities || []).map(v => ({
-            cve_id: v.cve_id,
-            severity_rating: v.severity_rating,
-            severity_score: v.severity_score,
-            package: v.package,
-            affected_version: v.affected_version,
-            fixed_in: v.fixed_in || [],
-            full_purl: v.full_purl,
-          })),
-        })),
-      }
-
-      const res = await fetch('/pdf/generate-sbom-pdf', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-
-      if (!res.ok) throw new Error(await res.text())
-
-      const blob = await res.blob()
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${endpoint.endpoint_name}-sbom-${new Date().toISOString().split('T')[0]}.pdf`
-      a.click()
-      URL.revokeObjectURL(url)
-    } catch (err) {
-      console.error('PDF export failed:', err)
-      alert('PDF export failed. Please try again.')
-    } finally {
-      setExportingPdf(false)
-    }
-  }
 
   if (loading) {
     return (
@@ -289,17 +240,6 @@ export default function EndpointDetailPage() {
           >
             EO 14028 Compliance
           </a>
-
-          {/* SBOM PDF export button — right next to the compliance badge */}
-          <button
-            onClick={handleExportPdf}
-            disabled={exportingPdf}
-            className="flex items-center gap-2 px-4 py-2 rounded-md border border-red-300 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-400 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Export aggregated SBOM as PDF"
-          >
-            <PictureAsPdfIcon sx={{ width: 18, height: 18 }} />
-            {exportingPdf ? 'Generating PDF…' : 'Export SBOM PDF'}
-          </button>
         </div>
         
         <div className="bg-brand-card border border-brand-border rounded-lg p-6 mb-6">

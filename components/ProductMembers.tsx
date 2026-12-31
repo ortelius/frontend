@@ -21,6 +21,7 @@ export default function ProductMembers ({ productKey, role, onLeave, noun = 'pro
   const { user } = useAuth()
   const [members, setMembers] = useState<ProductMember[] | null>(null)
   const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [inviteRole, setInviteRole] = useState('viewer')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -37,14 +38,14 @@ export default function ProductMembers ({ productKey, role, onLeave, noun = 'pro
   const mine = members?.find(m => m.username === user?.username)?.role ?? role
   const manage = canAdminister(mine)
 
-  const change = async (name: string, newRole: string) => {
+  const change = async (name: string, newRole: string, inviteEmail?: string) => {
     setBusy(true)
     setError(null)
     setNotice('')
     // Only a change to someone already listed, not an invitation or removal.
     const changed = newRole !== '' && members?.some(m => m.username === name)
     try {
-      const list = await save(productKey, name, newRole)
+      const list = await save(productKey, name, newRole, inviteEmail)
       if (newRole === '' && name === user?.username) onLeave()
       else setMembers(list)
       if (changed) setNotice(`Role updated: ${name} now has the ${roleLabel(newRole)} role.`)
@@ -59,7 +60,12 @@ export default function ProductMembers ({ productKey, role, onLeave, noun = 'pro
 
   const invite = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (await change(username.trim(), inviteRole)) setUsername('')
+    const name = username.trim()
+    if (await change(name, inviteRole, email.trim() || undefined)) {
+      setNotice(`Shared with ${name}.`)
+      setUsername('')
+      setEmail('')
+    }
   }
 
   return (
@@ -104,6 +110,10 @@ export default function ProductMembers ({ productKey, role, onLeave, noun = 'pro
             <input className={`${INPUT} mt-1 block`} value={username} onChange={e => setUsername(e.target.value)} required autoComplete="off" />
           </label>
           <label className="text-xs font-semibold text-brand-muted">
+            Email (new people only)
+            <input type="email" className={`${INPUT} mt-1 block`} value={email} onChange={e => setEmail(e.target.value)} autoComplete="off" />
+          </label>
+          <label className="text-xs font-semibold text-brand-muted">
             Role
             <select className={`${INPUT} mt-1 block`} value={inviteRole} onChange={e => setInviteRole(e.target.value)}>
               {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
@@ -113,7 +123,7 @@ export default function ProductMembers ({ productKey, role, onLeave, noun = 'pro
             Invite
           </button>
           <p className="w-full text-xs text-brand-muted">
-            The person needs an Ortelius account. To bring in someone new, invite them to one of your organizations or ask them to sign up.
+            For someone who has not signed up, choose a username for them and add their email. They get an invitation to set a password.
           </p>
         </form>
       )}

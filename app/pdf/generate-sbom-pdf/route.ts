@@ -30,11 +30,9 @@ interface ReleaseForPDF {
   vulnerabilities: VulnRow[]
 }
 
-interface EndpointPDFData {
-  endpoint_name: string
-  endpoint_type: string
-  environment: string
-  last_sync: string
+interface TechStackPDFData {
+  tech_stack: string
+  not_included?: string[] // components with no scan data
   releases: ReleaseForPDF[]
 }
 
@@ -162,7 +160,7 @@ function drawDataRow(doc: InstanceType<typeof PDFDocument>, row: FullRow, y: num
 
 function maybeNewPage(doc: InstanceType<typeof PDFDocument>, y: number, needed: number): number {
   if (y + needed > PAGE_H - MARGIN) {
-    doc.addPage({ size: [PAGE_W, PAGE_H] })
+    doc.addPage({ size: [PAGE_W, PAGE_H], margin: MARGIN })
     return MARGIN
   }
   return y
@@ -170,7 +168,7 @@ function maybeNewPage(doc: InstanceType<typeof PDFDocument>, y: number, needed: 
 
 // ── Custom Title Page ─────────────────────────────────────────────────────────
 
-function drawTitlePage(doc: InstanceType<typeof PDFDocument>, data: EndpointPDFData) {
+function drawTitlePage(doc: InstanceType<typeof PDFDocument>, data: TechStackPDFData) {
   // --- Left Geometric Shapes ---
   
   // 1. Light Gray Polygon (Top Left)
@@ -228,11 +226,11 @@ function drawTitlePage(doc: InstanceType<typeof PDFDocument>, data: EndpointPDFD
 
   // Endpoint Details (Bottom Left on Orange)
   doc.font('Helvetica-Bold').fontSize(11).fillColor('#000000')
-  doc.text(`Environment`, 20, 520)
-  doc.font('Helvetica').text(`${data.environment || 'N/A'}`, 20, 533)
+  doc.text(`Tech Stack`, 20, 520)
+  doc.font('Helvetica').text(trunc(data.tech_stack, 40), 20, 533)
   
-  doc.font('Helvetica-Bold').text(`Endpoint`, 20, 555)
-  doc.font('Helvetica').text(`${data.endpoint_name || 'N/A'}`, 20, 568)
+  doc.font('Helvetica-Bold').text(`Components`, 20, 555)
+  doc.font('Helvetica').text(String(data.releases.length), 20, 568)
 
   // Generated Date (Bottom Right on Ribbon)
   const now = new Date()
@@ -248,14 +246,14 @@ function drawTitlePage(doc: InstanceType<typeof PDFDocument>, data: EndpointPDFD
 
 // ── PDF builder ───────────────────────────────────────────────────────────────
 
-function buildPDF(data: EndpointPDFData): Promise<Buffer> {
+function buildPDF(data: TechStackPDFData): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
       size: [PAGE_W, PAGE_H],
       margins: { top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN },
       autoFirstPage: true,
       info: {
-        Title: `SBOM — ${data.endpoint_name}`,
+        Title: `SBOM — ${data.tech_stack}`,
         Author: 'Ortelius',
         Subject: 'Federated Component Evidence Details',
       },
@@ -270,7 +268,7 @@ function buildPDF(data: EndpointPDFData): Promise<Buffer> {
     drawTitlePage(doc, data)
 
     // 2. Add a fresh page for the main report content
-    doc.addPage({ size: [PAGE_W, PAGE_H] })
+    doc.addPage({ size: [PAGE_W, PAGE_H], margin: MARGIN })
     let y = MARGIN
 
     // ── Document Sub-Title / Header ─────────────────────────────────────────
@@ -290,28 +288,15 @@ function buildPDF(data: EndpointPDFData): Promise<Buffer> {
     y += 22
 
     doc.font('Helvetica-Bold').fontSize(12).fillColor('#111111')
-       .text(`Endpoint: ${data.endpoint_name}`, MARGIN, y)
+       .text(`Tech Stack: ${data.tech_stack}`, MARGIN, y)
     y += 18
 
-    // ── Metadata block ─────────────────────────────────────────────────────
-    const metaRows = [
-      ['Environment', data.environment,                                  'Type',     data.endpoint_type],
-      ['Last Sync',   data.last_sync.slice(0, 19).replace('T', ' '),    'Releases', String(data.releases.length)],
-    ]
-    const metaCols = [80, 160, 55, 100]
-    const META_H = 16
-    for (const row of metaRows) {
-      let x = MARGIN
-      for (let i = 0; i < row.length; i++) {
-        doc.rect(x, y, metaCols[i], META_H).fillAndStroke(i % 2 === 0 ? BRAND.banner : '#FFFFFF', BRAND.slate)
-        doc.font(i % 2 === 0 ? 'Helvetica-Bold' : 'Helvetica')
-           .fontSize(8).fillColor('#000')
-           .text(row[i], x + 4, y + 4, { width: metaCols[i] - 6, lineBreak: false })
-        x += metaCols[i]
-      }
-      y += META_H
+    if (data.not_included?.length) {
+      const note = `Not included, no scan data yet: ${data.not_included.join(', ')}`
+      doc.font('Helvetica').fontSize(8).fillColor(BRAND.gray)
+         .text(note, MARGIN, y, { width: PAGE_W - MARGIN * 2 })
+      y = doc.y + 8
     }
-    y += 10
 
     // ── Summary bar ────────────────────────────────────────────────────────
     // "Clean" rows (packages with no known vulnerability) are carried in the
@@ -443,7 +428,7 @@ function buildPDF(data: EndpointPDFData): Promise<Buffer> {
 
       if (matchingRows.length === 0) {
         doc.font('Helvetica').fontSize(8).fillColor('#10B981')
-           .text(`No ${sec.key.toLowerCase()} risk packages found for this endpoint.`, MARGIN + 4, y)
+           .text(`No ${sec.key.toLowerCase()} risk packages found in this tech stack.`, MARGIN + 4, y)
         y += 18
         continue
       }
@@ -491,9 +476,9 @@ function buildPDF(data: EndpointPDFData): Promise<Buffer> {
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
-    const data: EndpointPDFData = await req.json()
+    const data: TechStackPDFData = await req.json()
     const pdf = await buildPDF(data)
-    const filename = `${(data.endpoint_name ?? 'endpoint').replace(/[^a-z0-9_-]/gi, '_')}-sbom-${new Date().toISOString().split('T')[0]}.pdf`
+    const filename = `${(data.tech_stack ?? 'tech-stack').replace(/[^a-z0-9_-]/gi, '_')}-sbom-${new Date().toISOString().split('T')[0]}.pdf`
 
     return new NextResponse(new Uint8Array(pdf), {
       status: 200,
