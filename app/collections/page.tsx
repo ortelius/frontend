@@ -147,9 +147,10 @@ function OrgEntry ({ name, data, loading, onRemove }: {
 }
 
 /** Search boxes for adding an organization or a single project. */
-function AddEntries ({ collection, orgNames, busy, onAdd }: {
+function AddEntries ({ collection, orgNames, loading, busy, onAdd }: {
   collection: Collection
   orgNames: string[]
+  loading: boolean // the organization names are still being fetched
   busy: boolean
   onAdd: (kind: ItemKind, name: string) => void
 }) {
@@ -172,7 +173,7 @@ function AddEntries ({ collection, orgNames, busy, onAdd }: {
         <h2 className="text-lg font-semibold text-brand-text">Add a whole organization</h2>
         <p className="text-sm text-brand-muted">Its new projects join the collection automatically.</p>
         <form onSubmit={e => { e.preventDefault(); onAdd('org', org); setOrg('') }} className="flex gap-2">
-          <input className={`${INPUT} flex-1`} value={org} onChange={e => setOrg(e.target.value)} list="collection-orgs" placeholder="Organization name" aria-label="Organization name" />
+          <input className={`${INPUT} flex-1`} value={org} onChange={e => setOrg(e.target.value)} list="collection-orgs" placeholder={loading ? 'Loading organization names…' : 'Organization name'} aria-label="Organization name" />
           <datalist id="collection-orgs">{orgNames.filter(n => !orgs.has(n)).map(n => <option key={n} value={n} />)}</datalist>
           <button type="submit" className={BUTTON} disabled={busy || org.trim() === ''}>Add</button>
         </form>
@@ -324,7 +325,7 @@ function CollectionDetail ({ id }: { id: string }) {
             </>
           )}
 
-          {editable && <AddEntries collection={collection} orgNames={orgData?.map(o => o.org_name) ?? []} busy={busy} onAdd={(kind, name) => { void run(() => addCollectionItem(id, kind, name)) }} />}
+          {editable && <AddEntries collection={collection} orgNames={orgData?.map(o => o.org_name).sort((a, b) => a.localeCompare(b)) ?? []} loading={!orgData} busy={busy} onAdd={(kind, name) => { void run(() => addCollectionItem(id, kind, name)) }} />}
         </>
       )}
     </>
