@@ -15,7 +15,8 @@ const DiscoverContext = createContext(false)
 
 // The section a URL states, or null for a screen that both sections share.
 function sectionOf (pathname: string, params: URLSearchParams): Section | null {
-  const outside = params.get('all') === '1' || params.get('from') === 'discover'
+  // Not all=1: that only widens a report's scope, and My Software uses it too.
+  const outside = params.get('from') === 'discover'
   if (pathname === '/') return params.get('view') === 'discover' ? 'discover' : 'mine'
   if (pathname === '/organization') return outside ? 'discover' : 'mine'
   if (pathname === '/products' || pathname === '/collections' || pathname === '/suggested-organizations' || params.has('product')) return 'mine'
