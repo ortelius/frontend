@@ -8,7 +8,6 @@ import { AuthProvider } from '@/context/AuthContext'
 import { WaitCursorProvider } from '@/context/WaitCursorContext'
 import ExportManager from '@/components/ExportManager'
 import TopNavigation from '@/components/TopNavigation'
-import HelpLink from '@/components/HelpLink'
 import { DeploymentsProvider } from '@/context/DeploymentsContext'
 import './globals.css'
 
@@ -74,7 +73,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       <ExportManager />
                       {children}
                     </div>
-                    <HelpLink />
                   </div>
                   </DeploymentsProvider>
                 </SidebarProvider>

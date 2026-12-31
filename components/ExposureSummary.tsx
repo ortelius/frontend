@@ -90,6 +90,22 @@ function ExposureBlock({
   )
 }
 
+/** The card's call to action. Exported so a card can show it while its figures load. */
+export function DetailsLink ({ href, label }: { href: string, label: string }) {
+  return (
+    <div className="py-3 border-t border-brand-border dark:border-brand-border">
+      <Link
+        href={href}
+        onClick={e => e.stopPropagation()}
+        className="relative z-10 flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold bg-gray-900 dark:bg-brand-inset text-white! hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand-link"
+      >
+        {label}
+        <ArrowForwardIcon sx={{ fontSize: 16 }} />
+      </Link>
+    </div>
+  )
+}
+
 export default function ExposureSummary ({ data, exposureHref, openSubtitle = 'Across all published releases', linkLabel = 'View Vulnerability Details' }: {
   data: ExposureData
   exposureHref: string // the vulnerability details for this card
@@ -141,17 +157,7 @@ export default function ExposureSummary ({ data, exposureHref, openSubtitle = 'A
 
   return (
     <div className="flex flex-col flex-1">
-      {/* ── Call to action. The rest of the card opens the releases. ── */}
-      <div className={`py-3 ${dividerClass}`}>
-        <Link
-          href={exposureHref}
-          onClick={e => e.stopPropagation()}
-          className="relative z-10 flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold bg-gray-900 dark:bg-brand-inset text-white! hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand-link"
-        >
-          {linkLabel}
-          <ArrowForwardIcon sx={{ fontSize: 16 }} />
-        </Link>
-      </div>
+      <DetailsLink href={exposureHref} label={linkLabel} />
 
       {/* ── Exposure: new since last publish, then across all releases ── */}
       <div className={`pt-4 pb-4 ${dividerClass}`}>

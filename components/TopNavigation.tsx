@@ -11,6 +11,7 @@ import { useShowDeployments } from '@/context/DeploymentsContext'
 import { useMember } from '@/lib/useMember'
 import { useExport } from '@/context/ExportContext'
 import UserMenu from '@/components/UserMenu'
+import HelpLink from '@/components/HelpLink'
 
 // Material UI Icons
 import BuildIcon from '@mui/icons-material/Build'
@@ -307,13 +308,17 @@ export default function TopNavigation() {
             )}
             <button
               onClick={toggleTheme}
-              className="p-1.5 rounded-md text-slate-300 hover:bg-white/10 hover:text-white focus:outline-none transition-colors"
+              className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-link"
               title={isDark ? "Light Mode" : "Dark Mode"}
               aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
             >
-              {isDark ? <LightModeIcon sx={{ fontSize: 20 }} /> : <DarkModeIcon sx={{ fontSize: 20 }} />}
+              {/* Same circle as the account button in UserMenu */}
+              <div className="w-9 h-9 rounded-full bg-brand-solid hover:bg-blue-700 ring-2 ring-white dark:ring-brand-text shadow-md flex items-center justify-center text-white transition-colors">
+                {isDark ? <LightModeIcon sx={{ fontSize: 22 }} /> : <DarkModeIcon sx={{ fontSize: 22 }} />}
+              </div>
             </button>
             <UserMenu />
+            <HelpLink />
           </div>
         </div>
       </nav>

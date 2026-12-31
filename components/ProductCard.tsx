@@ -6,10 +6,12 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import WidgetsIcon from '@mui/icons-material/Widgets'
 import CardMenu from '@/components/CardMenu'
-import ExposureSummary, { formatCount, pluralize, type ExposureData } from '@/components/ExposureSummary'
+import ExposureSummary, { DetailsLink, formatCount, pluralize, type ExposureData } from '@/components/ExposureSummary'
 import { releaseExposure } from '@/components/ComponentCard'
 import { deleteProduct, fetchProduct, type ProductRelease, type ProductSummary } from '@/lib/products'
 import { canAdminister, roleLabel } from '@/lib/roles'
+
+const LINK_LABEL = 'View Technology Stack'
 
 const latest = (dates: Array<string | null | undefined>) => dates.filter(Boolean).sort().pop() ?? null
 const oldest = (days: Array<number | null | undefined>) => {
@@ -131,12 +133,18 @@ export default function ProductCard ({ product, onDeleted }: {
           ? (
             <ExposureSummary
               data={data}
-              linkLabel="View Product Details"
+              linkLabel={LINK_LABEL}
               exposureHref={href}
               openSubtitle="Across all components"
             />
             )
-          : <p role="status" className="border-t border-brand-border pt-4 text-sm text-brand-muted">{failed ? 'Could not load the vulnerability figures.' : 'Beaming up vulnerabilities…'}</p>}
+          : (
+            <>
+              {/* Shown at once; only the figures have to be fetched. */}
+              <DetailsLink href={href} label={LINK_LABEL} />
+              <p role="status" className="border-t border-brand-border pt-4 text-sm text-brand-muted">{failed ? 'Could not load the vulnerability figures.' : 'Beaming up vulnerabilities…'}</p>
+            </>
+            )}
 
       {deleting && <p role="status" className="mt-3 text-sm text-brand-muted">Deleting…</p>}
     </li>

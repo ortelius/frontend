@@ -1,9 +1,9 @@
 'use client'
 
-// The Help button at the bottom right of every page. It opens the Using
+// The Help button at the right end of the top navigation bar. It opens the Using
 // Ortelius guide.
 import React from 'react'
-import HelpOutlineIcon from '@mui/icons-material/HelpOutlineOutlined'
+import QuestionMarkIcon from '@mui/icons-material/QuestionMark'
 
 const GUIDE = 'https://docs.ortelius.io/guides/using-ortelius/'
 
@@ -14,10 +14,13 @@ export default function HelpLink () {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Help for this page (opens in a new tab)"
-      className="fixed bottom-1 right-3 z-50 inline-flex items-center gap-1 rounded-full border border-brand-border bg-brand-card px-3 py-1 text-xs font-semibold text-brand-text shadow-md hover:bg-brand-raised focus-visible:ring-2 focus-visible:ring-brand-link"
+      title="Help"
+      className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-link"
     >
-      <HelpOutlineIcon sx={{ fontSize: 16 }} aria-hidden="true" />
-      Help
+      {/* Same circle as the account button in UserMenu */}
+      <div className="w-9 h-9 rounded-full bg-brand-solid hover:bg-blue-700 ring-2 ring-white dark:ring-brand-text shadow-md flex items-center justify-center text-white transition-colors">
+        <QuestionMarkIcon sx={{ fontSize: 22 }} aria-hidden="true" />
+      </div>
     </a>
   )
 }
