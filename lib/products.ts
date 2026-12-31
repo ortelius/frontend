@@ -45,7 +45,7 @@ export interface Product extends ProductSummary {
   releases: ProductRelease[]
 }
 
-const RELEASE_FIELDS = `
+export const RELEASE_FIELDS = `
   name version resolved_version org available pending critical high medium low
   dependency_count synced_endpoint_count endpoint_names
   post_deployment {

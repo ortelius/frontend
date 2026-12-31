@@ -18,7 +18,7 @@ function sectionOf (pathname: string, params: URLSearchParams): Section | null {
   const outside = params.get('all') === '1' || params.get('from') === 'discover'
   if (pathname === '/') return params.get('view') === 'discover' ? 'discover' : 'mine'
   if (pathname === '/organization') return outside ? 'discover' : 'mine'
-  if (pathname === '/products' || pathname === '/suggested-organizations' || params.has('product')) return 'mine'
+  if (pathname === '/products' || pathname === '/collections' || pathname === '/suggested-organizations' || params.has('product')) return 'mine'
   return outside ? 'discover' : null
 }
 

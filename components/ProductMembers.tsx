@@ -1,6 +1,6 @@
 'use client'
 
-// Who a product is shared with, and their roles.
+// Who a product or collection is shared with, and their roles.
 import React, { useEffect, useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import { fetchProductMembers, setProductMember, type ProductMember } from '@/lib/products'
@@ -9,8 +9,11 @@ import { canAdminister, roleLabel, roleValue, ROLES } from '@/lib/roles'
 const INPUT = 'rounded-md border border-brand-border bg-brand-card px-3 py-1.5 text-sm text-brand-text'
 const BUTTON = 'px-3 py-1.5 rounded-md border border-brand-border bg-brand-card text-sm font-semibold text-brand-text-soft hover:bg-brand-raised disabled:opacity-60 disabled:cursor-default'
 
-export default function ProductMembers ({ productKey, role, onLeave }: {
-  productKey: string
+export default function ProductMembers ({ productKey, role, onLeave, noun = 'product', load = fetchProductMembers, save = setProductMember }: {
+  productKey: string // key of the product or collection
+  noun?: string
+  load?: typeof fetchProductMembers
+  save?: typeof setProductMember
   role?: string // the signed-in user's role
   onLeave: () => void
 }) {
@@ -25,8 +28,8 @@ export default function ProductMembers ({ productKey, role, onLeave }: {
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : 'Request failed')
 
   useEffect(() => {
-    fetchProductMembers(productKey).then(setMembers).catch(fail)
-  }, [productKey])
+    load(productKey).then(setMembers).catch(fail)
+  }, [productKey, load])
 
   // My own role, which changes if I demote myself.
   const mine = members?.find(m => m.username === user?.username)?.role ?? role
@@ -39,7 +42,7 @@ export default function ProductMembers ({ productKey, role, onLeave }: {
     // Only a change to someone already listed, not an invitation or removal.
     const changed = newRole !== '' && members?.some(m => m.username === name)
     try {
-      const list = await setProductMember(productKey, name, newRole)
+      const list = await save(productKey, name, newRole)
       if (newRole === '' && name === user?.username) onLeave()
       else setMembers(list)
       if (changed) setNotice(`Role updated: ${name} now has the ${roleLabel(newRole)} role.`)
@@ -70,7 +73,7 @@ export default function ProductMembers ({ productKey, role, onLeave }: {
             <li key={m.username} className="flex flex-wrap items-center gap-3 py-2 text-sm">
               <span className="flex-1 min-w-40 font-medium text-brand-text break-all">
                 {m.username}
-                {m.creator && <span className="ml-2 text-xs font-normal text-brand-muted">created this product</span>}
+                {m.creator && <span className="ml-2 text-xs font-normal text-brand-muted">created this {noun}</span>}
               </span>
               {manage && !m.creator && !self
                 ? (
@@ -82,7 +85,7 @@ export default function ProductMembers ({ productKey, role, onLeave }: {
               {!m.creator && (manage || self) && (
                 <button
                   type="button" className={BUTTON} disabled={busy}
-                  onClick={() => { if (window.confirm(self ? 'Leave this product?' : `Remove ${m.username} from this product?`)) void change(m.username, '') }}
+                  onClick={() => { if (window.confirm(self ? `Leave this ${noun}?` : `Remove ${m.username} from this ${noun}?`)) void change(m.username, '') }}
                 >
                   {self ? 'Leave' : 'Remove'}
                 </button>

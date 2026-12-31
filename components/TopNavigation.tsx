@@ -45,7 +45,7 @@ function SoftwareNavLinks () {
   // A screen with a back button to My Software or My Products belongs to it.
   // Reports scoped to a product count as My Products.
   const underProducts = pathname === '/products' || searchParams.has('product')
-  const underMine = ['/organization', '/suggested-organizations', '/releases', '/post-deployment', '/cve-metrics', '/vulnerability-exposure-index'].includes(pathname) ||
+  const underMine = ['/organization', '/collections', '/suggested-organizations', '/releases', '/post-deployment', '/cve-metrics', '/vulnerability-exposure-index'].includes(pathname) ||
     pathname.startsWith('/release/') || pathname.startsWith('/endpoint/')
   // Without an organization there is only the catalog, whatever the URL says.
   const view = underProducts ? 'products'
@@ -154,6 +154,8 @@ export default function TopNavigation() {
       } else if (segment === 'endpoints' || segment === 'releases') {
         label = releasesLabel
         linkPath = '/releases'
+      } else if (segment === 'collections') {
+        label = 'Collections'
       } else if (segment === 'suggested-organizations') {
         label = 'Suggested Organizations'
       } else if (segment === 'products') {
