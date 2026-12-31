@@ -56,12 +56,24 @@ const COLS = [
   { label: 'Fixed In',    w:  50 }, 
 ]
 
+// Ortelius brand: green and gray from the logo, purple from the application.
+// The green is too light for text on white, so it is only used for shapes.
+const BRAND = {
+  green:  '#3DFF47',
+  purple: '#2D1D60',
+  solid:  '#4C1D95',
+  gray:   '#636363',
+  slate:  '#CBD5E1',
+  banner: '#E0E7FF',
+  text:   '#0F172A',
+}
+
 // ── Contextual Severity Palette Themes ────────────────────────────────────────
 const SEV_THEMES: Record<string, { header: string; stroke: string; bg1: string; bg2: string; text: string }> = {
   CRITICAL: { header: '#DC2626', stroke: '#991B1B', bg1: '#FEF2F2', bg2: '#FEE2E2', text: '#DC2626' }, // Crimson Red
   HIGH:     { header: '#F97316', stroke: '#C2410C', bg1: '#FFF7ED', bg2: '#FFEDD5', text: '#F97316' }, // Safety Orange
   MEDIUM:   { header: '#EAB308', stroke: '#B45309', bg1: '#FEFCE8', bg2: '#FEF9C3', text: '#CA8A04' }, // Vibrant Amber Gold
-  LOW:      { header: '#2563EB', stroke: '#1D4ED8', bg1: '#EFF6FF', bg2: '#DBEAFE', text: '#2563EB' }, // High-Legibility Blue
+  LOW:      { header: '#5B21B6', stroke: '#4C1D95', bg1: '#F5F3FF', bg2: '#E0E7FF', text: '#5B21B6' }, // Ortelius Purple
   CLEAN:    { header: '#10B981', stroke: '#047857', bg1: '#ECFDF5', bg2: '#D1FAE5', text: '#10B981' }, // Compliant Emerald Green
 }
 
@@ -134,7 +146,7 @@ function drawDataRow(doc: InstanceType<typeof PDFDocument>, row: FullRow, y: num
 
     if (i === 4 && row.cve_id && row.cve_id !== '—') {
       textOpts.link = `https://osv.dev/vulnerability/${row.cve_id}`
-      doc.font('Helvetica').fontSize(7).fillColor('#2563EB')
+      doc.font('Helvetica').fontSize(7).fillColor(BRAND.solid)
          .text(cells[i], x + 3, y + 6, textOpts)
     } else if (i === 5) {
       doc.font('Helvetica-Bold').fontSize(7).fillColor(theme.text)
@@ -159,56 +171,43 @@ function maybeNewPage(doc: InstanceType<typeof PDFDocument>, y: number, needed: 
 // ── Custom Title Page ─────────────────────────────────────────────────────────
 
 function drawTitlePage(doc: InstanceType<typeof PDFDocument>, data: EndpointPDFData) {
-  const cLightGray = '#C8C9CA'
-  const cDarkGray = '#4C4F51'
-  const cOrange = '#F39C12'
-
   // --- Left Geometric Shapes ---
   
   // 1. Light Gray Polygon (Top Left)
   doc.polygon([0, 0], [310, 0], [200, 290], [0, 290])
-  doc.fill(cLightGray)
+  doc.fill(BRAND.slate)
 
   // 2. Dark Gray Diagonal Stripe (Middle Left)
   doc.polygon([310, 0], [420, 0], [300, 290], [200, 290])
-  doc.fill(cDarkGray)
+  doc.fill(BRAND.purple)
 
   // 3. Orange Polygon (Bottom Left)
   doc.polygon([0, 290], [200, 290], [360, 600], [0, 600])
-  doc.fill(cOrange)
+  doc.fill(BRAND.green)
 
   // 4. Dark Gray Diagonal Stripe (Bottom Left)
   doc.polygon([200, 290], [240, 290], [390, 600], [360, 600])
-  doc.fill(cDarkGray)
+  doc.fill(BRAND.purple)
 
   // --- Bottom Edge Ribbon ---
-  doc.rect(0, 600, PAGE_W, 12).fill(cDarkGray)
-
-  // --- Top Right Geometric Shapes ---
-
-  // 1. Dark Gray Logo Block
-  doc.polygon([580, 0], [PAGE_W, 0], [PAGE_W, 110], [610, 110])
-  doc.fill(cDarkGray)
-
-  // 2. Orange Accent Line
-  doc.polygon([610, 110], [PAGE_W, 110], [PAGE_W, 120], [620, 120])
-  doc.fill(cOrange)
+  doc.rect(0, 600, PAGE_W, 12).fill(BRAND.purple)
 
   // --- Bottom Right Geometric Ribbon ---
 
   // 1. Dark Gray Ribbon
   doc.polygon([550, 540], [PAGE_W, 540], [PAGE_W, 570], [565, 570])
-  doc.fill(cDarkGray)
+  doc.fill(BRAND.purple)
 
   // 2. Tiny Orange Accent Tab
   doc.polygon([545, 540], [550, 540], [565, 570], [560, 570])
-  doc.fill(cOrange)
+  doc.fill(BRAND.green)
 
   // --- Logo Image ---
   try {
     const logoPath = path.join(process.cwd(), 'public', 'pdf-logo.png')
     if (fs.existsSync(logoPath)) {
-      doc.image(logoPath, 670, 15, { width: 80 })
+      // On white at the top right, where the colour logo is meant to sit.
+      doc.image(logoPath, 514, 36, { width: 250 })
     }
   } catch (e) {
     console.warn('Could not load pdf-logo.png for PDF title page:', e)
@@ -221,14 +220,14 @@ function drawTitlePage(doc: InstanceType<typeof PDFDocument>, data: EndpointPDFD
   let titleY = 220
   
   doc.font('Helvetica-Bold').fontSize(54)
-  doc.fillColor(cDarkGray).text('SBOM', titleX, titleY, { width: 400, align: 'right' })
+  doc.fillColor(BRAND.text).text('SBOM', titleX, titleY, { width: 400, align: 'right' })
   titleY += 58
   doc.text('WORKING', titleX, titleY, { width: 400, align: 'right' })
   titleY += 58
-  doc.fillColor(cOrange).text('REPORT', titleX, titleY, { width: 400, align: 'right' })
+  doc.fillColor(BRAND.solid).text('REPORT', titleX, titleY, { width: 400, align: 'right' })
 
   // Endpoint Details (Bottom Left on Orange)
-  doc.font('Helvetica-Bold').fontSize(11).fillColor('#FFFFFF')
+  doc.font('Helvetica-Bold').fontSize(11).fillColor('#000000')
   doc.text(`Environment`, 20, 520)
   doc.font('Helvetica').text(`${data.environment || 'N/A'}`, 20, 533)
   
@@ -278,14 +277,15 @@ function buildPDF(data: EndpointPDFData): Promise<Buffer> {
     try {
       const logoPath = path.join(process.cwd(), 'public', 'pdf-logo.png')
       if (fs.existsSync(logoPath)) {
-        doc.image(logoPath, MARGIN, y, { width: 50 })
-        y += 60 
+        doc.image(logoPath, MARGIN, y, { width: 150 })
+        doc.rect(MARGIN, y + 56, PAGE_W - MARGIN * 2, 3).fill(BRAND.green)
+        y += 70
       }
     } catch (e) {
       console.warn('Could not load pdf-logo.png for PDF header:', e)
     }
 
-    doc.font('Helvetica-Bold').fontSize(16).fillColor('#000000')
+    doc.font('Helvetica-Bold').fontSize(16).fillColor(BRAND.purple)
        .text('Federated Component Evidence Details', MARGIN, y)
     y += 22
 
@@ -303,7 +303,7 @@ function buildPDF(data: EndpointPDFData): Promise<Buffer> {
     for (const row of metaRows) {
       let x = MARGIN
       for (let i = 0; i < row.length; i++) {
-        doc.rect(x, y, metaCols[i], META_H).fillAndStroke('#F5F5F5', '#CCCCCC')
+        doc.rect(x, y, metaCols[i], META_H).fillAndStroke(i % 2 === 0 ? BRAND.banner : '#FFFFFF', BRAND.slate)
         doc.font(i % 2 === 0 ? 'Helvetica-Bold' : 'Helvetica')
            .fontSize(8).fillColor('#000')
            .text(row[i], x + 4, y + 4, { width: metaCols[i] - 6, lineBreak: false })
@@ -328,16 +328,16 @@ function buildPDF(data: EndpointPDFData): Promise<Buffer> {
     }
 
     const sumCols = [
-      { label: 'Total CVEs', val: String(total),            color: '#000000' },
+      { label: 'Total CVEs', val: String(total),            color: BRAND.text },
       { label: 'Critical',   val: String(counts.CRITICAL),  color: '#DC2626' },
       { label: 'High',       val: String(counts.HIGH),      color: '#F97316' },
       { label: 'Medium',     val: String(counts.MEDIUM),    color: '#CA8A04' },
-      { label: 'Low',        val: String(counts.LOW),       color: '#2563EB' },
+      { label: 'Low',        val: String(counts.LOW),       color: SEV_THEMES.LOW.text },
     ]
     const SUM_W = 100, SUM_H = 24
     let sx = MARGIN
     for (const s of sumCols) {
-      doc.rect(sx, y, SUM_W, SUM_H).fillAndStroke('#F0F0F0', '#CCCCCC')
+      doc.rect(sx, y, SUM_W, SUM_H).fillAndStroke(BRAND.banner, BRAND.slate)
       doc.font('Helvetica-Bold').fontSize(7).fillColor('#555555')
          .text(s.label, sx + 4, y + 4, { width: SUM_W - 8, lineBreak: false })
       doc.font('Helvetica-Bold').fontSize(11).fillColor(s.color)
@@ -351,7 +351,7 @@ function buildPDF(data: EndpointPDFData): Promise<Buffer> {
     const relSpaceNeeded = 35 + HDR_H + (data.releases.length > 0 ? ROW_H : 0)
     y = maybeNewPage(doc, y, relSpaceNeeded)
     
-    doc.font('Helvetica-Bold').fontSize(12).fillColor('#000000')
+    doc.font('Helvetica-Bold').fontSize(12).fillColor(BRAND.purple)
        .text('Release Versions', MARGIN, y)
     y += 16
 
@@ -365,7 +365,7 @@ function buildPDF(data: EndpointPDFData): Promise<Buffer> {
     y = maybeNewPage(doc, y, HDR_H)
     let rx = MARGIN
     for (const col of relCols) {
-      doc.rect(rx, y, col.w, HDR_H).fillAndStroke('#4B5563', '#374151') 
+      doc.rect(rx, y, col.w, HDR_H).fillAndStroke(BRAND.purple, BRAND.purple) 
       doc.font('Helvetica-Bold').fontSize(8).fillColor('#FFFFFF')
          .text(col.label, rx + 4, y + 6, { width: col.w - 8, height: HDR_H - 6, ellipsis: true })
       rx += col.w
@@ -380,7 +380,7 @@ function buildPDF(data: EndpointPDFData): Promise<Buffer> {
       if (y === MARGIN) {
         let rxx = MARGIN
         for (const col of relCols) {
-          doc.rect(rxx, y, col.w, HDR_H).fillAndStroke('#4B5563', '#374151')
+          doc.rect(rxx, y, col.w, HDR_H).fillAndStroke(BRAND.purple, BRAND.purple)
           doc.font('Helvetica-Bold').fontSize(8).fillColor('#FFFFFF')
              .text(col.label, rxx + 4, y + 6, { width: col.w - 8, height: HDR_H - 6, ellipsis: true })
           rxx += col.w
@@ -437,13 +437,13 @@ function buildPDF(data: EndpointPDFData): Promise<Buffer> {
           : 35 + HDR_H + ROW_H
 
       y = maybeNewPage(doc, y, spaceNeeded)
-      doc.font('Helvetica-Bold').fontSize(12).fillColor('#000000')
+      doc.font('Helvetica-Bold').fontSize(12).fillColor(BRAND.purple)
          .text(sec.label, MARGIN, y)
       y += 16
 
       if (matchingRows.length === 0) {
         doc.font('Helvetica').fontSize(8).fillColor('#10B981')
-           .text(`✓ No ${sec.key.toLowerCase()} risk packages found for this endpoint.`, MARGIN + 4, y)
+           .text(`No ${sec.key.toLowerCase()} risk packages found for this endpoint.`, MARGIN + 4, y)
         y += 18
         continue
       }
@@ -477,7 +477,7 @@ function buildPDF(data: EndpointPDFData): Promise<Buffer> {
     // ── Footer ─────────────────────────────────────────────────────────────
     y = maybeNewPage(doc, y, 20)
     const ts = new Date().toISOString().slice(0, 16).replace('T', ' ')
-    doc.font('Helvetica').fontSize(7).fillColor('#999999')
+    doc.font('Helvetica').fontSize(7).fillColor(BRAND.gray)
        .text(`Generated by Ortelius · ${ts} UTC`, MARGIN, y + 8, {
          width: PAGE_W - MARGIN * 2,
          align: 'center',
