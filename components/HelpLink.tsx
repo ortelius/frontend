@@ -1,47 +1,16 @@
 'use client'
 
-// The Help button at the bottom right of every page. It opens the guide for
-// the screen in view.
-import React, { Suspense } from 'react'
-import { usePathname, useSearchParams } from 'next/navigation'
+// The Help button at the bottom right of every page. It opens the Using
+// Ortelius guide.
+import React from 'react'
 import HelpOutlineIcon from '@mui/icons-material/HelpOutlineOutlined'
-import { useAuth } from '@/context/AuthContext'
 
-const GUIDES = 'https://docs.ortelius.io/guides/'
-const LOG_IN = 'start-here/log-in-for-the-first-time/'
-const EXPOSURE = 'using-ortelius/exposure-reports/'
-const INVESTIGATE = 'using-ortelius/investigate-vulnerabilities/'
-const ENDPOINTS = 'configure-ortelius/configure-endpoints/'
+const GUIDE = 'https://docs.ortelius.io/guides/using-ortelius/'
 
-/** Guide section by the first part of the path. */
-const SECTIONS: Record<string, string> = {
-  auth: LOG_IN,
-  invitation: LOG_IN,
-  'reset-password': LOG_IN,
-  products: 'using-ortelius/my-products/',
-  roles: 'configure-ortelius/manage-users-and-roles/',
-  orgs: 'configure-ortelius/manage-organizations/',
-  organization: 'using-ortelius/my-software/',
-  'suggested-organizations': 'using-ortelius/my-software/',
-  welcome: 'integrations/github-integration/onboard-repositories/',
-  profile: 'integrations/github-integration/connect-github/',
-  'post-deployment': EXPOSURE,
-  'vulnerability-exposure-index': EXPOSURE,
-  'cve-metrics': 'using-ortelius/read-your-dashboard/',
-  dashboard: 'using-ortelius/read-your-dashboard/',
-  releases: INVESTIGATE,
-  release: INVESTIGATE,
-  vulnerabilities: INVESTIGATE,
-  vulnerability: INVESTIGATE,
-  mitigations: INVESTIGATE,
-  endpoints: ENDPOINTS,
-  endpoint: ENDPOINTS
-}
-
-function Button ({ href }: { href: string }) {
+export default function HelpLink () {
   return (
     <a
-      href={href}
+      href={GUIDE}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Help for this page (opens in a new tab)"
@@ -50,22 +19,5 @@ function Button ({ href }: { href: string }) {
       <HelpOutlineIcon sx={{ fontSize: 16 }} aria-hidden="true" />
       Help
     </a>
-  )
-}
-
-function PageHelp () {
-  const section = usePathname().split('/')[1]
-  const view = useSearchParams().get('view')
-  const { user } = useAuth()
-  // The home page is My Software when signed in, otherwise Discover Software.
-  const home = user && view !== 'discover' ? 'using-ortelius/my-software/' : 'using-ortelius/discover-software/'
-  return <Button href={GUIDES + (section ? SECTIONS[section] ?? '' : home)} />
-}
-
-export default function HelpLink () {
-  return (
-    <Suspense fallback={<Button href={GUIDES} />}>
-      <PageHelp />
-    </Suspense>
   )
 }
