@@ -58,7 +58,7 @@ function PageHelp () {
   const view = useSearchParams().get('view')
   const { user } = useAuth()
   // The home page is My Software when signed in, otherwise Discover Software.
-  const home = user && view !== 'discover' ? 'using-ortelius/my-software/' : 'start-here/'
+  const home = user && view !== 'discover' ? 'using-ortelius/my-software/' : 'using-ortelius/discover-software/'
   return <Button href={GUIDES + (section ? SECTIONS[section] ?? '' : home)} />
 }
 
