@@ -215,22 +215,21 @@ function drawTitlePage(doc: InstanceType<typeof PDFDocument>, data: TechStackPDF
 
   // Large Right-Aligned Title
   const titleX = 350
-  let titleY = 220
-  
-  doc.font('Helvetica-Bold').fontSize(54)
-  doc.fillColor(BRAND.text).text('SBOM', titleX, titleY, { width: 400, align: 'right' })
-  titleY += 58
-  doc.text('WORKING', titleX, titleY, { width: 400, align: 'right' })
-  titleY += 58
-  doc.fillColor(BRAND.solid).text('REPORT', titleX, titleY, { width: 400, align: 'right' })
+  let titleY = 180
 
-  // Endpoint Details (Bottom Left on Orange)
-  doc.font('Helvetica-Bold').fontSize(11).fillColor('#000000')
-  doc.text(`Tech Stack`, 20, 520)
-  doc.font('Helvetica').text(trunc(data.tech_stack, 40), 20, 533)
-  
-  doc.font('Helvetica-Bold').text(`Components`, 20, 555)
-  doc.font('Helvetica').text(String(data.releases.length), 20, 568)
+  doc.font('Helvetica-Bold').fontSize(54)
+  doc.fillColor(BRAND.text).text('TECH STACK', titleX, titleY, { width: 400, align: 'right' })
+  titleY += 58
+  doc.text('FEDERATED', titleX, titleY, { width: 400, align: 'right' })
+  titleY += 58
+  doc.fillColor(BRAND.solid).text('SBOM', titleX, titleY, { width: 400, align: 'right' })
+
+  // Which tech stack, under the title
+  titleY += 76
+  doc.fontSize(20).fillColor(BRAND.text)
+     .text(trunc(data.tech_stack, 34), titleX, titleY, { width: 400, align: 'right' })
+  doc.font('Helvetica').fontSize(13).fillColor(BRAND.gray)
+     .text(`Components: ${data.releases.length}`, titleX, titleY + 28, { width: 400, align: 'right' })
 
   // Generated Date (Bottom Right on Ribbon)
   const now = new Date()
@@ -255,7 +254,7 @@ function buildPDF(data: TechStackPDFData): Promise<Buffer> {
       info: {
         Title: `SBOM — ${data.tech_stack}`,
         Author: 'Ortelius',
-        Subject: 'Federated Component Evidence Details',
+        Subject: 'Tech Stack Federated SBOM',
       },
     })
 
@@ -284,7 +283,7 @@ function buildPDF(data: TechStackPDFData): Promise<Buffer> {
     }
 
     doc.font('Helvetica-Bold').fontSize(16).fillColor(BRAND.purple)
-       .text('Federated Component Evidence Details', MARGIN, y)
+       .text('Tech Stack Federated SBOM', MARGIN, y)
     y += 22
 
     doc.font('Helvetica-Bold').fontSize(12).fillColor('#111111')

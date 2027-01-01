@@ -222,7 +222,7 @@ function ProductDetail ({ id }: { id: string }) {
               title="Export one SBOM report covering every component in this tech stack"
             >
               <PictureAsPdfIcon sx={{ width: 18, height: 18 }} />
-              {exporting ? 'Generating PDF…' : 'Export SBOM PDF'}
+              {exporting ? 'Generating PDF…' : 'Tech Stack Federated SBOM'}
             </button>
           </div>
 
