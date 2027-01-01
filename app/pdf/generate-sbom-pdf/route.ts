@@ -24,14 +24,23 @@ interface VulnRow {
   fixed_in?: string[]
 }
 
+interface SbomPackage {
+  name: string
+  version: string
+  purl: string
+  licenses: string[]
+}
+
 interface ReleaseForPDF {
+  packages?: SbomPackage[]
   release_name: string
   release_version: string
   vulnerabilities: VulnRow[]
 }
 
-interface TechStackPDFData {
-  tech_stack: string
+interface SbomPDFData {
+  kind?: 'Tech Stack' | 'Collection'
+  name: string
   not_included?: string[] // components with no scan data
   releases: ReleaseForPDF[]
 }
@@ -44,14 +53,14 @@ const MARGIN = 18
 
 // Column definitions for Severity Tables (must sum to ≤ PAGE_W − 2*MARGIN = 756)
 const COLS = [
-  { label: 'Release',     w: 125 }, 
-  { label: 'Version',     w: 110 }, 
-  { label: 'Package',     w: 155 }, 
-  { label: 'Pkg Version', w:  75 },
-  { label: 'CVE',         w: 145 }, 
-  { label: 'Severity',    w:  60 },
-  { label: 'Score',       w:  36 },
-  { label: 'Fixed In',    w:  50 }, 
+  { label: 'Release',     w: 110 },
+  { label: 'Version',     w:  95 },
+  { label: 'Package',     w: 160 },
+  { label: 'Pkg Version', w:  80 },
+  { label: 'CVE',         w: 115 },
+  { label: 'Severity',    w:  50 },
+  { label: 'Score',       w:  34 },
+  { label: 'Fixed In',    w: 112 },
 ]
 
 // Ortelius brand: green and gray from the logo, purple from the application.
@@ -85,13 +94,18 @@ function trunc(s: string | undefined | null, n = 28): string {
   return str.length > n ? str.slice(0, n - 1) + '\u2026' : str
 }
 
-function pkgShort(pkg: string): string {
+// The full package name: "golang.org/x/net", not just "net".
+function pkgName(pkg: string): string {
   if (!pkg) return '—'
-  if (pkg.startsWith('pkg:')) {
-    return pkg.split(':').pop()!.split('@')[0].replace(/%40/g, '@')
-  }
-  if (pkg.includes('/')) return pkg.split('/').pop()!
-  return pkg
+  if (!pkg.startsWith('pkg:')) return pkg
+  const path = pkg.slice(pkg.indexOf('/') + 1).split(/[?#]/)[0].replace(/@[^@/]*$/, '')
+  return path.replace(/%40/g, '@').replace(/%2F/gi, '/')
+}
+
+// A row is as tall as its tallest cell needs, so that nothing is cut off.
+// The font must be set before calling.
+function rowHeight(doc: InstanceType<typeof PDFDocument>, cells: string[], widths: number[]): number {
+  return Math.max(ROW_H, ...cells.map((c, i) => doc.heightOfString(c, { width: widths[i] - 6 }) + 12))
 }
 
 function sevTheme(rating: string) {
@@ -117,45 +131,46 @@ interface FullRow extends VulnRow {
   release_version: string
 }
 
+// Draws one data row, starting a new page with a fresh header if it won't fit.
 function drawDataRow(doc: InstanceType<typeof PDFDocument>, row: FullRow, y: number, isAlt: boolean, severityKey: string): number {
   const theme = sevTheme(severityKey)
   const bg = isAlt ? theme.bg2 : theme.bg1
-  let x = MARGIN
 
   const cells: string[] = [
-    trunc(row.release_name, 22),
-    trunc(row.release_version, 24),
-    trunc(pkgShort(row.package), 28), 
-    trunc(row.affected_version, 12),
-    trunc(row.cve_id, 28),             
+    row.release_name,
+    row.release_version,
+    pkgName(row.package),
+    row.affected_version || '—',
+    row.cve_id,
     (row.severity_rating ?? '').toUpperCase(),
     row.severity_score ? row.severity_score.toFixed(1) : '—',
-    trunc((row.fixed_in ?? []).join(', ') || '—', 8), 
+    (row.fixed_in ?? []).join(', ') || '—',
   ]
 
-  for (let i = 0; i < COLS.length; i++) {
-    doc.rect(x, y, COLS[i].w, ROW_H).fillAndStroke(bg, '#E5E7EB')
+  doc.font('Helvetica').fontSize(7)
+  const h = rowHeight(doc, cells, COLS.map(c => c.w))
+  if (y + h > PAGE_H - MARGIN) {
+    doc.addPage({ size: [PAGE_W, PAGE_H], margin: MARGIN })
+    y = drawTableHeader(doc, MARGIN, severityKey)
+  }
 
-    const textOpts: any = {
-      width: COLS[i].w - 6,
-      height: ROW_H - 6,
-      ellipsis: true
-    }
+  let x = MARGIN
+  for (let i = 0; i < COLS.length; i++) {
+    doc.rect(x, y, COLS[i].w, h).fillAndStroke(bg, '#E5E7EB')
+    const textOpts: any = { width: COLS[i].w - 6 }
 
     if (i === 4 && row.cve_id && row.cve_id !== '—') {
       textOpts.link = `https://osv.dev/vulnerability/${row.cve_id}`
       doc.font('Helvetica').fontSize(7).fillColor(BRAND.solid)
-         .text(cells[i], x + 3, y + 6, textOpts)
     } else if (i === 5) {
       doc.font('Helvetica-Bold').fontSize(7).fillColor(theme.text)
-         .text(cells[i], x + 3, y + 6, textOpts)
     } else {
       doc.font('Helvetica').fontSize(7).fillColor('#1F2937')
-         .text(cells[i], x + 3, y + 6, textOpts)
     }
+    doc.text(cells[i], x + 3, y + 6, textOpts)
     x += COLS[i].w
   }
-  return y + ROW_H
+  return y + h
 }
 
 function maybeNewPage(doc: InstanceType<typeof PDFDocument>, y: number, needed: number): number {
@@ -166,9 +181,62 @@ function maybeNewPage(doc: InstanceType<typeof PDFDocument>, y: number, needed: 
   return y
 }
 
+// A plain table whose header repeats on each page.
+function drawTable(doc: InstanceType<typeof PDFDocument>, y: number, title: string, cols: { label: string; w: number }[], rows: string[][]): number {
+  const widths = cols.map(c => c.w)
+  const header = (top: number) => {
+    let x = MARGIN
+    for (const col of cols) {
+      doc.rect(x, top, col.w, HDR_H).fillAndStroke(BRAND.purple, BRAND.purple)
+      doc.font('Helvetica-Bold').fontSize(8).fillColor('#FFFFFF').text(col.label, x + 3, top + 6, { width: col.w - 6 })
+      x += col.w
+    }
+    return top + HDR_H
+  }
+
+  y = maybeNewPage(doc, y, 16 + HDR_H + ROW_H * 2)
+  doc.font('Helvetica-Bold').fontSize(12).fillColor(BRAND.purple).text(title, MARGIN, y)
+  y = header(y + 16)
+
+  rows.forEach((cells, n) => {
+    doc.font('Helvetica').fontSize(7)
+    const h = rowHeight(doc, cells, widths)
+    if (y + h > PAGE_H - MARGIN) {
+      doc.addPage({ size: [PAGE_W, PAGE_H], margin: MARGIN })
+      y = header(MARGIN)
+    }
+    let x = MARGIN
+    cells.forEach((cell, i) => {
+      doc.rect(x, y, widths[i], h).fillAndStroke(n % 2 === 0 ? '#F9FAFB' : '#F3F4F6', '#E5E7EB')
+      doc.font('Helvetica').fontSize(7).fillColor('#1F2937').text(cell, x + 3, y + 6, { width: widths[i] - 6 })
+      x += widths[i]
+    })
+    y += h
+  })
+  return y + 14
+}
+
+// Each package once, however many components use it.
+function inventory(releases: ReleaseForPDF[]) {
+  const found = new Map<string, SbomPackage & { usedBy: Set<string> }>()
+  for (const r of releases) {
+    for (const p of r.packages ?? []) {
+      const key = p.purl || `${p.name}@${p.version}`
+      let entry = found.get(key)
+      if (!entry) found.set(key, entry = { ...p, licenses: [], usedBy: new Set() })
+      entry.licenses = [...new Set([...entry.licenses, ...p.licenses])]
+      entry.usedBy.add(r.release_name)
+    }
+  }
+  return [...found.values()].sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version))
+}
+
 // ── Custom Title Page ─────────────────────────────────────────────────────────
 
-function drawTitlePage(doc: InstanceType<typeof PDFDocument>, data: TechStackPDFData) {
+const reportTitle = (data: SbomPDFData) =>
+  data.kind === 'Collection' ? 'Federated Collection SBOM' : 'Tech Stack Federated SBOM'
+
+function drawTitlePage(doc: InstanceType<typeof PDFDocument>, data: SbomPDFData) {
   // --- Left Geometric Shapes ---
   
   // 1. Light Gray Polygon (Top Left)
@@ -218,18 +286,28 @@ function drawTitlePage(doc: InstanceType<typeof PDFDocument>, data: TechStackPDF
   let titleY = 180
 
   doc.font('Helvetica-Bold').fontSize(54)
-  doc.fillColor(BRAND.text).text('TECH STACK', titleX, titleY, { width: 400, align: 'right' })
+  const words = data.kind === 'Collection' ? ['FEDERATED', 'COLLECTION'] : ['TECH STACK', 'FEDERATED']
+  doc.fillColor(BRAND.text).text(words[0], titleX, titleY, { width: 400, align: 'right' })
   titleY += 58
-  doc.text('FEDERATED', titleX, titleY, { width: 400, align: 'right' })
+  doc.text(words[1], titleX, titleY, { width: 400, align: 'right' })
   titleY += 58
   doc.fillColor(BRAND.solid).text('SBOM', titleX, titleY, { width: 400, align: 'right' })
 
   // Which tech stack, under the title
   titleY += 76
   doc.fontSize(20).fillColor(BRAND.text)
-     .text(trunc(data.tech_stack, 34), titleX, titleY, { width: 400, align: 'right' })
+     .text(`${data.kind ?? 'Tech Stack'} SBOM for: ${trunc(data.name, 60)}`, titleX, titleY, { width: 400, align: 'right' })
   doc.font('Helvetica').fontSize(13).fillColor(BRAND.gray)
-     .text(`Components: ${data.releases.length}`, titleX, titleY + 28, { width: 400, align: 'right' })
+     .text(`Components: ${data.releases.length}`, titleX, doc.y + 6, { width: 400, align: 'right' })
+
+  // A stack icon in the green area: a top layer with two more showing below it.
+  const cx = 125, cy = 415, half = 70, rise = 35, gap = 30
+  doc.polygon([cx, cy - rise], [cx + half, cy], [cx, cy + rise], [cx - half, cy]).fill(BRAND.purple)
+  doc.save().lineWidth(11).lineCap('round').lineJoin('round')
+  for (const y of [cy + gap, cy + gap * 2]) {
+    doc.moveTo(cx - half, y).lineTo(cx, y + rise).lineTo(cx + half, y).stroke(BRAND.purple)
+  }
+  doc.restore()
 
   // Generated Date (Bottom Right on Ribbon)
   const now = new Date()
@@ -245,16 +323,16 @@ function drawTitlePage(doc: InstanceType<typeof PDFDocument>, data: TechStackPDF
 
 // ── PDF builder ───────────────────────────────────────────────────────────────
 
-function buildPDF(data: TechStackPDFData): Promise<Buffer> {
+function buildPDF(data: SbomPDFData): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
       size: [PAGE_W, PAGE_H],
       margins: { top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN },
       autoFirstPage: true,
       info: {
-        Title: `SBOM — ${data.tech_stack}`,
+        Title: `SBOM — ${data.name}`,
         Author: 'Ortelius',
-        Subject: 'Tech Stack Federated SBOM',
+        Subject: reportTitle(data),
       },
     })
 
@@ -283,15 +361,15 @@ function buildPDF(data: TechStackPDFData): Promise<Buffer> {
     }
 
     doc.font('Helvetica-Bold').fontSize(16).fillColor(BRAND.purple)
-       .text('Tech Stack Federated SBOM', MARGIN, y)
+       .text(reportTitle(data), MARGIN, y)
     y += 22
 
     doc.font('Helvetica-Bold').fontSize(12).fillColor('#111111')
-       .text(`Tech Stack: ${data.tech_stack}`, MARGIN, y)
+       .text(`${data.kind ?? 'Tech Stack'}: ${data.name}`, MARGIN, y)
     y += 18
 
     if (data.not_included?.length) {
-      const note = `Not included, no scan data yet: ${data.not_included.join(', ')}`
+      const note = `Not included: ${data.not_included.join(', ')}`
       doc.font('Helvetica').fontSize(8).fillColor(BRAND.gray)
          .text(note, MARGIN, y, { width: PAGE_W - MARGIN * 2 })
       y = doc.y + 8
@@ -427,7 +505,7 @@ function buildPDF(data: TechStackPDFData): Promise<Buffer> {
 
       if (matchingRows.length === 0) {
         doc.font('Helvetica').fontSize(8).fillColor('#10B981')
-           .text(`No ${sec.key.toLowerCase()} risk packages found in this tech stack.`, MARGIN + 4, y)
+           .text(`No ${sec.key.toLowerCase()} risk packages found in this ${(data.kind ?? 'Tech Stack').toLowerCase()}.`, MARGIN + 4, y)
         y += 18
         continue
       }
@@ -449,13 +527,25 @@ function buildPDF(data: TechStackPDFData): Promise<Buffer> {
       y = drawTableHeader(doc, y, sec.key)
 
       for (let i = 0; i < matchingRows.length; i++) {
-        y = maybeNewPage(doc, y, ROW_H)
-        if (y === MARGIN) {
-          y = drawTableHeader(doc, y, sec.key)
-        }
         y = drawDataRow(doc, matchingRows[i], y, i % 2 === 0, sec.key)
       }
       y += 14
+    }
+
+    // ── Licenses and package inventory ─────────────────────────────────────
+    const packages = inventory(data.releases)
+    if (packages.length > 0) {
+      const NONE = 'Not recorded in the SBOM'
+      const counts = new Map<string, number>()
+      for (const p of packages) {
+        for (const license of p.licenses.length ? p.licenses : [NONE]) counts.set(license, (counts.get(license) ?? 0) + 1)
+      }
+      y = drawTable(doc, y, 'License Summary', [{ label: 'License', w: 556 }, { label: 'Packages', w: 200 }],
+        [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([license, n]) => [license, String(n)]))
+
+      y = drawTable(doc, y, `Package Inventory (${packages.length})`,
+        [{ label: 'Package', w: 150 }, { label: 'Version', w: 80 }, { label: 'License', w: 110 }, { label: 'Identifier (purl)', w: 266 }, { label: 'Used By', w: 150 }],
+        packages.map(p => [p.name, p.version, p.licenses.join(', ') || '—', p.purl || '—', [...p.usedBy].join(', ')]))
     }
 
     // ── Footer ─────────────────────────────────────────────────────────────
@@ -475,9 +565,9 @@ function buildPDF(data: TechStackPDFData): Promise<Buffer> {
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
-    const data: TechStackPDFData = await req.json()
+    const data: SbomPDFData = await req.json()
     const pdf = await buildPDF(data)
-    const filename = `${(data.tech_stack ?? 'tech-stack').replace(/[^a-z0-9_-]/gi, '_')}-sbom-${new Date().toISOString().split('T')[0]}.pdf`
+    const filename = `${(data.name ?? 'sbom').replace(/[^a-z0-9_-]/gi, '_')}-sbom-${new Date().toISOString().split('T')[0]}.pdf`
 
     return new NextResponse(new Uint8Array(pdf), {
       status: 200,

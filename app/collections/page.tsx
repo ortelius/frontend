@@ -11,6 +11,8 @@ import ComponentCard from '@/components/ComponentCard'
 import MySoftwareBackLink from '@/components/MySoftwareBackLink'
 import ExposureSummary, { DetailsLink, formatCount, pluralize } from '@/components/ExposureSummary'
 import ProductMembers from '@/components/ProductMembers'
+import SbomButtons from '@/components/SbomButtons'
+import { collectionSubject } from '@/lib/sbomExport'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
 import {
   addCollectionItem, createCollection, deleteCollection, fetchCollection, fetchCollectionMembers,
@@ -268,6 +270,10 @@ function CollectionDetail ({ id }: { id: string }) {
               <p className="text-sm text-brand-muted">{counts(collection)}{collection.role && ` · Your role: ${roleLabel(collection.role)}`}</p>
             </div>
             <div className="ml-auto flex flex-wrap gap-2">
+              <SbomButtons
+                label="Federated Collection SBOM" subject={() => collectionSubject(collection)}
+                disabled={collection.orgs.length === 0 && collection.projects.length === 0} onError={setError}
+              />
               <button type="button" className={PRIMARY} aria-expanded={sharing} onClick={() => setSharing(!sharing)}>Share</button>
               {editable && <button type="button" className={PRIMARY} onClick={() => setEditing(true)}>Edit</button>}
               {canAdminister(collection.role) && <button type="button" className={PRIMARY} onClick={() => { void remove() }}>Delete</button>}
