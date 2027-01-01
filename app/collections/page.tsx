@@ -12,6 +12,8 @@ import MySoftwareBackLink from '@/components/MySoftwareBackLink'
 import ExposureSummary, { DetailsLink, formatCount, pluralize } from '@/components/ExposureSummary'
 import ProductMembers from '@/components/ProductMembers'
 import SbomButtons from '@/components/SbomButtons'
+import Sidebar from '@/components/Sidebar'
+import PackageSearch from '@/components/PackageSearch'
 import { collectionSubject } from '@/lib/sbomExport'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
 import {
@@ -209,7 +211,7 @@ function AddEntries ({ collection, orgNames, loading, busy, onAdd }: {
   )
 }
 
-function CollectionDetail ({ id }: { id: string }) {
+function CollectionDetail ({ id, filter }: { id: string, filter: string }) {
   const router = useRouter()
   const [collection, setCollection] = useState<Collection | null>(null)
   const [orgData, setOrgData] = useState<OrgAggregatedRelease[] | null>(null)
@@ -250,6 +252,10 @@ function CollectionDetail ({ id }: { id: string }) {
   }
 
   const editable = canContribute(collection?.role)
+  // The side bar's name filter narrows what is listed, not what is exported.
+  const matches = (name: string) => name.toLowerCase().includes(filter.trim().toLowerCase())
+  const orgs = collection?.orgs.filter(matches) ?? []
+  const projects = collection?.projects.filter(p => matches(p.name)) ?? []
   const removeEntry = (kind: ItemKind, name: string) => { void run(() => removeCollectionItem(id, kind, name)) }
 
   return (
@@ -302,11 +308,14 @@ function CollectionDetail ({ id }: { id: string }) {
           {collection.orgs.length === 0 && collection.projects.length === 0 && collection.hidden_count === 0 &&
             <p className="text-sm text-brand-muted">This collection is empty.{editable && ' Add organizations or projects below.'}</p>}
 
-          {collection.orgs.length > 0 && (
+          {filter.trim() !== '' && orgs.length === 0 && projects.length === 0 &&
+            <p className="text-sm text-brand-muted">Nothing in this collection matches “{filter.trim()}”.</p>}
+
+          {orgs.length > 0 && (
             <>
               <h2 className="text-xl font-bold text-brand-text">Organizations</h2>
               <ul className={GRID}>
-                {collection.orgs.map(name => (
+                {orgs.map(name => (
                   <OrgEntry
                     key={name} name={name} loading={!orgData} data={orgData?.find(o => o.org_name === name)}
                     onRemove={editable ? () => removeEntry('org', name) : undefined}
@@ -316,17 +325,17 @@ function CollectionDetail ({ id }: { id: string }) {
             </>
           )}
 
-          {collection.projects.length > 0 && (
+          {projects.length > 0 && (
             <>
               <h2 className="text-xl font-bold text-brand-text">Individual Projects</h2>
               <ul className={GRID}>
-                {collection.projects.map(p => (
+                {projects.map(p => (
                   <ComponentCard key={p.name} release={p} reportScope={`org=${encodeURIComponent(p.org ?? p.name.split('/')[0])}&all=1`} linkLabel="Project CVE Metrics" />
                 ))}
               </ul>
               {editable && (
                 <ul className="flex flex-wrap gap-2" aria-label="Remove individual projects">
-                  {collection.projects.map(p => (
+                  {projects.map(p => (
                     <li key={p.name}>
                       <button type="button" className={BUTTON} disabled={busy} onClick={() => removeEntry('project', p.name)}>Remove {p.name}</button>
                     </li>
@@ -344,14 +353,27 @@ function CollectionDetail ({ id }: { id: string }) {
 }
 
 function CollectionsContent () {
-  useHideSidebarToggle(true)
   const id = useSearchParams().get('id')
+  // Only a single collection has a side bar.
+  useHideSidebarToggle(!id)
+  const [filters, setFilters] = useState({ vulnerabilityScore: [] as string[], openssfScore: [] as string[], name: '' })
+  useEffect(() => { setFilters(f => ({ ...f, name: '' })) }, [id])
+
   return (
-    <main className="flex-1 overflow-y-auto bg-brand-bg w-full">
-      <div className="max-w-7xl mx-auto px-6 py-6 space-y-4">
-        {id ? <CollectionDetail key={id} id={id} /> : <CollectionList />}
-      </div>
-    </main>
+    <>
+      {id && (
+        <Sidebar
+          filters={filters} setFilters={setFilters} selectedCategory="collection"
+          packageSearch={{ label: 'Find this package running across my published releases', href: `/collections?id=${encodeURIComponent(id)}` }}
+        />
+      )}
+      <main className="flex-1 overflow-y-auto bg-brand-bg w-full">
+        <div className="max-w-7xl mx-auto px-6 py-6 space-y-4">
+          {id && <PackageSearch key={`search-${id}`} scope="published" collection={id} clearHref={`/collections?id=${encodeURIComponent(id)}`} />}
+          {id ? <CollectionDetail key={id} id={id} filter={filters.name} /> : <CollectionList />}
+        </div>
+      </main>
+    </>
   )
 }
 

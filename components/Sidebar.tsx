@@ -5,6 +5,7 @@ import { useSidebar } from '@/context/SidebarContext'
 import { useTheme } from '@/context/ThemeContext'
 import { useAuth } from '@/context/AuthContext'
 import AuthProfile from '@/components/AuthProfile'
+import SidebarPackageSearch, { type PackageSearchEntry } from '@/components/SidebarPackageSearch'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -34,9 +35,10 @@ interface SidebarProps {
   selectedCategory?: string
   isLoggedIn?: boolean
   hideOrgVisibility?: boolean  // My Software view always shows monitored + owned software
+  packageSearch?: PackageSearchEntry // set by pages that show package search results
 }
 
-export default function Sidebar({ filters, setFilters, selectedCategory, isLoggedIn, hideOrgVisibility }: SidebarProps) {
+export default function Sidebar({ filters, setFilters, selectedCategory, isLoggedIn, hideOrgVisibility, packageSearch }: SidebarProps) {
   const pathname = usePathname()
   const { isExpanded, toggleSidebar } = useSidebar()
   const { isDark } = useTheme()
@@ -45,7 +47,8 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
   const storageKey = getFilterStorageKey(selectedCategory)
 
   const persistFilters = (nextFilters: any) => {
-    if (typeof window === 'undefined') return
+    // A filter on one collection is not carried over to another.
+    if (typeof window === 'undefined' || selectedCategory === 'collection') return
 
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(nextFilters))
@@ -121,7 +124,7 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
   const isDetailView = selectedCategory === 'endpoint-detail' || selectedCategory === 'release-detail'
   const showNameFilter = !isDetailView
   const showStatusFilters = selectedCategory === 'image'
-  const showVulnScoreFilter = selectedCategory !== 'orgs'
+  const showVulnScoreFilter = selectedCategory !== 'orgs' && selectedCategory !== 'collection'
   const showOpenSSFScoreFilter = selectedCategory === 'all'
   const showDetailFilters = isDetailView || selectedCategory === 'all'
   const showFilters = filters && setFilters && selectedCategory
@@ -254,6 +257,9 @@ export default function Sidebar({ filters, setFilters, selectedCategory, isLogge
           />
         </nav>
       )}
+
+      {/* Searching needs an account. */}
+      {packageSearch && user && isExpanded && <SidebarPackageSearch {...packageSearch} />}
 
       {/* Filters Section */}
       {showFilters && isExpanded && (

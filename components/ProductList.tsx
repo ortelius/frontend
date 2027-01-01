@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import AddIcon from '@mui/icons-material/Add'
 import WidgetsIcon from '@mui/icons-material/Widgets'
+import PackageSearch from '@/components/PackageSearch'
 import ProductCard from '@/components/ProductCard'
 import { createProduct, fetchProducts, type ProductSummary } from '@/lib/products'
 import { useWaitCursor } from '@/context/WaitCursorContext'
@@ -84,6 +85,8 @@ export default function ProductList () {
           {addButton}
         </div>
       )}
+
+      <div className="mb-5 empty:hidden"><PackageSearch /></div>
 
       {!!products?.length && (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(360px,100%),1fr))] gap-5 pb-6">

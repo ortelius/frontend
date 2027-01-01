@@ -9,6 +9,7 @@ import EndpointMapper from '@/components/EndpointMapper'
 import PostDeploymentLink from '@/components/PostDeploymentLink'
 import ProductList from '@/components/ProductList'
 import SbomButtons from '@/components/SbomButtons'
+import Sidebar from '@/components/Sidebar'
 import { anyDeployed } from '@/components/ReportNav'
 import SuggestedReleases from '@/components/SuggestedReleases'
 import { useAuth } from '@/context/AuthContext'
@@ -283,17 +284,21 @@ function ProductDetail ({ id }: { id: string }) {
 }
 
 function ProductsContent () {
-  useHideSidebarToggle(true)
   const id = useSearchParams().get('id')
+  // Only the list of products has a side bar.
+  useHideSidebarToggle(!!id)
   const { user, isLoading } = useAuth()
 
   return (
-    <main className="flex-1 overflow-y-auto bg-brand-bg w-full">
-      <div className="max-w-7xl mx-auto px-6 py-6 space-y-4">
-        {!isLoading && !user && <p className={`${CARD} text-sm text-brand-text-soft`}>Sign in to manage your products.</p>}
-        {user && (id ? <ProductDetail key={id} id={id} /> : <ProductList />)}
-      </div>
-    </main>
+    <>
+      {!id && user && <Sidebar packageSearch={{ label: 'Find this package running across my deployed endpoints', href: '/products' }} />}
+      <main className="flex-1 overflow-y-auto bg-brand-bg w-full">
+        <div className="max-w-7xl mx-auto px-6 py-6 space-y-4">
+          {!isLoading && !user && <p className={`${CARD} text-sm text-brand-text-soft`}>Sign in to manage your products.</p>}
+          {user && (id ? <ProductDetail key={id} id={id} /> : <ProductList />)}
+        </div>
+      </main>
+    </>
   )
 }
 
