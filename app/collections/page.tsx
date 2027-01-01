@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import CardMenu from '@/components/CardMenu'
 import ComponentCard from '@/components/ComponentCard'
+import MySoftwareBackLink from '@/components/MySoftwareBackLink'
 import ExposureSummary, { DetailsLink, formatCount, pluralize } from '@/components/ExposureSummary'
 import ProductMembers from '@/components/ProductMembers'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
@@ -88,6 +89,7 @@ function CollectionList () {
 
   return (
     <section aria-labelledby="collections-title" className="space-y-4">
+      <MySoftwareBackLink />
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex-1 min-w-64">
           <h1 id="collections-title" className="text-2xl font-bold text-brand-text">Collections</h1>

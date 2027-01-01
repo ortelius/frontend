@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react'
 import Tooltip from '@mui/material/Tooltip'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import GppMaybeIcon from '@mui/icons-material/GppMaybe'
+import Link from 'next/link'
+import ProductBackLink from '@/components/ProductBackLink'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
@@ -17,7 +19,7 @@ import {
   fetchExposureOptions, fetchExposureReport, fmtDays, fmtHours, fmtInt, fmtPct
 } from '@/lib/exposure'
 import { useReportScope } from '@/lib/reportScope'
-import { useShowDeployments } from '@/context/DeploymentsContext'
+import { useShowDeployments, useInDiscover } from '@/context/DeploymentsContext'
 import { useMember } from '@/lib/useMember'
 
 function MetricCard ({ title, value, note, help, tone, children }: {
@@ -41,6 +43,8 @@ function MetricCard ({ title, value, note, help, tone, children }: {
   )
 }
 
+const BACK = 'flex items-center gap-1 text-sm font-medium text-brand-link hover:text-brand-link-hover transition-colors flex-shrink-0'
+
 export default function ExposureIndex () {
   const router = useRouter()
   const { isLoading: authLoading } = useAuth()
@@ -60,6 +64,10 @@ export default function ExposureIndex () {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   useWaitCursor(loading)
+  // The organization screen the report was opened for, if it was.
+  const from = useInDiscover() ? '&from=discover' : ''
+  const org = params.get('org')
+  const orgPage = org ? `/organization?org=${encodeURIComponent(org)}${params.get('all') === '1' ? '&all=1' : ''}${from}` : null
   const scope = useReportScope()
   const { productKey } = scope
   const scopeReady = !productKey || scope.ready
@@ -105,14 +113,25 @@ export default function ExposureIndex () {
       <main className="flex-1 overflow-y-auto relative bg-[#F4F5F7] dark:bg-brand-bg" style={{ width: '100%' }}>
       <div className="max-w-[1400px] mx-auto px-6 py-6 space-y-6">
         <header className="flex items-center gap-4">
-          <button
-            onClick={() => (window.history.length > 1 ? router.back() : router.push(isMember ? '/?view=mine' : '/?view=discover'))}
-            className="flex items-center gap-1 text-sm font-medium text-brand-link hover:text-brand-link-hover transition-colors flex-shrink-0"
-            aria-label="Go back to previous page"
-          >
-            <ArrowBackIcon sx={{ fontSize: 16 }} />
-            Back
-          </button>
+          {orgPage
+            ? (
+              <Link href={orgPage} className={BACK}>
+                <ArrowBackIcon sx={{ fontSize: 16 }} />
+                Organization Details
+              </Link>
+              )
+            : productKey
+              ? <ProductBackLink />
+              : (
+                <button
+                  onClick={() => (window.history.length > 1 ? router.back() : router.push(isMember ? '/?view=mine' : '/?view=discover'))}
+                  className={BACK}
+                  aria-label="Go back to previous page"
+                >
+                  <ArrowBackIcon sx={{ fontSize: 16 }} />
+                  Back
+                </button>
+                )}
           <h1 className="text-2xl font-bold text-brand-text flex items-center gap-3">
             <GppMaybeIcon sx={{ fontSize: 32 }} className="text-brand-link-hover" />
             <span>New Open Source CVE Exposure for {filters.project || filters.org || (productKey ? scope.label : isMember ? 'My Software' : 'Public Software')}</span>

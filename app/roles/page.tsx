@@ -13,6 +13,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useHideSidebarToggle } from '@/context/SidebarContext'
 import { fetchProducts, type ProductSummary } from '@/lib/products'
 import { roleLabel, ROLES } from '@/lib/roles'
+import ProductBackLink from '@/components/ProductBackLink'
 
 const CARD = 'rounded-xl border border-brand-border bg-brand-card'
 
@@ -56,10 +57,12 @@ function Roles () {
   return (
     <main className="flex-1 overflow-y-auto bg-brand-bg w-full">
       <div className="max-w-5xl mx-auto px-6 py-6 space-y-6">
-        <button type="button" onClick={() => router.back()} className="flex items-center gap-1 text-sm font-medium text-brand-link hover:text-brand-link-hover">
-          <ArrowBackIcon sx={{ fontSize: 16 }} />
-          Back
-        </button>
+        {wantedProduct ? <ProductBackLink /> : (
+          <button type="button" onClick={() => router.back()} className="flex items-center gap-1 text-sm font-medium text-brand-link hover:text-brand-link-hover">
+            <ArrowBackIcon sx={{ fontSize: 16 }} />
+            Back
+          </button>
+        )}
         <header>
           <h1 className="flex items-center gap-2 text-2xl font-bold text-brand-text">
             <ManageAccountsIcon sx={{ fontSize: 28 }} className="text-brand-nav dark:text-brand-link" aria-hidden="true" />

@@ -79,7 +79,7 @@ function ReleasesAndDeploymentsContent() {
   return (
     <div className="flex flex-col flex-1 min-w-0 overflow-y-auto bg-brand-bg">
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-4">
-        <ProductBackLink productKey={productKey} />
+        <ProductBackLink />
         <ReportNav current="/releases" productKey={productKey} />
       </div>
       {scope.ready ? results : <p role="status" className="px-6 py-6 text-sm text-brand-muted">{scope.message}</p>}

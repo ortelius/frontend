@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { ProjectCount, fmtInt } from '@/lib/exposure'
+import { useProductQuery } from '@/components/ProductBackLink'
 
 const LINK = 'text-brand-link hover:text-brand-link-hover hover:underline break-all'
 
@@ -11,6 +12,7 @@ const LINK = 'text-brand-link hover:text-brand-link-hover hover:underline break-
 export default function ProjectBreakdown ({ label, projects }: { label: string; projects: ProjectCount[] }) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
+  const product = useProductQuery()
 
   // Close on a click outside or on Escape.
   useEffect(() => {
@@ -44,12 +46,12 @@ export default function ProjectBreakdown ({ label, projects }: { label: string; 
           {projects.map(p => (
             <li key={`${p.org}/${p.project}`} className="flex items-start justify-between gap-3 px-3 py-2 text-sm">
               <div className="min-w-0">
-                <Link href={`/release/${encodeURIComponent(p.project)}?version=${encodeURIComponent(p.version)}`} className={`font-medium ${LINK}`}>
+                <Link href={`/release/${encodeURIComponent(p.project)}?version=${encodeURIComponent(p.version)}${product}`} className={`font-medium ${LINK}`}>
                   {p.project} {p.version}
                 </Link>
                 <p className="text-xs text-brand-muted break-all">
                   {p.org}
-                  {p.endpoint && <> · Deployed to <Link href={`/endpoint/${encodeURIComponent(p.endpoint)}`} className={LINK}>{p.endpoint}</Link></>}
+                  {p.endpoint && <> · Deployed to <Link href={`/endpoint/${encodeURIComponent(p.endpoint)}?${product.slice(1)}`} className={LINK}>{p.endpoint}</Link></>}
                 </p>
               </div>
               <span className="shrink-0 font-semibold text-brand-text">{fmtInt(p.count)} {p.count === 1 ? 'CVE' : 'CVEs'}</span>

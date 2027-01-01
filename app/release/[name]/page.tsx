@@ -29,6 +29,7 @@ import PriorityHighIcon from '@mui/icons-material/PriorityHigh'
 import NotificationsIcon from '@mui/icons-material/Notifications'
 import AccessTimeIcon from '@mui/icons-material/AccessTime'
 import { ThreatIntelligence } from '@/components/icons'
+import ProductBackLink, { useProductQuery } from '@/components/ProductBackLink'
 
 // --- Disclosure timing helper ---
 // Flags CVEs whose disclosure (publish) date falls after this release's build date —
@@ -62,6 +63,7 @@ export default function ReleaseVersionDetailPage() {
   const params = useParams()
   const router = useRouter()
   const searchParams = useSearchParams()
+  const product = useProductQuery()
 
   const [release, setRelease] = useState<Release | null>(null)
   const [loading, setLoading] = useState(true)
@@ -208,7 +210,7 @@ export default function ReleaseVersionDetailPage() {
 
   const handleTimelineVersionSelect = (selectedVersion: string) => {
     // releaseVersion from params.name is already decoded by Next.js — encode once
-    router.push(`/release/${encodeURIComponent(decodeURIComponent(releaseVersion))}?version=${encodeURIComponent(selectedVersion)}`)
+    router.push(`/release/${encodeURIComponent(decodeURIComponent(releaseVersion))}?version=${encodeURIComponent(selectedVersion)}${product}`)
   }
 
   const renderLayout = (content: React.ReactNode) => (
@@ -359,14 +361,16 @@ export default function ReleaseVersionDetailPage() {
           <div className="flex items-start gap-6">
             {/* Left: back + title */}
             <div className="flex items-center gap-4 flex-shrink-0">
-              <button
-                onClick={() => router.back()}
-                className="flex items-center text-brand-link hover:text-brand-link-hover transition-colors text-sm font-medium"
-                aria-label="Go back to previous page"
-              >
-                <ArrowBackIcon sx={{ width: 16, height: 16 }} />
-                <span className="ml-1">Back</span>
-              </button>
+              {product ? <ProductBackLink /> : (
+                <button
+                  onClick={() => router.back()}
+                  className="flex items-center text-brand-link hover:text-brand-link-hover transition-colors text-sm font-medium"
+                  aria-label="Go back to previous page"
+                >
+                  <ArrowBackIcon sx={{ width: 16, height: 16 }} />
+                  <span className="ml-1">Back</span>
+                </button>
+              )}
               <h1 className="text-2xl font-bold text-gray-900">
                 {release.name} <span className="text-gray-500 font-normal">({release.version}{timeline.find(t => t.version === release.version)?.is_latest && (
                   <span className="ml-1.5 align-middle text-[10px] font-bold text-green-700 bg-green-100 px-1.5 py-0.5 rounded">LATEST</span>

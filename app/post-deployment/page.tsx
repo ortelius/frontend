@@ -172,7 +172,7 @@ function PostDeploymentExposure() {
     <div className="flex-1 px-6 py-6 overflow-y-auto bg-brand-bg space-y-6">
       <div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          {scope.productKey ? <ProductBackLink productKey={scope.productKey} /> : <OrgBackLink org={scope.org} />}
+          {scope.productKey ? <ProductBackLink /> : <OrgBackLink org={scope.org} />}
           <ReportNav current="/post-deployment" productKey={scope.productKey} />
         </div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
@@ -258,7 +258,7 @@ function PostDeploymentExposure() {
                       <tr key={c.name} className="border-b hover:bg-brand-bg">
                         <td className="px-4 py-2 text-sm">
                           <Link
-                            href={`/release/${encodeURIComponent(c.name)}?version=${encodeURIComponent(c.currentVersion)}`}
+                            href={`/release/${encodeURIComponent(c.name)}?version=${encodeURIComponent(c.currentVersion)}${scope.productKey ? `&product=${encodeURIComponent(scope.productKey)}` : ''}`}
                             className="text-brand-link hover:text-brand-link-hover hover:underline"
                           >
                             {c.name}

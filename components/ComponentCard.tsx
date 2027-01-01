@@ -33,7 +33,8 @@ export default function ComponentCard ({ release, reportScope, linkLabel }: {
   const { name, available, pending } = release
   const org = release.org ?? (pending ? name.split('/')[0] : undefined)
   const version = release.resolved_version ?? release.version
-  const href = `/release/${encodeURIComponent(name)}?version=${encodeURIComponent(version)}`
+  const product = reportScope.startsWith('product=') ? `&${reportScope}` : ''
+  const href = `/release/${encodeURIComponent(name)}?version=${encodeURIComponent(version)}${product}`
   const endpoints = release.synced_endpoint_count ?? 0
 
   return (

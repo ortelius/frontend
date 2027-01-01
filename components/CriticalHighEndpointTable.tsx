@@ -14,6 +14,7 @@ import { getRelativeTime } from '@/lib/dataTransform'
 import WhatshotIcon from '@mui/icons-material/Whatshot'
 import { Bomb } from '@/components/icons'
 import { useWaitCursor } from '@/context/WaitCursorContext'
+import { useProductQuery } from '@/components/ProductBackLink'
 
 interface Finding {
   cve_id: string
@@ -51,6 +52,7 @@ export default function CriticalHighEndpointTable({ scope, onUnique }: {
   scope: ReportScope
   onUnique?: (counts: UniqueCounts | null) => void // null while loading
 }) {
+  const product = useProductQuery()
   const [groups, setGroups] = useState<EndpointGroup[]>([])
   const [loading, setLoading] = useState(true)
   useWaitCursor(loading)
@@ -208,7 +210,7 @@ export default function CriticalHighEndpointTable({ scope, onUnique }: {
                         )}
                       </span>
                       <Link
-                        href={`/endpoint/${encodeURIComponent(group.name)}`}
+                        href={`/endpoint/${encodeURIComponent(group.name)}?${product.slice(1)}`}
                         className="ml-auto text-sm text-brand-link hover:text-brand-link-hover hover:underline"
                       >
                         View endpoint

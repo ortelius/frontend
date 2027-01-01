@@ -7,11 +7,11 @@ import { useTheme } from '@/context/ThemeContext'
 import { useSidebar } from '@/context/SidebarContext'
 import { useOrg } from '@/context/OrgContext'
 import { useAuth } from '@/context/AuthContext'
-import { useShowDeployments } from '@/context/DeploymentsContext'
 import { useMember } from '@/lib/useMember'
 import { useExport } from '@/context/ExportContext'
 import UserMenu from '@/components/UserMenu'
 import HelpLink from '@/components/HelpLink'
+import Breadcrumbs from '@/components/Breadcrumbs'
 
 // Material UI Icons
 import BuildIcon from '@mui/icons-material/Build'
@@ -19,7 +19,6 @@ import LightModeIcon from '@mui/icons-material/LightMode'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
 import MenuIcon from '@mui/icons-material/Menu'
 import DownloadIcon from '@mui/icons-material/Download'
-import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import LayersIcon from '@mui/icons-material/Layers'
 import ExploreIcon from '@mui/icons-material/Explore'
 import WidgetsIcon from '@mui/icons-material/Widgets'
@@ -88,8 +87,6 @@ export default function TopNavigation() {
   const { toggleSidebar, sidebarToggleHidden } = useSidebar()
   const { selectedOrg } = useOrg()
   const { toggleExportMode } = useExport()
-  const showDeployments = useShowDeployments()
-  const releasesLabel = showDeployments ? 'Published Releases and Deployments' : 'Published Releases'
   const { user, isLoading } = useAuth() // Added auth hook
 
   // Invitation/account-activation flow — suppress breadcrumbs and the
@@ -118,85 +115,6 @@ export default function TopNavigation() {
     { label: 'Mitigations', icon: BuildIcon, path: '/mitigations', hidden: true },
     { label: 'Vulnerabilities', icon: ThreatIntelligence, path: '/vulnerabilities', hidden: true },
   ]
-
-  // Define which labels constitute "List Pages" that should be clickable
-  const CLICKABLE_LABELS = new Set([
-    'Post-Deployment CVE Exposure',
-    'Published Releases and Deployments',
-    'Published Releases',
-    'Mitigations',
-    'Vulnerabilities',
-    'Organizations',
-    'My Software',
-    'My Products'
-  ])
-
-  // Generate breadcrumbs from pathname
-  const generateBreadcrumbs = () => {
-    const paths = pathname.split('/').filter(Boolean)
-    const breadcrumbs = [{ label: 'Post-Deployment CVE Exposure', path: '/post-deployment' }]
-
-    if (selectedOrg && pathname !== '/projects') {
-      breadcrumbs.push({ label: selectedOrg, path: '/projects' })
-    }
-
-    let currentPath = ''
-
-    paths.forEach((segment) => {
-      currentPath += `/${segment}`
-
-      const decodedSegment = decodeURIComponent(segment)
-      let label = decodedSegment
-      let linkPath = currentPath
-
-      if (segment === 'dashboard' || segment === 'post-deployment') {
-        return
-      } else if (segment === 'endpoints' || segment === 'releases') {
-        label = releasesLabel
-        linkPath = '/releases'
-      } else if (segment === 'collections') {
-        label = 'Collections'
-      } else if (segment === 'suggested-organizations') {
-        label = 'Suggested Organizations'
-      } else if (segment === 'products') {
-        label = 'My Products'
-        linkPath = '/products'
-      } else if (segment === 'organization') {
-        label = 'My Software'
-        linkPath = '/?view=mine'
-      } else if (segment === 'roles') {
-        label = 'User Roles'
-      } else if (segment === 'cve-metrics') {
-        label = 'CVE Metrics'
-      } else if (segment === 'projects') {
-        label = 'Organizations'
-      } else if (segment === 'mitigations') {
-        label = 'Mitigations'
-      } else if (segment === 'vulnerabilities') {
-        label = 'Vulnerabilities'
-      } else if (segment === 'endpoint') {
-        label = releasesLabel
-        linkPath = '/releases?group=endpoint'
-      } else if (segment === 'release') {
-        label = releasesLabel
-        linkPath = '/releases'
-      } else if (segment === 'vulnerability') {
-        label = 'Vulnerabilities'
-        linkPath = '/vulnerabilities'
-      } else if (segment === 'admin') {
-        label = 'Admin'
-      }
-
-      if (segment !== 'projects' || !selectedOrg) {
-        breadcrumbs.push({ label, path: linkPath })
-      }
-    })
-
-    return breadcrumbs
-  }
-
-  const breadcrumbs = generateBreadcrumbs()
-  const showBreadcrumbs = breadcrumbs.length > 1 && !isInvitationPage
 
   // Only show banner if not loading, no user logged in, and not on the
   // invitation/account-activation flow
@@ -359,45 +277,9 @@ export default function TopNavigation() {
     </div>
 
     {/* Breadcrumb bar: pinned to the bottom of the screen (order-last in the layout's flex column) */}
-    {showBreadcrumbs && (
-      <div
-        className="order-last flex-shrink-0 z-50 flex items-center gap-2 h-9 px-4 overflow-x-auto border-t border-white/10"
-        style={{ backgroundColor: 'var(--color-brand-nav)' }}
-      >
-        {breadcrumbs.slice(1).map((crumb, index) => {
-          const isLast = index === breadcrumbs.length - 2
-          const isClickable = CLICKABLE_LABELS.has(crumb.label)
-
-          return (
-            <React.Fragment key={crumb.path + index}>
-              {index > 0 && (
-                <ChevronRightIcon
-                  sx={{ fontSize: 16 }}
-                  className="text-slate-500 flex-shrink-0"
-                />
-              )}
-
-              {isClickable ? (
-                <Link
-                  href={crumb.path}
-                  className={`text-sm font-semibold whitespace-nowrap ${
-                    isLast
-                      ? 'text-white!'
-                      : 'text-sky-300! hover:underline'
-                  }`}
-                >
-                  {crumb.label}
-                </Link>
-              ) : (
-                <span className="text-sm font-semibold whitespace-nowrap text-white! cursor-default">
-                  {crumb.label}
-                </span>
-              )}
-            </React.Fragment>
-          )
-        })}
-      </div>
-    )}
+    <Suspense fallback={null}>
+      <Breadcrumbs />
+    </Suspense>
     </>
   )
 }

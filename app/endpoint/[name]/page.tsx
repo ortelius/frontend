@@ -17,6 +17,7 @@ import WarningIcon from '@mui/icons-material/Warning'
 
 // --- Local SVG Icon Imports ---
 import { Bomb } from '@/components/icons'
+import ProductBackLink, { useProductQuery } from '@/components/ProductBackLink'
 
 interface EndpointRelease {
   release_name: string
@@ -61,6 +62,7 @@ interface GetEndpointDetailsResponse {
 export default function EndpointDetailPage() {
   const params = useParams()
   const router = useRouter()
+  const product = useProductQuery()
   const [endpoint, setEndpoint] = useState<EndpointDetails | null>(null)
   const [loading, setLoading] = useState(true)
   useWaitCursor(loading)
@@ -221,14 +223,16 @@ export default function EndpointDetailPage() {
 
         {/* ── Header row: back + compliance link + PDF export button ── */}
         <div className="flex items-center gap-3 mb-6 flex-wrap">
-          <button
-            onClick={() => router.back()}
-            className="flex items-center text-brand-link hover:text-brand-link-hover transition-colors text-sm font-medium"
-            aria-label="Go back to previous page"
-          >
-            <ArrowBackIcon sx={{ width: 16, height: 16 }} />
-            <span className="ml-1">Back</span>
-          </button>
+          {product ? <ProductBackLink /> : (
+            <button
+              onClick={() => router.back()}
+              className="flex items-center text-brand-link hover:text-brand-link-hover transition-colors text-sm font-medium"
+              aria-label="Go back to previous page"
+            >
+              <ArrowBackIcon sx={{ width: 16, height: 16 }} />
+              <span className="ml-1">Back</span>
+            </button>
+          )}
 
           {/* EO 14028 Compliance Reference Link Tag */}
           <a
@@ -348,7 +352,7 @@ export default function EndpointDetailPage() {
             </thead>
             <tbody className="bg-brand-card">
               {endpoint.releases?.map((release, idx) => (
-                <tr key={idx} onClick={() => router.push(`/release/${encodeURIComponent(release.release_name)}?version=${encodeURIComponent(release.release_version)}`)} className="hover:bg-brand-bg cursor-pointer">
+                <tr key={idx} onClick={() => router.push(`/release/${encodeURIComponent(release.release_name)}?version=${encodeURIComponent(release.release_version)}${product}`)} className="hover:bg-brand-bg cursor-pointer">
                   <td className="px-4 py-2 text-sm text-brand-link">{release.release_name}</td>
                   <td className="px-4 py-2 text-sm text-gray-700">{release.release_version}</td>
                   <td className="px-4 py-2 text-sm text-right">{release.openssf_scorecard_score ?? 'N/A'}</td>

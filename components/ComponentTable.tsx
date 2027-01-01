@@ -156,7 +156,7 @@ export default function ComponentTable ({ releases, reportScope, disabled, onRem
                                 <button type="button" aria-expanded={isOpen} aria-label={`Vulnerability summary for ${r.name}`} onClick={() => toggle(setExpanded, r.name)} className="inline-flex text-brand-muted">
                                   {isOpen ? <ExpandMoreIcon sx={{ fontSize: 20 }} /> : <ChevronRightIcon sx={{ fontSize: 20 }} />}
                                 </button>
-                                <Link href={`/release/${encodeURIComponent(r.name)}?version=${encodeURIComponent(version)}`} className="font-semibold text-brand-link hover:underline">
+                                <Link href={`/release/${encodeURIComponent(r.name)}?version=${encodeURIComponent(version)}&${reportScope}`} className="font-semibold text-brand-link hover:underline">
                                   {r.name}
                                 </Link>
                               </>
