@@ -22,6 +22,7 @@ import SettingsIcon from '@mui/icons-material/Settings'
 import CloudIcon from '@mui/icons-material/Cloud'
 import SyncIcon from '@mui/icons-material/Sync'
 import GitHubConnectError from '@/components/GitHubConnectError'
+import NotificationSettings from '@/components/NotificationSettings'
 
 export default function ProfilePage() {
   const { user } = useAuth()
@@ -1244,6 +1245,10 @@ export default function ProfilePage() {
                   {status === 'submitting' ? 'Updating...' : 'Update Password'}
                 </button>
               </form>
+            </div>
+
+            <div className="p-6 rounded-xl border shadow-sm lg:col-span-2" style={cardStyle}>
+              <NotificationSettings />
             </div>
 
             <GitHubConnectError />

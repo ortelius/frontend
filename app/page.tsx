@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import PackageSearch from '@/components/PackageSearch'
+import NotificationSettings from '@/components/NotificationSettings'
 import Toast from '@/components/Toast'
 import { graphqlQuery, GET_ORG_AGGREGATED_RELEASES, RESCAN_ORG } from '@/lib/graphql'
 import { GetOrgAggregatedReleasesResponse, OrgAggregatedRelease } from '@/lib/types'
@@ -548,6 +549,7 @@ function ProjectsPageInner() {
       />
       <MainLayoutWrapper backgroundClassName={view === 'mine' ? 'bg-[#F4F5F7] dark:bg-brand-bg' : 'bg-brand-bg'}>
         <div className="px-6 py-6 min-h-full">
+          {view === 'mine' && <div className="mb-5 empty:hidden"><NotificationSettings monitoredOnly /></div>}
           {view === 'mine' && <div className="mb-5 empty:hidden"><PackageSearch scope="published" clearHref="/?view=mine" /></div>}
           <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
             <div className="flex-1 min-w-64">
