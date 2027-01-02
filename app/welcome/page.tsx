@@ -28,23 +28,7 @@ interface GitHubAppRepo {
   private: boolean
   // true when the repo is on the user's scan allow-list (already onboarded)
   scanned?: boolean
-  // saved mapping for the repo (shown/edited after import)
-  mapping?: { gitopsEndpoint?: string }
 }
-
-// Per-repo mapping collected before import:
-//  - runtimeEndpoint: name of the runtime endpoint this GitOps repo is deployed to
-//    (e.g. dh-prod); this is the only value the user edits. Empty = not a GitOps repo.
-//  - endpointNamespace: not shown in the UI. Kept from the saved mapping so the API
-//    still receives <endpoint name>/<namespace>; falls back to DEFAULT_ENDPOINT_NAMESPACE.
-interface RepoMapping {
-  runtimeEndpoint: string
-  endpointNamespace: string
-}
-
-const DEFAULT_ENDPOINT_NAMESPACE = 'default'
-
-const emptyMapping: RepoMapping = { runtimeEndpoint: '', endpointNamespace: '' }
 
 export default function WelcomePage() {
   const router = useRouter()
@@ -80,9 +64,6 @@ export default function WelcomePage() {
   const [githubRepos, setGithubRepos] = useState<GitHubAppRepo[]>([])
   const [selectedRepos, setSelectedRepos] = useState<Set<string>>(new Set())
   const [importedRepos, setImportedRepos] = useState<Set<string>>(new Set())
-  // Mapping values entered for each repo (keyed by full_name), collected
-  // client-side and sent along with the import request.
-  const [repoMappings, setRepoMappings] = useState<Record<string, RepoMapping>>({})
   // Repo owners (= org names) added this session via either path below —
   // handed off to the org list on finish so it can show a "Waiting on
   // import..." placeholder until the backend's import cycle catches up.
@@ -90,8 +71,6 @@ export default function WelcomePage() {
   const [saving, setSaving] = useState(false)
   const [importMsg, setImportMsg] = useState<{ msg: string; ok: boolean } | null>(null)
   const [removingRepo, setRemovingRepo] = useState<string | null>(null)
-  // Mappings as last saved on the server; Cancel restores these and Save diffs against them.
-  const [savedMappings, setSavedMappings] = useState<Record<string, RepoMapping>>({})
 
   useEffect(() => {
     if (user === null) {
@@ -127,27 +106,15 @@ export default function WelcomePage() {
       if (res.ok) {
         const data = await res.json()
         setGithubConnected(true)
-        const repos = Array.isArray(data) ? data : []
+        // Public repos are added by search, so only private ones are listed here.
+        const repos = (Array.isArray(data) ? data : []).filter((r: GitHubAppRepo) => r.private)
         setGithubRepos(repos)
         // Repos already onboarded (on the scan allow-list) show as Imported.
         // Only repos that are explicitly imported get scanned, so nothing is
         // pre-selected: the user picks which repos to import.
         setImportedRepos(new Set(repos.filter((r: GitHubAppRepo) => r.scanned).map((r: GitHubAppRepo) => r.full_name)))
-        setPreviousPrivateCount(repos.filter((r: GitHubAppRepo) => r.private && r.scanned).length)
+        setPreviousPrivateCount(repos.filter((r: GitHubAppRepo) => r.scanned).length)
         setSelectedRepos(new Set())
-        // Prefill the mapping editor with each repo's saved mapping.
-        const saved: Record<string, RepoMapping> = {}
-        repos.forEach((r: GitHubAppRepo) => {
-          if (!r.mapping) return
-          const ep = r.mapping.gitopsEndpoint || ''
-          const slash = ep.lastIndexOf('/')
-          saved[r.full_name] = {
-            runtimeEndpoint: slash > 0 ? ep.slice(0, slash) : ep,
-            endpointNamespace: slash > 0 ? ep.slice(slash + 1) : '',
-          }
-        })
-        setRepoMappings(saved)
-        setSavedMappings(saved)
       } else {
         setGithubConnected(false)
       }
@@ -210,132 +177,50 @@ export default function WelcomePage() {
     })
   }
 
-  const getMapping = (fullName: string): RepoMapping => repoMappings[fullName] || emptyMapping
+  const hasPending = selectedRepos.size > 0
 
-  const updateMapping = (fullName: string, patch: Partial<RepoMapping>) => {
-    setRepoMappings(prev => ({
-      ...prev,
-      [fullName]: { ...getMapping(fullName), ...patch },
-    }))
-  }
-
-  // Normalizes a mapping into what the API stores (empty string = not set).
-  // The API stores gitopsEndpoint as <endpoint name>/<namespace>.
-  const mappingPayload = (m: RepoMapping) => {
-    const name = m.runtimeEndpoint.trim()
-    return {
-      gitopsEndpoint: name ? `${name}/${m.endpointNamespace.trim() || DEFAULT_ENDPOINT_NAMESPACE}` : '',
-    }
-  }
-
-  // Imported repos whose mapping was edited but not saved yet.
-  const dirtyImported = githubRepos
-    .map(r => r.full_name)
-    .filter(fullName => importedRepos.has(fullName))
-    .filter(
-      fullName =>
-        getMapping(fullName).runtimeEndpoint.trim() !==
-        (savedMappings[fullName] || emptyMapping).runtimeEndpoint.trim()
-    )
-  const hasPending = selectedRepos.size > 0 || dirtyImported.length > 0
-
-  // Save applies every pending change: imports the checked repos (POST
-  // /github/onboard) and saves edited mappings of already imported repos
-  // (PUT /github/mapping).
+  // Save imports the checked repos (POST /github/onboard).
   const handleSave = async () => {
     if (!hasPending) return
     setSaving(true)
     setImportMsg(null)
-    const parts: string[] = []
-    let failed = false
     try {
       const endpoint = await getEndpoint()
-
-      // 1. Import newly selected repos (adds them to the scan list).
-      if (selectedRepos.size > 0) {
-        const toImport = Array.from(selectedRepos)
-        // Only send a mapping entry for repos where the user actually filled
-        // something in — an untouched repo just imports with no mapping.
-        const mappings: Record<string, { gitopsEndpoint: string | null }> = {}
-        toImport.forEach(fullName => {
-          const pl = mappingPayload(getMapping(fullName))
-          if (pl.gitopsEndpoint) {
-            mappings[fullName] = {
-              gitopsEndpoint: pl.gitopsEndpoint,
-            }
-          }
+      const toImport = Array.from(selectedRepos)
+      const res = await fetch(`${endpoint}/github/onboard`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ repos: toImport }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok) {
+        setImportedRepos(prev => new Set([...prev, ...toImport]))
+        setAddedOrgNames(prev => {
+          const next = new Set(prev)
+          toImport.forEach(fullName => next.add(fullName.split('/')[0]))
+          return next
         })
-
-        const res = await fetch(`${endpoint}/github/onboard`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ repos: toImport, repoMappings: mappings }),
-        })
-        const data = await res.json().catch(() => ({}))
-        if (res.ok) {
-          setImportedRepos(prev => new Set([...prev, ...toImport]))
-          setAddedOrgNames(prev => {
-            const next = new Set(prev)
-            toImport.forEach(fullName => next.add(fullName.split('/')[0]))
-            return next
-          })
-          setSavedMappings(prev => {
-            const next = { ...prev }
-            toImport.forEach(fullName => {
-              next[fullName] = getMapping(fullName)
-            })
-            return next
-          })
-          setSelectedRepos(new Set())
-          parts.push(data.message || `Imported ${toImport.length} repo(s)`)
-        } else {
-          failed = true
-          parts.push(data.error || 'Failed to import selected repos')
-        }
-      }
-
-      // 2. Save edited mappings of repos that were already imported.
-      for (const fullName of dirtyImported) {
-        const pl = mappingPayload(getMapping(fullName))
-        const res = await fetch(`${endpoint}/github/mapping`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ repo: fullName, ...pl }),
-        })
-        const data = await res.json().catch(() => ({}))
-        if (res.ok) {
-          setSavedMappings(prev => ({ ...prev, [fullName]: getMapping(fullName) }))
-          parts.push(`Saved mapping for ${fullName}`)
-        } else {
-          failed = true
-          parts.push(
-            data.error ||
-              (res.status === 404 ? 'Mapping updates are not supported by this backend yet' : `Failed to save mapping for ${fullName}`)
-          )
-        }
+        setSelectedRepos(new Set())
+        setImportMsg({ msg: data.message || `Imported ${toImport.length} repo(s)`, ok: true })
+      } else {
+        setImportMsg({ msg: data.error || 'Failed to import selected repos', ok: false })
       }
     } catch (e) {
-      failed = true
-      parts.push('Network error')
+      setImportMsg({ msg: 'Network error', ok: false })
     } finally {
       setSaving(false)
     }
-    setImportMsg({ msg: parts.join(' · '), ok: !failed })
   }
 
-  // Cancel discards pending changes: unchecks repos, collapses the editors and
-  // restores mappings to what was last saved.
+  // Cancel unchecks the repos.
   const handleCancel = () => {
     setSelectedRepos(new Set())
-    setRepoMappings(savedMappings)
     setImportMsg(null)
   }
 
   // Stops scanning an onboarded repo: POST /github/remove takes it off the
-  // user's scan allow-list (relscanner-job only scans onboarded repos) and drops
-  // its mapping. Existing releases/data are kept; the repo stays visible to the
+  // user's scan allow-list (relscanner-job only scans onboarded repos). Existing releases/data are kept; the repo stays visible to the
   // GitHub App, so it can be imported again later.
   const handleRemoveRepo = async (fullName: string) => {
     if (
@@ -362,11 +247,6 @@ export default function WelcomePage() {
           return next
         })
         setGithubRepos(prev => prev.map(r => (r.full_name === fullName ? { ...r, scanned: false } : r)))
-        setRepoMappings(prev => {
-          const next = { ...prev }
-          delete next[fullName]
-          return next
-        })
         setImportMsg({ msg: `Stopped scanning ${fullName}`, ok: true })
       } else {
         const data = await res.json().catch(() => ({}))
@@ -530,16 +410,11 @@ export default function WelcomePage() {
           Add a Private or Public Repository for Post-Deployment CVE Reporting
         </h1>
 
-        {/* Private repos — connect the GitHub App, pick repos, map GitOps repos to runtime endpoints */}
+        {/* Private repos — connect the GitHub App and pick repos */}
         {(() => {
-          const stepCircle = 'flex items-center justify-center shrink-0 w-8 h-8 rounded-full bg-brand-solid text-white! text-sm font-bold'
           const dividerClass = isDark ? 'border-brand-border' : 'border-brand-border'
           const panelClass = `rounded-lg border ${isDark ? 'border-brand-border bg-brand-inset' : 'border-brand-border bg-brand-card'}`
           const pillGreen = isDark ? 'bg-green-900/20 text-green-400 border-green-900/50' : 'bg-green-100 text-green-800 border-green-200'
-          // Repos that get a mapping row: ones about to be imported, plus ones already imported.
-          const mappableRepos = githubRepos.filter(
-            r => selectedRepos.has(r.full_name) || importedRepos.has(r.full_name)
-          )
           return (
             <div className="p-6 rounded-xl border shadow-sm" style={cardStyle}>
               <h2 className={`text-2xl font-bold ${headingClass}`}>Add Private Repositories</h2>
@@ -598,7 +473,7 @@ export default function WelcomePage() {
 
               {!loadingGithubStatus && githubConnected && githubRepos.length === 0 && (
                 <p className={`text-sm mt-4 ${mutedClass}`}>
-                  No repositories found for this installation.{' '}
+                  No private repositories found for this installation.{' '}
                   <button
                     onClick={handleConnectGithub}
                     className="text-brand-link hover:underline inline-flex items-center gap-0.5 bg-transparent border-none cursor-pointer p-0"
@@ -612,12 +487,9 @@ export default function WelcomePage() {
                 <>
                   {/* Step 1 — select repositories */}
                   <div className={`border-t mt-5 pt-5 ${dividerClass}`}>
-                    <div className="flex items-start gap-3 mb-3">
-                      <span className={stepCircle}>1</span>
-                      <div>
-                        <h3 className={`text-lg font-bold leading-tight ${headingClass}`}>Select Repositories to Monitor</h3>
-                        <p className={`text-sm ${mutedClass}`}>Choose the private repositories you want Ortelius to monitor for CVEs.</p>
-                      </div>
+                    <div className="mb-3">
+                      <h3 className={`text-lg font-bold leading-tight ${headingClass}`}>Select Repositories to Monitor</h3>
+                      <p className={`text-sm ${mutedClass}`}>Choose the private repositories you want Ortelius to monitor for CVEs.</p>
                     </div>
 
                     <div className={`${panelClass} divide-y max-h-64 overflow-y-auto ${isDark ? 'divide-brand-border' : 'divide-gray-200'}`}>
@@ -682,67 +554,10 @@ export default function WelcomePage() {
                     )}
                   </div>
 
-                  {/* Step 2 — map repositories to runtime endpoints */}
-                  <div className={`border-t mt-5 pt-5 ${dividerClass}`}>
-                    <div className="flex items-start gap-3 mb-3">
-                      <span className={stepCircle}>2</span>
-                      <div>
-                        <h3 className={`text-lg font-bold leading-tight ${headingClass}`}>Map Repositories to Runtime Endpoints</h3>
-                        <p className={`text-sm ${mutedClass}`}>
-                          For GitOps repositories, identify where the software is deployed. This allows Ortelius to locate endpoints affected by newly reported vulnerabilities.
-                        </p>
-                      </div>
-                    </div>
-
-                    {mappableRepos.length === 0 ? (
-                      <p className={`text-sm ${mutedClass}`}>Select a repository above to map it to a runtime endpoint.</p>
-                    ) : (
-                      <div className={`${panelClass} divide-y max-h-72 overflow-y-auto ${isDark ? 'divide-brand-border' : 'divide-gray-200'}`}>
-                        {mappableRepos.map(repo => (
-                          <div key={repo.id} className="flex items-center gap-4 px-4 py-3 flex-wrap sm:flex-nowrap">
-                            <div className="flex items-center gap-2 sm:w-2/5 min-w-0">
-                              {repo.private ? (
-                                <LockIcon sx={{ fontSize: 18 }} className={mutedClass} />
-                              ) : (
-                                <PublicIcon sx={{ fontSize: 18 }} className={mutedClass} />
-                              )}
-                              <span className={`text-sm font-semibold truncate ${textClass}`}>{repo.full_name}</span>
-                            </div>
-                            <div className={`flex-1 min-w-[200px] sm:border-l sm:pl-4 ${dividerClass}`}>
-                              <label className={`block text-xs font-semibold mb-1 ${textClass}`}>
-                                Runtime Endpoint <span className={`font-normal ${mutedClass}`}>(where it&apos;s deployed)</span>
-                              </label>
-                              <input
-                                type="text"
-                                value={getMapping(repo.full_name).runtimeEndpoint}
-                                onChange={e => updateMapping(repo.full_name, { runtimeEndpoint: e.target.value })}
-                                placeholder="e.g. dh-staging"
-                                style={inputStyle}
-                                className="w-full text-sm px-2.5 py-1.5 rounded-md border outline-none"
-                              />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    {dirtyImported.length > 0 && (
-                      <p className={`text-xs mt-2 ${mutedClass}`}>
-                        Mapping changes apply to releases scanned from now on, once you click Save.
-                      </p>
-                    )}
-                  </div>
-
                   {/* Actions */}
                   <div className="flex items-center justify-end gap-2 mt-5 flex-wrap">
                     {hasPending && (
-                      <span className={`mr-auto text-xs ${mutedClass}`}>
-                        {[
-                          selectedRepos.size > 0 ? `${selectedRepos.size} to import` : '',
-                          dirtyImported.length > 0 ? `${dirtyImported.length} mapping change(s)` : '',
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </span>
+                      <span className={`mr-auto text-xs ${mutedClass}`}>{selectedRepos.size} to import</span>
                     )}
                     <button
                       onClick={handleCancel}
@@ -779,7 +594,7 @@ export default function WelcomePage() {
           )
         })()}
 
-        {/* Step 2 — repo search: the primary way to add public repos */}
+        {/* Repo search: the primary way to add public repos */}
         <div className="p-6 rounded-xl border shadow-sm" style={cardStyle}>
           <div className="mb-2">
             <h2 className={`text-lg font-semibold ${headingClass}`}>
