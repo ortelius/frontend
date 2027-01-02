@@ -105,6 +105,14 @@ export default function WelcomePage() {
     }
   }, [user, router, refresh])
 
+  // A link such as /welcome?repo=lodash arrives with the search already run.
+  useEffect(() => {
+    const repo = new URLSearchParams(window.location.search).get('repo')
+    if (repo) searchRepos(repo)
+    // Only on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const getEndpoint = async () => {
     const res = await fetch('/config')
     const cfg = await res.json()
@@ -374,10 +382,10 @@ export default function WelcomePage() {
     }
   }
 
-  const searchRepos = async () => {
+  const searchRepos = async (text: string = repoQuery) => {
     // Tidy what was typed: pasted GitHub/GitLab URLs, stray leading/trailing
     // slashes and ".git" suffixes would otherwise match nothing.
-    const query = repoQuery
+    const query = text
       .trim()
       .replace(/^https?:\/\/(www\.)?(github|gitlab)\.com\//i, '')
       .replace(/\.git$/i, '')
@@ -818,7 +826,7 @@ export default function WelcomePage() {
               className="flex-1 min-w-[200px] text-sm px-3 py-1.5 rounded-md border outline-none"
             />
             <button
-              onClick={searchRepos}
+              onClick={() => searchRepos()}
               disabled={searching || !repoQuery.trim()}
               className="flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-brand-solid hover:bg-brand-solid-hover disabled:opacity-50 text-white! text-sm font-medium transition-colors"
             >

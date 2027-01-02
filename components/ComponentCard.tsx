@@ -47,10 +47,10 @@ export default function ComponentCard ({ release, reportScope, linkLabel }: {
             : name.slice(0, 2).toUpperCase()}
         </div>
         <div className="min-w-0">
-          <h3 className="font-semibold text-brand-text text-lg break-all">
+          <h3 className="font-semibold text-brand-text text-lg break-words">
             {available ? <Link href={href} className="after:absolute after:inset-0">{name}</Link> : name}
           </h3>
-          <p className="text-sm text-brand-muted break-all">
+          <p className="text-sm text-brand-muted break-words">
             {available
               ? `${version}${release.version === LATEST ? ' (latest)' : ' (pinned)'}${showDeployments ? ` · ${formatCount(endpoints)} live ${pluralize(endpoints, 'endpoint', 'endpoints')}` : ''}`
               : pending ? 'Awaiting first scan' : `${release.version} is no longer available`}

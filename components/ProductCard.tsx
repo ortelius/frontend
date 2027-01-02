@@ -100,7 +100,7 @@ export default function ProductCard ({ product, onDeleted }: {
             <WidgetsIcon sx={{ fontSize: 24 }} />
           </div>
           <div className="min-w-0">
-            <h2 className="font-semibold text-brand-text text-lg break-all">
+            <h2 className="font-semibold text-brand-text text-lg break-words">
               <Link href={href} className="after:absolute after:inset-0">{product.name}</Link>
             </h2>
             <p className="text-sm text-brand-muted">

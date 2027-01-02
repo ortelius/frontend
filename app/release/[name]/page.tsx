@@ -614,7 +614,7 @@ export default function ReleaseVersionDetailPage() {
                           </div>
                         ) : '—'}
                       </td>
-                      <td className="px-4 py-2 text-sm text-gray-600 break-all">{row.package}</td>
+                      <td className="px-4 py-2 text-sm text-gray-600 break-words">{row.package}</td>
                       <td className="px-4 py-2 text-sm text-gray-600">{row.version}</td>
                       <td className="px-4 py-2 text-sm text-gray-600">{row.fixed_in}</td>
                     </tr>

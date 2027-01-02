@@ -38,7 +38,7 @@ function SuggestionCard ({ suggestion: s, state, onAdd }: {
   return (
     <li className="rounded-xl border border-brand-border bg-brand-card p-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h3 className="text-base font-semibold text-brand-text break-all">{s.org}</h3>
+        <h3 className="text-base font-semibold text-brand-text break-words">{s.org}</h3>
         {SEVERITIES.filter(sev => s.severities[sev]).map(sev => (
           <span key={sev} className={`px-2 py-0.5 rounded border text-xs font-semibold ${SEVERITY_CLASS[sev]}`}>
             {s.severities[sev]} {sev.toLowerCase()}
@@ -72,7 +72,7 @@ function SuggestionCard ({ suggestion: s, state, onAdd }: {
           ] as const).map(([label, items, total]) => (
             <div key={label}>
               <dt className="font-semibold">{label}</dt>
-              <dd className="font-mono text-xs break-all">
+              <dd className="font-mono text-xs break-words">
                 {items.map(item => <div key={item}>{item}</div>)}
                 {total > items.length && <div>and {total - items.length} more</div>}
               </dd>

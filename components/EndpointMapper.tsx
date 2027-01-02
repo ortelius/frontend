@@ -69,7 +69,7 @@ export default function EndpointMapper ({ names, deployments, busy, error, onSav
         {names.map(name => (
           <li key={name} className="flex flex-wrap sm:flex-nowrap items-start gap-4 px-4 py-3">
             <div className="sm:w-1/2 min-w-0">
-              <span className="text-sm font-semibold text-brand-text break-all">{name}</span>
+              <span className="text-sm font-semibold text-brand-text break-words">{name}</span>
               {deployments
                 ? <DeploymentHistory deployments={deployments.filter(d => d.name === name)} busy={busy} onRemove={onRemove} />
                 : <p role="status" className="mt-2 text-sm text-brand-muted">Beaming up endpoints…</p>}

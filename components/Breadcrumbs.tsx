@@ -61,6 +61,7 @@ function useCrumbs (): Crumb[] {
     return params.get('id') ? [...trail, { label: 'Collection' }] : trail
   }
   if (section === 'suggested-organizations') return [home, { label: 'Suggested Organizations' }]
+  if (section === 'top-packages') return [{ label: 'Discover Software', href: '/?view=discover' }, { label: 'Top 10 Vulnerable Packages' }]
   if (section === 'organization') {
     const org = params.get('org') ?? selectedOrg
     return org ? [home, organization(org)] : [home]

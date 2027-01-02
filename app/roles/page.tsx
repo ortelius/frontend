@@ -28,7 +28,7 @@ function Section ({ title, note, initiallyOpen, children }: {
   return (
     <details className={CARD} open={open} onToggle={e => setOpen(e.currentTarget.open)}>
       <summary className="cursor-pointer px-4 py-3 font-semibold text-brand-text">
-        <span className="break-all">{title}</span>
+        <span className="break-words">{title}</span>
         {note && <span className="ml-2 text-sm font-normal text-brand-muted">Your role: {note}</span>}
       </summary>
       {open && <div className="px-4 pb-4">{children}</div>}

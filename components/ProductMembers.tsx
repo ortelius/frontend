@@ -79,7 +79,7 @@ export default function ProductMembers ({ productKey, role, onLeave, noun = 'pro
           const self = m.username === user?.username
           return (
             <li key={m.username} className="flex flex-wrap items-center gap-3 py-2 text-sm">
-              <span className="flex-1 min-w-40 font-medium text-brand-text break-all">
+              <span className="flex-1 min-w-40 font-medium text-brand-text break-words">
                 {m.username}
                 {m.creator && <span className="ml-2 text-xs font-normal text-brand-muted">created this {noun}</span>}
               </span>

@@ -477,7 +477,12 @@ function ProjectsPageInner() {
 
   const combinedData = [...pendingPlaceholders, ...data]
 
+  // A link from a report asks for one organization's card, whatever the filters.
+  const focusOrg = view === 'discover' ? searchParams.get('org') : null
+
   const filteredData = combinedData.filter(org => {
+    if (focusOrg) return org.org_name.toLowerCase() === focusOrg.toLowerCase()
+
     const isPending = org.pending_scan === true || org.import_pending === true
     const isMyOrg = (user?.orgs?.includes(org.org_name) || isPending)
     const isFavorited = favorites.includes(org.org_name)
@@ -595,6 +600,13 @@ function ProjectsPageInner() {
               </div>
             )}
             {view === 'discover' && (
+              <div className="flex flex-wrap gap-2">
+              <Link
+                href="/top-packages"
+                className="inline-flex items-center rounded-md bg-brand-nav px-4 py-2 text-sm font-semibold text-white! hover:opacity-90"
+              >
+                Top 10 Vulnerable Packages
+              </Link>
               <button
                 type="button"
                 onClick={() => router.push('/welcome')}
@@ -605,8 +617,16 @@ function ProjectsPageInner() {
                 <AddIcon sx={{ fontSize: 18 }} aria-hidden="true" />
                 Add Organization
               </button>
+              </div>
             )}
           </div>
+
+          {focusOrg && (
+            <p className="mb-4 text-sm text-brand-muted">
+              Showing the card for <strong>{focusOrg}</strong>.{' '}
+              <Link href="/?view=discover" className="font-semibold text-brand-link hover:underline">Show all software</Link>
+            </p>
+          )}
 
           {view === 'mine' && (
             <div className="mb-4">
@@ -734,7 +754,7 @@ function ProjectsPageInner() {
             <p id="remove-software-desc" className="mt-2 text-sm text-gray-600 dark:text-brand-muted">
               You are requesting to remove this Organization from My Software.
             </p>
-            <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-brand-text break-all">{confirmRemoveOrg}</p>
+            <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-brand-text break-words">{confirmRemoveOrg}</p>
             <div className="mt-5 flex justify-end gap-3">
               <button
                 type="button"
@@ -774,7 +794,7 @@ function ProjectsPageInner() {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md rounded-xl border border-brand-border bg-brand-card p-6 shadow-xl"
           >
-            <h2 id="edit-tags-title" className="text-lg font-semibold text-brand-text break-all">Tags for {tagEdit.org}</h2>
+            <h2 id="edit-tags-title" className="text-lg font-semibold text-brand-text break-words">Tags for {tagEdit.org}</h2>
             <p className="mt-1 text-sm text-brand-muted">Separate tags with commas. Only you see them.</p>
             <input
               autoFocus

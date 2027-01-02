@@ -49,6 +49,7 @@ function SoftwareNavLinks () {
   // Without an organization there is only the catalog, whatever the URL says.
   const view = underProducts ? 'products'
     : underMine ? (isMember ? 'mine' : 'discover')
+      : pathname === '/top-packages' ? 'discover'
       : pathname !== '/' ? null : !isMember || searchParams.get('view') === 'discover' ? 'discover' : 'mine'
   const links = [
     ...(isMember ? [

@@ -727,7 +727,7 @@ export default function ProfilePage() {
                                     <div className="min-w-0">
                                       <span className={`font-semibold ${textClass}`}>{owner}</span>
                                       <span className={`ml-2 text-xs ${mutedClass}`}>{ownerRepos.length} {ownerRepos.length === 1 ? 'repository' : 'repositories'}</span>
-                                      <p className={`text-xs break-all ${mutedClass}`}>{ownerRepos.map(r => r.name).sort().join(', ')}</p>
+                                      <p className={`text-xs break-words ${mutedClass}`}>{ownerRepos.map(r => r.name).sort().join(', ')}</p>
                                     </div>
                                     <button
                                       onClick={() => handleStopMonitoring(owner)}
@@ -1162,7 +1162,7 @@ export default function ProfilePage() {
                       <ul className="rounded-lg border border-brand-border divide-y divide-brand-border">
                         {monitored.map(({ org }) => (
                           <li key={org} className="px-3 py-2.5 text-sm">
-                            <Link href={`/organization?org=${encodeURIComponent(org)}`} className="font-medium text-brand-link hover:underline break-all">{org}</Link>
+                            <Link href={`/organization?org=${encodeURIComponent(org)}`} className="font-medium text-brand-link hover:underline break-words">{org}</Link>
                           </li>
                         ))}
                       </ul>
@@ -1177,7 +1177,7 @@ export default function ProfilePage() {
                       <ul className="rounded-lg border border-brand-border divide-y divide-brand-border">
                         {products.map(p => (
                           <li key={p.key} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
-                            <Link href={`/products?id=${encodeURIComponent(p.key)}`} className="font-medium text-brand-link hover:underline break-all">{p.name}</Link>
+                            <Link href={`/products?id=${encodeURIComponent(p.key)}`} className="font-medium text-brand-link hover:underline break-words">{p.name}</Link>
                             <span className={`shrink-0 text-xs uppercase font-bold ${mutedClass}`}>{roleLabel(p.role ?? 'owner')}</span>
                           </li>
                         ))}

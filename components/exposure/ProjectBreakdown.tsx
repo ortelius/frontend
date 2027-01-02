@@ -6,7 +6,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { ProjectCount, fmtInt } from '@/lib/exposure'
 import { useProductQuery } from '@/components/ProductBackLink'
 
-const LINK = 'text-brand-link hover:text-brand-link-hover hover:underline break-all'
+const LINK = 'text-brand-link hover:text-brand-link-hover hover:underline break-words'
 
 /** Drop-down list of the projects behind a "CVEs since ..." card, linking to their detail pages. */
 export default function ProjectBreakdown ({ label, projects }: { label: string; projects: ProjectCount[] }) {
@@ -49,7 +49,7 @@ export default function ProjectBreakdown ({ label, projects }: { label: string; 
                 <Link href={`/release/${encodeURIComponent(p.project)}?version=${encodeURIComponent(p.version)}${product}`} className={`font-medium ${LINK}`}>
                   {p.project} {p.version}
                 </Link>
-                <p className="text-xs text-brand-muted break-all">
+                <p className="text-xs text-brand-muted break-words">
                   {p.org}
                   {p.endpoint && <> · Deployed to <Link href={`/endpoint/${encodeURIComponent(p.endpoint)}?${product.slice(1)}`} className={LINK}>{p.endpoint}</Link></>}
                 </p>

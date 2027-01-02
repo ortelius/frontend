@@ -151,7 +151,7 @@ export default function EndpointsModal({ isOpen, onClose, releaseName, releaseVe
                           <h3 className="text-base font-semibold text-brand-link hover:underline break-words">
                             {endpoint.endpoint_name}
                           </h3>
-                          <p className="text-xs text-gray-500 mt-1 break-all line-clamp-1">
+                          <p className="text-xs text-gray-500 mt-1 break-words line-clamp-1">
                             {endpoint.endpoint_url}
                           </p>
                         </div>

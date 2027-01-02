@@ -201,7 +201,7 @@ function ProductDetail ({ id }: { id: string }) {
           </header>
 
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-xl font-bold text-brand-text break-all">{product.name} Tech Stack</h2>
+            <h2 className="text-xl font-bold text-brand-text break-words">{product.name} Tech Stack</h2>
             <div className="ml-auto">
               <SbomButtons
                 label="Tech Stack Federated SBOM" subject={() => techStackSubject(product)}
@@ -256,7 +256,7 @@ function ProductDetail ({ id }: { id: string }) {
                 const added = current === release.version
                 return (
                   <li key={c.name} className="flex flex-wrap items-center gap-3 py-2">
-                    <span className="text-sm text-brand-text break-all">{c.name}</span>
+                    <span className="text-sm text-brand-text break-words">{c.name}</span>
                     <span className="ml-auto" />
                     <select
                       className={INPUT} value={release.version} aria-label={`Version of ${c.name}`}

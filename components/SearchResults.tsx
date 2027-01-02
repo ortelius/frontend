@@ -801,7 +801,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                                 <li key={`${rel.release_name}-${rel.release_version}`} className="px-3 py-2 flex items-center justify-between gap-2">
                                   <Link
                                     href={`/release/${encodeURIComponent(rel.release_name)}?version=${encodeURIComponent(rel.release_version)}`}
-                                    className="text-sm font-semibold text-brand-link hover:underline break-all"
+                                    className="text-sm font-semibold text-brand-link hover:underline break-words"
                                   >
                                     {rel.release_name}
                                     <span className="ml-1.5 text-xs font-normal text-gray-500">{rel.release_version}</span>
@@ -831,7 +831,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                 </div>
                 <p className="text-sm text-gray-700 mb-3 line-clamp-2">{vuln.summary}</p>
                 <div className="space-y-2 text-xs text-gray-600 mb-3">
-                  <div><span className="font-medium">Package:</span> <span className="break-all">{vuln.package}</span></div>
+                  <div><span className="font-medium">Package:</span> <span className="break-words">{vuln.package}</span></div>
                 </div>
               </div>
             ))}
@@ -939,7 +939,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                           href={`https://osv.dev/vulnerability/${encodeURIComponent(top.cve_id)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-sm font-semibold text-brand-link hover:underline break-all"
+                          className="text-sm font-semibold text-brand-link hover:underline break-words"
                         >
                           {top.cve_id}
                         </a>
@@ -947,7 +947,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                           Critical{top.severity_score != null ? ` ${top.severity_score.toFixed(1)}` : ''}
                         </span>
                       </div>
-                      <div className="mt-1 text-xs text-gray-600 break-all">{top.package}</div>
+                      <div className="mt-1 text-xs text-gray-600 break-words">{top.package}</div>
                       <div className="mt-1 flex items-center justify-between gap-2 text-xs text-gray-600">
                         <span>{fix ? <>Fixed in <span className="font-semibold text-gray-900">{fix}</span></> : 'No fix available yet'}</span>
                         {more > 0 && (
@@ -1006,7 +1006,7 @@ export default function SearchResults({ query, category, filters, groupBy, onGro
                                 <div className="flex items-center justify-between gap-2">
                                   <Link
                                     href={`/endpoint/${encodeURIComponent(endpoint.endpoint_name)}`}
-                                    className="text-sm font-semibold text-brand-link hover:underline break-all"
+                                    className="text-sm font-semibold text-brand-link hover:underline break-words"
                                   >
                                     {endpoint.endpoint_name}
                                   </Link>

@@ -22,7 +22,7 @@ export default function DeploymentHistory ({ deployments, busy, onRemove }: {
         <ul className="space-y-1">
           {current.map(d => (
             <li key={d.endpoint} className="flex items-center gap-2">
-              <span className="text-brand-text break-all"><strong>{d.endpoint}</strong> · {d.version} · since {day(d.since)}</span>
+              <span className="text-brand-text break-words"><strong>{d.endpoint}</strong> · {d.version} · since {day(d.since)}</span>
               <button
                 type="button" disabled={busy || !d.removable} onClick={() => onRemove(d)} aria-label={`Delete ${d.endpoint} from ${d.name}`}
                 title={d.removable ? 'Delete this endpoint from this component' : LOCKED}
@@ -39,7 +39,7 @@ export default function DeploymentHistory ({ deployments, busy, onRemove }: {
           <summary className="cursor-pointer text-brand-link">History ({past.length})</summary>
           <ul className="mt-1 space-y-1 text-brand-muted">
             {past.map(d => (
-              <li key={`${d.endpoint} ${d.ended_at}`} className="break-all">
+              <li key={`${d.endpoint} ${d.ended_at}`} className="break-words">
                 {d.endpoint} · {d.version} · {day(d.since)} to {day(d.ended_at!)} · removed by {d.ended_by}
               </li>
             ))}

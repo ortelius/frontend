@@ -178,7 +178,7 @@ export default function VulnerabilitiesPage() {
                     {vuln.summary || 'No summary available.'}
                   </p>
                   <div className="text-xs text-gray-600 border-t pt-3 mt-auto">
-                    <div><span className="font-medium">Package:</span> <span className="break-all">{vuln.package}</span></div>
+                    <div><span className="font-medium">Package:</span> <span className="break-words">{vuln.package}</span></div>
                     {vuln.affected_version && <div><span className="font-medium">Version:</span> {vuln.affected_version}</div>}
                   </div>
               </div>
